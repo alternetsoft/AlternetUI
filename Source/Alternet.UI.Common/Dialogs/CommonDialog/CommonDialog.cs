@@ -126,8 +126,11 @@ namespace Alternet.UI
         {
             ShowAsync(owner, (dialog, result) =>
             {
-                if (result)
-                    onAccepted?.Invoke();
+                Post(() =>
+                {
+                    if (result)
+                        onAccepted?.Invoke();
+                });
             });
         }
 
