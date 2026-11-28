@@ -23,7 +23,7 @@ namespace Alternet.Maui
         /// <summary>
         /// Gets or sets the default thickness of the splitter.
         /// </summary>
-        public static double DefaultSplitterThickness = 6;
+        public static double DefaultSplitterThickness = 8;
 
         /// <summary>
         /// Gets or sets the default color of the splitter.
@@ -39,14 +39,17 @@ namespace Alternet.Maui
         readonly ContentView secondPane;
         readonly UI.ControlView splitter;
 
-        double initialSize;
+        private double initialSize;
         private double fixedPaneSize = 200;
         private double splitterThickness = DefaultSplitterThickness;
         private bool isVertical = true;
+        private bool resizing = false;
         private bool isFixedVisible = true;
         private bool isFirstPaneFixed = true;
         private double minFixedPaneSize = 50;
         private Drawing.ThemedColor? savedSplitterColor;
+        private double lastTotalX;
+        private double lastTotalY;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="SplittedContentView"/> class.
@@ -54,6 +57,9 @@ namespace Alternet.Maui
         public SplittedContentView()
         {
             splitter = CreateSplitter();
+
+            splitter.ZIndex = 1000;
+
             firstPane = CreateFirstPane();
             secondPane = CreateSecondPane();
             ResetSplitterColor();
@@ -66,22 +72,17 @@ namespace Alternet.Maui
 
             pointer.PointerEntered += (s, e) =>
             {
-                if (!UseHoverSplitterColor)
-                    return;
-
-                savedSplitterColor = splitter.Control?.RealBackgroundColor;
-
-                var hoverColor = DefaultHoverSplitterColor ?? Drawing.DefaultColors.AccentColor;
-                splitter.Control?.BackgroundColor = hoverColor;
-
                 if (IsVertical)
                     splitter.Control?.Cursor = UI.Cursors.SizeWE;
                 else
                     splitter.Control?.Cursor = UI.Cursors.SizeNS;
+                SetHoveredSplitterColor();
             };
 
             pointer.PointerExited += (s, e) =>
             {
+                splitter.Control?.Cursor = null;
+
                 if (!UseHoverSplitterColor)
                     return;
 
@@ -89,8 +90,6 @@ namespace Alternet.Maui
                     splitter.Control?.BackgroundColor = savedSplitterColor;
                 else
                     ResetSplitterColor();
-
-                splitter.Control?.Cursor = null;
             };
 
             splitter.GestureRecognizers.Add(pointer);
@@ -439,31 +438,57 @@ namespace Alternet.Maui
                 case GestureStatus.Started:
                     initialSize = FixedPaneSize;
                     break;
-
-                case GestureStatus.Running:
-                    if (IsVertical)
-                    {
-                        double delta;
-                        if (IsFirstPaneFixed)
-                            delta = e.TotalX;
-                        else
-                            delta = -e.TotalX;
-
-                        var width = Math.Max(MinFixedPaneSize, initialSize + delta);
-                        FixedPaneSize = width;
-                    }
-                    else
-                    {
-                        double delta;
-                        if (IsFirstPaneFixed)
-                            delta = e.TotalY;
-                        else
-                            delta = -e.TotalY;
-
-                        var height = Math.Max(MinFixedPaneSize, initialSize + delta);
-                        FixedPaneSize = height;
-                    }
+                case GestureStatus.Completed:
+                    OnGestureCompleted();
+                    resizing = false;
                     break;
+                case GestureStatus.Running:
+                    lastTotalX = e.TotalX;
+                    lastTotalY = e.TotalY;
+                    resizing = true;
+                    OnSplitterRunning();
+                    break;
+            }
+
+            void OnSplitterRunning()
+            {
+                if (IsVertical)
+                {
+                    splitter.TranslationX = e.TotalX;
+                }
+                else
+                {
+                    splitter.TranslationY = e.TotalY;
+                }
+            }
+
+            void OnGestureCompleted()
+            {
+                splitter.TranslationX = 0;
+                splitter.TranslationY = 0;
+
+                if (IsVertical)
+                {
+                    double delta;
+                    if (IsFirstPaneFixed)
+                        delta = lastTotalX;
+                    else
+                        delta = -lastTotalX;
+
+                    var width = Math.Max(MinFixedPaneSize, initialSize + delta);
+                    FixedPaneSize = width;
+                }
+                else
+                {
+                    double delta;
+                    if (IsFirstPaneFixed)
+                        delta = lastTotalY;
+                    else
+                        delta = -lastTotalY;
+
+                    var height = Math.Max(MinFixedPaneSize, initialSize + delta);
+                    FixedPaneSize = height;
+                }
             }
         }
 
@@ -471,6 +496,17 @@ namespace Alternet.Maui
         public virtual void RaiseSystemColorsChanged()
         {
             ResetSplitterColor();
+        }
+
+        protected virtual void SetHoveredSplitterColor()
+        {
+            if (!UseHoverSplitterColor)
+                return;
+
+            savedSplitterColor = splitter.Control?.RealBackgroundColor;
+
+            var hoverColor = DefaultHoverSplitterColor ?? Drawing.DefaultColors.AccentColor;
+            splitter.Control?.BackgroundColor = hoverColor;
         }
     }
 }
