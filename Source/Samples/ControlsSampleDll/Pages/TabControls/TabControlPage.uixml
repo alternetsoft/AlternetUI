@@ -54,6 +54,11 @@
           Margin="5" IsTextLocalized="true"
           Name="toggleVerticalButton"
           Click="ToggleVerticalTextButton_Click" />
+        <XButton
+          Text="Add Animated Tab"
+          Margin="5" IsTextLocalized="true"
+          Name="addAnimatedTabButton"
+          Click="AddAnimatedTabButton_Click" />
       </VerticalStackPanel>
 
     </HorizontalStackPanel>

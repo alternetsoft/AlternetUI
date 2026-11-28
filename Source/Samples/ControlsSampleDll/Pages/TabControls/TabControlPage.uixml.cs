@@ -119,30 +119,32 @@ namespace ControlsSample
                     tabControl.ContentVisible = !tabControl.ContentVisible;
                 });
 
-                this.ContextMenuStrip.Add("Add tab with animated image", () =>
-                {
-                    var idx = InsertPage<AnimatedSpeedButton>();
-                    var panel = tabControl.HeaderControl.Tabs.LastOrDefault();
-                    var button = panel?.HeaderButton;
-
-                    if (button is AnimatedSpeedButton animatedButton)
-                    {
-                        animatedButton.SvgImage = KnownSvgImages.ImgBell;
-                        animatedButton.AnimatedImage
-                            = AnimatedImage.CreateBlinkingColor(KnownSvgImages.ImgBell, 32, ThemedColors.Red).Light;
-                        animatedButton.IsAnimated = true;
-                        animatedButton.Text = "AnimatedSpeedButton";
-                        animatedButton.TextVisible = true;
-                    }
-                });
-
-
                 tabControl.MinHeight = 300;
                 tabControl.HasCloseButton = true;
                 tabControl.CloseButtonClick += (s, e) =>
                 {
                     App.Log("Close button clicked");
                 };
+            }
+        }
+
+        private void AddAnimatedTabButton_Click(object? sender, EventArgs e)
+        {
+            InsertPage<AnimatedSpeedButton>();
+            var panel = tabControl.HeaderControl.Tabs.LastOrDefault();
+            var button = panel?.HeaderButton;
+
+            if (button is AnimatedSpeedButton animatedButton)
+            {
+                animatedButton.SvgImage = KnownSvgImages.ImgBell;
+
+                var size = ToolBarUtils.GetDefaultImageSize(tabControl);
+
+                animatedButton.AnimatedImage
+                    = AnimatedImage.CreateBlinkingColor(KnownSvgImages.ImgBell, size.Width, ThemedColors.Red).Light;
+                animatedButton.IsAnimated = true;
+                animatedButton.Text = "AnimatedTab";
+                animatedButton.TextVisible = true;
             }
         }
 
