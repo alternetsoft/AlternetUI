@@ -277,7 +277,7 @@ namespace PropertyGridSample
         public static readonly Dictionary<Type, Action<Object>> Actions = new();
 
         internal static string AsmResPrefix
-            = AssemblyUtils.GetAssemblyResPrefix(typeof(ControlsSample.TreeViewPage).Assembly)+"Resources.";
+            = AssemblyUtils.GetAssemblyResPrefix(typeof(DemoUtils).Assembly)+"Resources.";
         internal static string ResPrefixImage = $"{DemoUtils.UrlResPrefix}logo128x128.png";
 
         public static Image DefaultImage { get; } = Image.FromUrl(ResPrefixImage);
@@ -472,9 +472,35 @@ namespace PropertyGridSample
             };
         }
 
+        public static void Init(DrawingResourcePicker picker)
+        {
+            var brush1Light = new HatchBrush(BrushHatchStyle.Horizontal, ThemedColors.Red.Light, ThemedColors.Yellow.Light);
+            var brush1Dark = new HatchBrush(BrushHatchStyle.Horizontal, ThemedColors.Red.Dark, ThemedColors.Yellow.Dark);
+
+            var brush2Light = new HatchBrush(BrushHatchStyle.Vertical, ThemedColors.Blue.Light, ThemedColors.Yellow.Light);
+            var brush2Dark = new HatchBrush(BrushHatchStyle.Vertical, ThemedColors.Blue.Dark, ThemedColors.Yellow.Dark);
+
+            ThemedDrawingResource themed1 = new(brush1Light, brush1Dark, "Horizontal Red");
+            ThemedDrawingResource themed2 = new(brush2Light, brush2Dark, "Vertical Blue");
+
+            picker.Add(themed1);
+            picker.Add(themed2);
+
+            foreach (var item in KnownCalendarItemMarkers.Categories)
+            {
+                picker.Add(item);
+            }
+
+            foreach (var item in KnownCalendarItemMarkers.Statuses)
+            {
+                picker.Add(item);
+            }
+
+            picker.Value = themed1;
+        }
+
         public static void InitDrawingResourcePicker(DrawingResourcePicker control)
         {
-            ControlsSample.ColorListBoxSamplePage.Init(control);
         }
 
         public static void InitListPicker(ListPicker control)
@@ -760,7 +786,7 @@ namespace PropertyGridSample
 
             largeImageList.ImageSize = new(32, 32);
 
-            var assembly = typeof(ControlsSample.TreeViewPage).Assembly;
+            var assembly = typeof(DemoUtils).Assembly;
             var allResourceNames = assembly.GetManifestResourceNames();
             var allImageResourceNames =
                 allResourceNames.Where(x => x.StartsWith(AsmResPrefix + "ImageListIcons."));
