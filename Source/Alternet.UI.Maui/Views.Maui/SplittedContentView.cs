@@ -43,7 +43,6 @@ namespace Alternet.Maui
         private double fixedPaneSize = 200;
         private double splitterThickness = DefaultSplitterThickness;
         private bool isVertical = true;
-        private bool resizing = false;
         private bool isFixedVisible = true;
         private bool isFirstPaneFixed = true;
         private double minFixedPaneSize = 50;
@@ -440,12 +439,10 @@ namespace Alternet.Maui
                     break;
                 case GestureStatus.Completed:
                     OnGestureCompleted();
-                    resizing = false;
                     break;
                 case GestureStatus.Running:
                     lastTotalX = e.TotalX;
                     lastTotalY = e.TotalY;
-                    resizing = true;
                     OnSplitterRunning();
                     break;
             }
@@ -498,6 +495,9 @@ namespace Alternet.Maui
             ResetSplitterColor();
         }
 
+        /// <summary>
+        /// Sets the color of the splitter to the hover color (used when the pointer is over it).
+        /// </summary>
         protected virtual void SetHoveredSplitterColor()
         {
             if (!UseHoverSplitterColor)
