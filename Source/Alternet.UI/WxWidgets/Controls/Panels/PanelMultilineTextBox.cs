@@ -1,9 +1,11 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+
 using Alternet.Drawing;
 using Alternet.UI.Localization;
 
@@ -22,18 +24,19 @@ namespace Alternet.UI
         public static Thickness DefaultTextBoxMargin = 5;
 
         /// <summary>
-        /// Gets or sets a value indicating whether to use the background color of the <see cref="MultilineTextBox"/> control
+        /// Gets or sets a value indicating whether to use the background
+        /// color of the <see cref="MultilineTextBox"/> control
         /// as background color of the panel.
         /// </summary>
         public static bool UseTextBoxBackgroundColor = true;
 
         private readonly MultilineTextBox textBox = new();
 
-        private ObjectUniqueId buttonIdNew;
-        private ObjectUniqueId buttonIdOpen;
-        private ObjectUniqueId buttonIdSave;
-        private ObjectUniqueId buttonIdUndo;
-        private ObjectUniqueId buttonIdRedo;
+        private SpeedButton buttonNew;
+        private SpeedButton buttonOpen;
+        private SpeedButton buttonSave;
+        private SpeedButton buttonUndo;
+        private SpeedButton buttonRedo;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="PanelMultilineTextBox"/> class.
@@ -48,7 +51,9 @@ namespace Alternet.UI
         /// <summary>
         /// Initializes a new instance of the <see cref="PanelMultilineTextBox"/> class.
         /// </summary>
+#pragma warning disable
         public PanelMultilineTextBox()
+#pragma warning restore       
         {
             textBox.HasBorder = false;
             textBox.VerticalAlignment = VerticalAlignment.Fill;
@@ -64,48 +69,82 @@ namespace Alternet.UI
 
         /// <summary>
         /// Occurs when 'New' button is clicked on the toolbar.
+        /// This is a cancelable event. If the event is not handled, clears the text of the <see cref="TextBox"/> control.
         /// </summary>
-        public event EventHandler? FileNewClick;
+        public event EventHandler<HandledEventArgs>? FileNewRequested;
 
         /// <summary>
         /// Occurs when 'Open' button is clicked on the toolbar.
+        /// This is a cancelable event. If the event is not handled, opens a file using <see cref="OpenFileDialog"/>.
         /// </summary>
-        public event EventHandler? FileOpenClick;
+        public event EventHandler<HandledEventArgs>? FileOpenRequested;
 
         /// <summary>
         /// Occurs when 'Save' button is clicked on the toolbar.
+        /// This is a cancelable event. If the event is not handled, it saves text of the <see cref="MultilineTextBox"/>
+        /// control to a file using <see cref="SaveFileDialog"/>.
         /// </summary>
-        public event EventHandler? FileSaveClick;
+        public event EventHandler<HandledEventArgs>? FileSaveRequested;
+
+        /// <summary>
+        /// Gets the 'New' toolbar item.
+        /// </summary>
+        [Browsable(false)]
+        public SpeedButton ButtonNew => buttonNew;
+
+        /// <summary>
+        /// Gets the 'Open' toolbar item.
+        /// </summary>
+        [Browsable(false)]
+        public SpeedButton ButtonOpen => buttonOpen;
+
+        /// <summary>
+        /// Gets the 'Save' toolbar item.
+        /// </summary>
+        [Browsable(false)]
+        public SpeedButton ButtonSave => buttonSave;
+
+        /// <summary>
+        /// Gets the 'Undo' toolbar item.
+        /// </summary>
+        [Browsable(false)]
+        public SpeedButton ButtonUndo => buttonUndo;
+
+        /// <summary>
+        /// Gets the 'Redo' toolbar item.
+        /// </summary>
+        [Browsable(false)]
+        public SpeedButton ButtonRedo => buttonRedo;
 
         /// <summary>
         /// Gets id of the 'New' toolbar item.
         /// </summary>
         [Browsable(false)]
-        public ObjectUniqueId ButtonIdNew => buttonIdNew;
+        public ObjectUniqueId ButtonIdNew => buttonNew.UniqueId;
 
         /// <summary>
         /// Gets id of the 'Open' toolbar item.
         /// </summary>
         [Browsable(false)]
-        public ObjectUniqueId ButtonIdOpen => buttonIdOpen;
+        public ObjectUniqueId ButtonIdOpen => buttonOpen.UniqueId;
 
         /// <summary>
         /// Gets id of the 'Save' toolbar item.
         /// </summary>
         [Browsable(false)]
-        public ObjectUniqueId ButtonIdSave => buttonIdSave;
+        public ObjectUniqueId ButtonIdSave => buttonSave.UniqueId;
 
         /// <summary>
         /// Gets id of the 'Undo' toolbar item.
         /// </summary>
         [Browsable(false)]
-        public ObjectUniqueId ButtonIdUndo => buttonIdUndo;
+        public ObjectUniqueId ButtonIdUndo => buttonUndo.UniqueId;
 
         /// <summary>
         /// Gets id of the 'Redo' toolbar item.
         /// </summary>
         [Browsable(false)]
-        public ObjectUniqueId ButtonIdRedo => buttonIdRedo;
+        public ObjectUniqueId ButtonIdRedo => buttonRedo.UniqueId;
 
         /// <summary>
         /// Gets <see cref="MultilineTextBox"/> control used in this panel.
@@ -114,13 +153,14 @@ namespace Alternet.UI
         public MultilineTextBox TextBox => textBox;
 
         /// <inheritdoc/>
+        [MemberNotNull(nameof(buttonNew), nameof(buttonOpen), nameof(buttonSave), nameof(buttonUndo), nameof(buttonRedo))]
         protected override void CreateToolbarItems()
         {
-            buttonIdNew = ToolBar.AddSpeedBtn(KnownButton.New, OnFileNewClick);
-            buttonIdOpen = ToolBar.AddSpeedBtn(KnownButton.Open, OnFileOpenClick);
-            buttonIdSave = ToolBar.AddSpeedBtn(KnownButton.Save, OnFileSaveClick);
-            buttonIdUndo = ToolBar.AddSpeedBtn(KnownButton.Undo, OnUndoClick);
-            buttonIdRedo = ToolBar.AddSpeedBtn(KnownButton.Redo, OnRedoClick);
+            buttonNew = ToolBar.AddSpeedBtnCore(KnownButton.New, OnFileNewClick);
+            buttonOpen = ToolBar.AddSpeedBtnCore(KnownButton.Open, OnFileOpenClick);
+            buttonSave = ToolBar.AddSpeedBtnCore(KnownButton.Save, OnFileSaveClick);
+            buttonUndo = ToolBar.AddSpeedBtnCore(KnownButton.Undo, OnUndoClick);
+            buttonRedo = ToolBar.AddSpeedBtnCore(KnownButton.Redo, OnRedoClick);
         }
 
         /// <inheritdoc/>
@@ -156,33 +196,62 @@ namespace Alternet.UI
         }
 
         /// <summary>
-        /// Handles the 'New' button click event and raises the <see cref="FileNewClick"/> event.
+        /// Handles the 'New' button click event and raises the <see cref="FileNewRequested"/> event.
+        /// If the event is not handled, clears the text of the <see cref="TextBox"/> control.
         /// </summary>
         /// <param name="sender">The event sender.</param>
         /// <param name="e">The event arguments.</param>
         protected virtual void OnFileNewClick(object? sender, EventArgs e)
         {
-            FileNewClick?.Invoke(this, EventArgs.Empty);
+            if (FileNewRequested is not null)
+            {
+                var args = new HandledEventArgs();
+                FileNewRequested.Invoke(this, args);
+                if (args.Handled)
+                    return;
+            }
+
+            TextBox.SelectAll();
+            TextBox.Remove(TextBox.SelectionStart, TextBox.GetSelectionEnd());
         }
 
         /// <summary>
-        /// Handles the 'Open' button click event and raises the <see cref="FileOpenClick"/> event.
+        /// Handles the 'Open' button click event and raises the <see cref="FileOpenRequested"/> event.
+        /// If the event is not handled, opens a file using <see cref="OpenFileDialog"/>.
         /// </summary>
         /// <param name="sender">The event sender.</param>
         /// <param name="e">The event arguments.</param>
         protected virtual void OnFileOpenClick(object? sender, EventArgs e)
         {
-            FileOpenClick?.Invoke(this, EventArgs.Empty);
+            if (FileOpenRequested is not null)
+            {
+                var args = new HandledEventArgs();
+                FileOpenRequested.Invoke(this, args);
+                if (args.Handled)
+                    return;
+            }
+
+            TextBox.OpenFileWithDialog();
         }
 
         /// <summary>
-        /// Handles the 'Save' button click event and raises the <see cref="FileSaveClick"/> event.
+        /// Handles the 'Save' button click event and raises the <see cref="FileSaveRequested"/> event.
+        /// If the event is not handled, it saves text of the <see cref="MultilineTextBox"/>
+        /// control to a file using <see cref="SaveFileDialog"/>.
         /// </summary>
         /// <param name="sender">The event sender.</param>
         /// <param name="e">The event arguments.</param>
         protected virtual void OnFileSaveClick(object? sender, EventArgs e)
         {
-            FileSaveClick?.Invoke(this, EventArgs.Empty);
+            if (FileSaveRequested is not null)
+            {
+                var args = new HandledEventArgs();
+                FileSaveRequested.Invoke(this, args);
+                if (args.Handled)
+                    return;
+            }
+
+            TextBox.SaveFileWithDialog();
         }
     }
 }
