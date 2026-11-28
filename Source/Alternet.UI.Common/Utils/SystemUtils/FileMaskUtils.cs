@@ -43,6 +43,11 @@ namespace Alternet.UI
         public static string StrSoundFiles { get; set; } = "Sound Files";
 
         /// <summary>
+        /// Gets or sets localization for "Text Files" string.
+        /// </summary>
+        public static string StrTextFiles { get; set; } = "Text Files";
+
+        /// <summary>
         /// Gets "Library Files (*.dll)|*.dll" string.
         /// </summary>
         public static string FileDialogFilterLibraryFiles => $"{StrLibraryFiles} (*.dll)|*.dll";
@@ -53,9 +58,21 @@ namespace Alternet.UI
         public static string FileDialogFilterAllFiles => $"{StrAllFiles} (*.*)|*.*";
 
         /// <summary>
+        /// Gets "Text Files (*.txt)|*.txt|All Files (*.*)|*.*" string.
+        /// This method returns localized strings for "Text Files" and "All Files"
+        /// using <see cref="StrTextFiles"/> and <see cref="StrAllFiles"/> properties.
+        /// </summary>
+        public static string FileDialogFilterTextAndAllFiles => $"{FileDialogFilterTextFiles}|{FileDialogFilterAllFiles}";
+
+        /// <summary>
         /// Gets "Sound Files (*.wav)|*.wav" string.
         /// </summary>
         public static string FileDialogFilterSoundFiles => $"{StrSoundFiles} (*.wav)|*.wav";
+
+        /// <summary>
+        /// Gets "Text Files (*.txt)|*.txt" string.
+        /// </summary>
+        public static string FileDialogFilterTextFiles => $"{StrTextFiles} (*.txt)|*.txt";
 
         /// <summary>
         /// Gets string like "Image Files (*.png; *.jpg)|*.png;*.jpg", but with all supported
