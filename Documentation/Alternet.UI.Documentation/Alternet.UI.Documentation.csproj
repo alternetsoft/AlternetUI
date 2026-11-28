@@ -2,6 +2,11 @@
 
    <!-- ====================================================== -->
 
+    <PropertyGroup>
+        <TargetFramework>net11.0-windows10.0.19041.00</TargetFramework>
+        <LangVersion>14.0</LangVersion>
+    </PropertyGroup>
+
   <ItemGroup>
 	<ProjectReference Include="..\..\Source\Alternet.UI\Alternet.UI.csproj" PrivateAssets="All">
 		<ReferenceOutputAssembly>true</ReferenceOutputAssembly>
@@ -12,6 +17,12 @@
 		<ReferenceOutputAssembly>true</ReferenceOutputAssembly>
 		<IncludeAssets>all</IncludeAssets>
 	</ProjectReference>
+
+	<ProjectReference Include="..\..\Source\Alternet.UI.Controls\Alternet.UI.Controls.csproj" PrivateAssets="All">
+		<ReferenceOutputAssembly>true</ReferenceOutputAssembly>
+		<IncludeAssets>all</IncludeAssets>
+	</ProjectReference>
+
 	<ProjectReference Include="..\..\Source\Alternet.UI.Maui\Alternet.UI.Maui.csproj" PrivateAssets="All">
 		<ReferenceOutputAssembly>true</ReferenceOutputAssembly>
 		<IncludeAssets>all</IncludeAssets>
@@ -24,8 +35,6 @@
 
 	<UseLatestDocFx>false</UseLatestDocFx>
 	<UseLatestDocFx Condition="'$(LatestDocFx)'!=''">$(LatestDocFx)</UseLatestDocFx>
-
-        <TargetFramework>net10.0-windows10.0.19041.00</TargetFramework>
 
 	<BuildDocumentationTN>BuildDocumentation2</BuildDocumentationTN>
     </PropertyGroup>

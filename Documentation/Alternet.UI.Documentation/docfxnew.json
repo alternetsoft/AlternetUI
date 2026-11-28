@@ -10,6 +10,7 @@
           "src": "../../Source",
           "files": [
 		 "Alternet.UI.Common/Alternet.UI.Common.csproj",
+		 "Alternet.UI.Controls/Alternet.UI.Controls.csproj",
 		 "Alternet.UI.Maui/Alternet.UI.Maui.csproj",
 		 "Alternet.UI/Alternet.UI.csproj",
 		 ],

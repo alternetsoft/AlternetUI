@@ -1,0 +1,20 @@
+<Solution>
+  <Configurations>
+    <Platform Name="Any CPU" />
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Folder Name="/01. Documentation/">
+    <Project Path="Alternet.UI.Documentation.csproj" />
+  </Folder>
+  <Folder Name="/02. Examples/" />
+  <Project Path="../../Source/Alternet.UI.Common/Alternet.UI.Common.csproj">
+    <Platform Solution="*|x64" Project="x64" />
+  </Project>
+  <Project Path="../../Source/Alternet.UI.Controls/Alternet.UI.Controls.csproj" />
+  <Project Path="../../Source/Alternet.UI.Maui/Alternet.UI.Maui.csproj" />
+  <Project Path="../../Source/Alternet.UI.Pal/Alternet.UI.Pal.vcxproj" />
+  <Project Path="../../Source/Alternet.UI/Alternet.UI.csproj">
+    <Platform Solution="*|x64" Project="x64" />
+  </Project>
+</Solution>

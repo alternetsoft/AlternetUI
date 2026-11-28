@@ -1,5 +1,7 @@
 SETLOCAL EnableDelayedExpansion
 
+cls
+
 set SCRIPT_HOME=%~dp0.
 
 set PUBLISH_HOME=%SCRIPT_HOME%\..\..\Publish\Packages

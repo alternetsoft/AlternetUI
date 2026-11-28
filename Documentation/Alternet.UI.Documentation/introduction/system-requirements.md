@@ -1,6 +1,6 @@
 # System Requirements
 
-AlterNET UI Version 1.1.16 requires .NET 10.0 or newer.
+AlterNET UI Version 1.2.3 requires .NET 10.0 or newer.
 
 The following operating systems are supported:
 
@@ -14,5 +14,5 @@ See [this page](https://github.com/dotnet/core/blob/main/release-notes/10.0/supp
 
 AlterNET UI also supports a development workflow with **Visual Studio Code** and `dotnet` command line tools.
 
-AlterNET UI works on the MAUI .NET 10.0 platform. There is a ControlView and its various descendants, which allow you 
+AlterNET UI works on the MAUI .NET 11.0 platform. There is a ControlView and its various descendants, which allow you 
 to use AlterNET UI controls inside MAUI applications.

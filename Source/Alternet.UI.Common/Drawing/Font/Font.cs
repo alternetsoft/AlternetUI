@@ -1735,7 +1735,7 @@ namespace Alternet.Drawing
         /// If the font name contains spaces, semicolons, or commas, it is enclosed in single
         /// quotes to preserve its
         /// integrity as a single entity.</remarks>
-        /// <param name="font">An object implementing <see cref="IFontHandler"/>
+        /// <param name="font">A <see cref="Font"/>
         /// that provides the font's attributes, such as name, weight, and size.</param>
         /// <returns>A list of strings representing the font's user-readable properties.
         /// The list typically includes the font's style, weight, name, and size in points.</returns>
