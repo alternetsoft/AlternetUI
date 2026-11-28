@@ -3,7 +3,7 @@
 AlterNET UI is a cross-platform .NET UI framework that allows the development of lightweight .NET desktop 
 applications that run on Windows, macOS, and Linux.
 
-AlterNET UI is also compatible with .NET MAUI 10.0 platform. It provides a ControlView and its various descendants, 
+AlterNET UI is also compatible with .NET MAUI 11.0 platform. It provides a ControlView and its various descendants, 
 which allow you to use AlterNET UI controls inside MAUI applications.
 
 It is built on top of the .NET and uses a XAML-like approach to define user interface and layout. 
