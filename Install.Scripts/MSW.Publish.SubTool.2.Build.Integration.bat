@@ -45,6 +45,7 @@ set UITemplates=%SOURCE_DIR%\Integration\Templates\Alternet.UI.Templates.csproj
 dotnet msbuild -tl:off /restore /t:Clean,Build,Pack /p:Configuration=Release /p:WarningLevel=0 "%UITemplates%"
 if not !ERRORLEVEL! EQU 0 (exit /b !ERRORLEVEL!)
 
+
 ::::::::::::::::::::::::::::::::::::::
 
 echo ====================================
@@ -53,7 +54,7 @@ echo ====================================
 
 set NugetSignProj=%SCRIPT_HOME%\Dotnet.Nuget.Sign.proj
 
-dotnet msbuild -tl:off /t:DotNetNugetSign /p:NUGET_PATH="%SOURCE_DIR%\Integration\Templates\bin\Release\*.nupkg" "%NugetSignProj%"
+:: dotnet msbuild -tl:off /t:DotNetNugetSign /p:NUGET_PATH="%SOURCE_DIR%\Integration\Templates\bin\Release\*.nupkg" "%NugetSignProj%"
 
 ::::::::::::::::::::::::::::::::::::::
 
