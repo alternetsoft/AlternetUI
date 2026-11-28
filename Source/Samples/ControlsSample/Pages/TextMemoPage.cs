@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -15,11 +16,11 @@ namespace ControlsSample
 
         public TextMemoPage()
         {
+            var textLabel = memoPanel.ToolBar.AddTextCore();
+            textLabel.HorizontalAlignment = HorizontalAlignment.Right;
+
             memoPanel.TextBox.KeyDown += TextBox_KeyDown;
             memoPanel.TextBox.TextUrl += OnMultiLineTextBoxTextUrl;
-            //memoPanel.FileNewClick += MemoPanel_FileNewClick;
-            //memoPanel.FileOpenClick += MemoPanel_FileOpenClick;
-            //memoPanel.FileSaveClick += MemoPanel_FileSaveClick;
 
             var multilineDemoText = DemoUtils.LoremIpsum;
 
@@ -30,18 +31,31 @@ namespace ControlsSample
             timer.TickAction = () =>
             {
                 if (Visible)
-                    memoPanel.TextBox.IdleAction();
-            };
+                {
+                    Post(() =>
+                    {
+                        memoPanel.TextBox.IdleAction();
+                        memoPanel.ButtonUndo.Enabled = memoPanel.TextBox.CanUndo;
+                        memoPanel.ButtonRedo.Enabled = memoPanel.TextBox.CanRedo;
 
-            timer.StartRepeated();
+                        var currentPos = memoPanel.TextBox.CurrentPosition;
+                        if (currentPos is not null)
+                        {
+                            textLabel.Text = $"Ln: {currentPos.Value.Y + 1}, Ch: {currentPos.Value.X + 1}";
+                        }
+                        else
+                        {
+                            textLabel.Text = string.Empty;
+                        }
+                    });
+                }
+            };
 
             memoPanel.Parent = this;
             memoPanel.TextBox.Text = multilineDemoText;
             memoPanel.TextBox.SetInsertionPoint(0);
 
-            memoPanel.ToolBar.SetToolEnabled(memoPanel.ButtonIdNew, false);
-            memoPanel.ToolBar.SetToolEnabled(memoPanel.ButtonIdOpen, false);
-            memoPanel.ToolBar.SetToolEnabled(memoPanel.ButtonIdSave, false);
+            timer.StartRepeated();
         }
 
         protected override void DisposeManaged()
