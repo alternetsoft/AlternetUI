@@ -1,4 +1,5 @@
-# 1.2.3 (2026 November 27)
+
+# 1.2.3 (2026 November 28)
 
 - AnimatedImage: Add themed blinking animated image factories (CreateBlinking and CreateBlinkingColor). 
 - AnimatedImage: Add theme metadata (OtherThemeVariant and IsDark props) and methods to select an animated image variant based on the color theme.
@@ -15,6 +16,15 @@
 - SnoozeButton: Fix LabelText property behavior.
 - PopupWindow.TopToolBarPanel.
 - Support IAnimatedImageSource in AnimationPlayer.
+- SplittedContentView: Add themed splitter colors and hover feedback.
+- Return controls MemoAndButton, TextBoxAndButton, TextBoxWithListPopup.
+- Maui: Fix image size on ios for ToolBarView and SimpleTabControlView.
+- Round find/replace control corners.
+- Demo: Add animated tab header in TabControl sample.
+- TabControl: Support custom tab header button types.
+- CardPanelheader: Improve card header button customization.
+- Introduce AnimatedSpeedButton with an animation player and animated image source.
+- AnimationPlayer.IsAnimated property
 
 ---
 
