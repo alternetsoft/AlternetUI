@@ -4111,12 +4111,15 @@ namespace Alternet.UI
                 {
                     if (HasSiblings)
                     {
-                        DoInsideLayout(() =>
+                        Post(() =>
                         {
-                            foreach (var child in Siblings)
+                            Parent?.PerformLayoutAndInvalidate(() =>
                             {
-                                child.Visible = !isCollapsed;
-                            }
+                                foreach (var child in Siblings.ToArray())
+                                {
+                                    child.Visible = !isCollapsed;
+                                }
+                            });
                         });
                     }
                 }
