@@ -29,7 +29,7 @@ namespace Alternet.UI
         {
         };
 
-        private readonly ToolBar statusBar = new()
+        private readonly StatusBar statusBar = new()
         {
             VerticalAlignment = VerticalAlignment.Bottom,
         };
@@ -69,11 +69,9 @@ namespace Alternet.UI
             listBox.Parent = this;
             listBox.SelectionUnderImage = false;
 
-            textBox.DelayedTextChanged += ComboBox_TextChanged;
+            textBox.DelayedTextChanged += OnSearchTextChanged;
 
             statusBar.Parent = this;
-
-            statusBar.SetBorderAndMargin(AnchorStyles.Top);
 
             statusBar.MinHeight = 24;
             statusPanel = new Label("Ready");
@@ -82,6 +80,8 @@ namespace Alternet.UI
             LoadImages(this.IsDarkBackground);
 
             ActiveControl = textBox;
+
+            UpdateEmptyText();
         }
 
         private enum SymbolKind
@@ -100,7 +100,7 @@ namespace Alternet.UI
         {
             get
             {
-                if(defaultWindow is null)
+                if (defaultWindow is null)
                 {
                     defaultWindow ??= new();
 
@@ -111,6 +111,21 @@ namespace Alternet.UI
                 }
 
                 return defaultWindow;
+            }
+        }
+
+        /// <summary>
+        /// Updates the empty text displayed in the list box based on the current search text.
+        /// </summary>
+        public virtual void UpdateEmptyText()
+        {
+            if (string.IsNullOrEmpty(textBox.Text))
+            {
+                listBox.EmptyText = "Use the search box above to find classes and members";
+            }
+            else
+            {
+                listBox.EmptyText = "No members found for \"" + textBox.Text + "\"";
             }
         }
 
@@ -195,7 +210,7 @@ namespace Alternet.UI
         {
             base.OnClosing(e);
 
-            if(controller is not null)
+            if (controller is not null)
             {
                 e.Cancel = true;
 
@@ -222,6 +237,7 @@ namespace Alternet.UI
 
         private void StopThread()
         {
+            controller?.ContinueFunc = () => false;
             controller?.Stop();
             controller = null;
         }
@@ -232,7 +248,11 @@ namespace Alternet.UI
             {
                 if (!controller.IsStopped)
                 {
-                    controller.ThreadActionFinished = MyAction;
+                    controller.ThreadActionFinished = () =>
+                    {
+                        MyAction();
+                    };
+
                     StopThread();
                     return;
                 }
@@ -252,8 +272,16 @@ namespace Alternet.UI
             }
         }
 
-        private void ComboBox_TextChanged(object? sender, EventArgs e)
+        /// <summary>
+        /// Called when the text in the search box changes. It starts a new thread to search for members based
+        /// on the current text.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
+        protected virtual void OnSearchTextChanged(object? sender, EventArgs e)
         {
+            UpdateEmptyText();
+
             if (DisposingOrDisposed)
                 return;
             App.DebugLogIf("ComboBox_TextChanged", false);
@@ -280,6 +308,48 @@ namespace Alternet.UI
             }
         }
 
+        private ListControlItem? ConvertItem(MemberInfo member, string containsText)
+        {
+            if (member.Name.EndsWith("_"))
+                return null;
+
+            var fullName = $"{member.DeclaringType?.Name}.{member.Name}";
+
+            var replaced = StringUtils.InsertBoldTags(fullName, containsText);
+
+            Action? doubleClickAction = null;
+
+            if (member is MethodInfo method)
+            {
+                var retParam = method.ReturnParameter;
+                var resultIsVoid = retParam.ParameterType == typeof(void);
+                var methodParameters = method.GetParameters();
+
+                if (methodParameters.Length == 0 && method.IsStatic)
+                {
+                    doubleClickAction = () =>
+                    {
+                        AssemblyUtils.InvokeMethodAndLogResult(null, method);
+                    };
+                }
+            }
+
+            var item = new MemberInfoItem();
+            item.Text = replaced;
+            item.LabelFlags = DrawLabelFlags.TextHasBold;
+            item.SvgImageSize = SvgUtils.GetSvgSize(ScaleFactor);
+            item.SvgImage = GetImage(member.MemberType);
+            item.MemberInfo = member;
+            item.DoubleClickAction = doubleClickAction;
+
+            if (doubleClickAction != null)
+            {
+                item.SuffixElements = [runImageElement];
+            }
+
+            return item;
+        }
+
         private VirtualListBox.RangeAdditionController<MemberInfo>? CreateController()
         {
             var containsText = textBox.Text;
@@ -290,53 +360,11 @@ namespace Alternet.UI
                 return null;
             }
 
-            ListControlItem? ConvertItem(MemberInfo member)
-            {
-                if (member.Name.EndsWith("_"))
-                    return null;
-
-                var fullName = $"{member.DeclaringType?.Name}.{member.Name}";
-
-                var replaced = StringUtils.InsertBoldTags(fullName, containsText);
-
-                Action? doubleClickAction = null;
-
-                if (member is MethodInfo method)
-                {
-                    var retParam = method.ReturnParameter;
-                    var resultIsVoid = retParam.ParameterType == typeof(void);
-                    var methodParameters = method.GetParameters();
-
-                    if (methodParameters.Length == 0 && method.IsStatic)
-                    {
-                        doubleClickAction = () =>
-                        {
-                            AssemblyUtils.InvokeMethodAndLogResult(null, method);
-                        };
-                    }
-                }
-
-                var item = new MemberInfoItem();
-                item.Text = replaced;
-                item.LabelFlags = DrawLabelFlags.TextHasBold;
-                item.SvgImageSize = SvgUtils.GetSvgSize(ScaleFactor);
-                item.SvgImage = GetImage(member.MemberType);
-                item.MemberInfo = member;
-                item.DoubleClickAction = doubleClickAction;
-
-                if(doubleClickAction != null)
-                {
-                    item.SuffixElements = [runImageElement];
-                }
-
-                return item;
-            }
-
             var controller = new VirtualListBox.RangeAdditionController<MemberInfo>(
                 listBox,
                 () => AssemblyUtils.GetAllPublicMembers(containsText),
-                ConvertItem,
-                () =>
+                member => ConvertItem(member, containsText),
+                continueFunc: () =>
                 {
                     if (IsDisposed || containsText == string.Empty)
                         return false;
