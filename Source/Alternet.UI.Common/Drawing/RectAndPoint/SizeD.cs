@@ -491,6 +491,54 @@ namespace Alternet.Drawing
         }
 
         /// <summary>
+        /// Tests whether two <see cref='SizeD'/> objects are identical or less than.
+        /// </summary>
+        /// <param name="sz1">First <see cref="SizeD"/> value.</param>
+        /// <param name="sz2">Second <see cref="SizeD"/> value.</param>
+        /// <returns><c>true</c> if the first value is identical to or less than the second value;
+        /// otherwise, <c>false</c>.</returns>
+        public static bool operator <=(SizeD sz1, SizeD sz2)
+        {
+            return sz1.Width <= sz2.Width && sz1.Height <= sz2.Height;
+        }
+
+        /// <summary>
+        /// Tests whether two <see cref='SizeD'/> objects are identical or greater than.
+        /// </summary>
+        /// <param name="sz1">First <see cref="SizeD"/> value.</param>
+        /// <param name="sz2">Second <see cref="SizeD"/> value.</param>
+        /// <returns><c>true</c> if the first value is identical to or greater than the second value;
+        /// otherwise, <c>false</c>.</returns>
+        public static bool operator >(SizeD sz1, SizeD sz2)
+        {
+            return sz1.Width > sz2.Width && sz1.Height > sz2.Height;
+        }
+
+        /// <summary>
+        /// Tests whether two <see cref='SizeD'/> objects are identical or less than.
+        /// </summary>
+        /// <param name="sz1">First <see cref="SizeD"/> value.</param>
+        /// <param name="sz2">Second <see cref="SizeD"/> value.</param>
+        /// <returns><c>true</c> if the first value is identical to or less than the second value;
+        /// otherwise, <c>false</c>.</returns>
+        public static bool operator <(SizeD sz1, SizeD sz2)
+        {
+            return sz1.Width < sz2.Width && sz1.Height < sz2.Height;
+        }
+
+        /// <summary>
+        /// Tests whether two <see cref='SizeD'/> objects are identical or greater than.
+        /// </summary>
+        /// <param name="sz1">First <see cref="SizeD"/> value.</param>
+        /// <param name="sz2">Second <see cref="SizeD"/> value.</param>
+        /// <returns><c>true</c> if the first value is identical to or greater than the second value;
+        /// otherwise, <c>false</c>.</returns>
+        public static bool operator >=(SizeD sz1, SizeD sz2)
+        {
+            return sz1.Width >= sz2.Width && sz1.Height >= sz2.Height;
+        }
+
+        /// <summary>
         /// Tests whether two <see cref='SizeD'/> objects are different.
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -650,8 +698,10 @@ namespace Alternet.Drawing
         /// Calculates a new size whose width is the maximum width and whose height is the maximum height from the
         /// specified array of sizes.
         /// </summary>
-        /// <param name="sizes">An array of sizes from which to determine the maximum width and height. Cannot be null or empty.</param>
-        /// <returns>A SizeD structure whose width is the largest width and whose height is the largest height found in the input
+        /// <param name="sizes">An array of sizes from which to determine the maximum width and height.
+        /// Cannot be null or empty.</param>
+        /// <returns>A SizeD structure whose width is the largest width and whose height
+        /// is the largest height found in the input
         /// array.</returns>
         public static SizeD MaxWidthHeights(SizeD[] sizes)
         {
@@ -664,7 +714,8 @@ namespace Alternet.Drawing
         /// <summary>
         /// Calculates the maximum width among a collection of sizes.
         /// </summary>
-        /// <param name="sizes">An array of SizeD structures representing the sizes to evaluate. Cannot be null.</param>
+        /// <param name="sizes">An array of SizeD structures representing
+        /// the sizes to evaluate. Cannot be null.</param>
         /// <returns>The maximum width value found in the collection of sizes.</returns>
         public static Coord MaxWidth(SizeD[] sizes)
         {
