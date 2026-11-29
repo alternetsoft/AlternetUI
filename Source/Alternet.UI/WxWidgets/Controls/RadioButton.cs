@@ -26,6 +26,10 @@ namespace Alternet.UI
     /// Use the <see cref="IsChecked"/> property to get or set the state of a
     /// <see cref="RadioButton"/>.
     /// </para>
+    /// <para>
+    /// <see cref="RadioButton"/> works only on WxWidgets platform.
+    /// For other platforms, use <see cref="XRadioButton"/> control instead.
+    /// </para>
     /// </remarks>
     [ControlCategory(KnownControlCategory.Native)]
     public partial class RadioButton : ButtonBase, ICheckedProperty

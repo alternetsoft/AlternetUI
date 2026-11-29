@@ -14,6 +14,8 @@ namespace Alternet.UI
 {
     /// <summary>
     /// A <see cref="ScrollBar"/> is a control that represents a horizontal or vertical scrollbar.
+    /// <see cref="ScrollBar"/> works only on WxWidgets platform.
+    /// For other platforms, use <see cref="XScrollBar"/> control instead.
     /// </summary>
     [ControlCategory(KnownControlCategory.Native)]
     public partial class ScrollBar : Control

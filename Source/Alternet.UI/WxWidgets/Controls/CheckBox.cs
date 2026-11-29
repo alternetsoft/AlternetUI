@@ -9,13 +9,14 @@ namespace Alternet.UI
     /// <remarks>
     /// Use a <see cref="CheckBox"/> to give the user an option, such as true/false
     /// or yes/no.
-    /// The <see cref="CheckBox"/> control can display an image or text or both.
     /// <see cref="CheckBox"/> and <see cref="RadioButton"/> controls have a
     /// similar function: they allow the user to
     /// choose from a list of options. <see cref="CheckBox"/> controls let the user
     /// pick a combination of options.
     /// In contrast, <see cref="RadioButton"/> controls allow a user to choose
     /// from mutually exclusive options.
+    /// <see cref="CheckBox"/> works only on WxWidgets platform.
+    /// On other platforms, use <see cref="XCheckBox"/> control instead.
     /// </remarks>
     [ControlCategory(KnownControlCategory.Native)]
     public partial class CheckBox : ButtonBase, ICheckedProperty

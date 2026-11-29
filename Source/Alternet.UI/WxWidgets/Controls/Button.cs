@@ -6,7 +6,11 @@ using Alternet.Drawing;
 namespace Alternet.UI
 {
     /// <summary>
-    /// Represents a button control.
+    /// Represents a button control. A button is a control that can be clicked by the user to perform an action.
+    /// <see cref="Button"/> can display text, an image, or both.
+    /// It can also be configured to act as a default or cancel button in a dialog.
+    /// <see cref="Button"/> works only on WxWidgets platform.
+    /// On other platforms, use <see cref="XButton"/> or <see cref="SpeedButton"/> controls instead.
     /// </summary>
     [ControlCategory(KnownControlCategory.Native)]
     public partial class Button : ButtonBase, IControlStateObjectChanged, IDialogButtonRoles

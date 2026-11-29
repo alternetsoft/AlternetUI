@@ -28,6 +28,10 @@ namespace Alternet.UI
     /// determines when to increase the size of
     /// the visually highlighted bar.
     /// </para>
+    /// <para>
+    /// <see cref="ProgressBar"/> works only on WxWidgets platform.
+    /// For other platforms, use <see cref="XProgressBar"/> control instead.
+    /// </para>
     /// </remarks>
     [DefaultProperty("Value")]
     [DefaultBindingProperty("Value")]

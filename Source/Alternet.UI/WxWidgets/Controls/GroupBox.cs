@@ -10,6 +10,7 @@ namespace Alternet.UI
     /// <summary>
     /// Represents a control that displays a frame around a group of controls
     /// with an optional title.
+    /// <see cref="GroupBox"/> works only on WxWidgets platform.
     /// </summary>
     /// <remarks>
     /// The <see cref="GroupBox"/> displays a frame around a group of controls
