@@ -51,6 +51,18 @@ namespace Alternet.UI
         }
 
         /// <summary>
+        /// Gets the <see cref="IconSet"/> instance of the main window or the default icon
+        /// if the main window or its icon is not available.
+        /// </summary>
+        public static IconSet? MainWindowOrDefault
+        {
+            get
+            {
+                return App.MainWindow?.Icon ?? Default;
+            }
+        }
+
+        /// <summary>
         /// Gets or sets the day number <see cref="IconSet"/> instance.
         /// This icon contains a number of the current day on it.
         /// If not assigned, it will be created with the default settings.
