@@ -822,7 +822,7 @@ namespace Alternet.UI
                 e.HideAccentMarker = false;
 
                 var r = ListControlItem.DrawCheckBox(colorListBox, e);
-                r = ListControlItem.DrawAccentMarker(colorListBox, e, r);
+                r = ListControlItem.DefaultDrawAccentMarker(colorListBox, e, r);
 
                 e.HideCheckboxes = true;
                 e.HideAccentMarker = true;

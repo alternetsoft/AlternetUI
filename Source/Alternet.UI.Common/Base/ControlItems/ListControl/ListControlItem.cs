@@ -27,7 +27,7 @@ namespace Alternet.UI
         /// painted for the current item in the list control.
         /// If this property is null, default accent color is used.
         /// </summary>
-        public static ThemedColor DefaultAccentMarkerColor = new(light: Color.White.LighterLighter(), dark: Color.LightGray);
+        public static ThemedColor DefaultAccentMarkerColor = new(light: Color.White, dark: Color.LightGray);
 
         /// <summary>
         /// Gets or sets default margin of the accent marker which is
@@ -2346,7 +2346,25 @@ namespace Alternet.UI
         /// <param name="e">The paint event arguments.</param>
         /// <param name="rect">The rectangle area where the accent marker should be drawn.</param>
         /// <returns>The rectangle area after drawing the accent marker.</returns>
-        public static RectD DrawAccentMarker(IListControlItemContainer? container, ListBoxItemPaintEventArgs e, RectD rect)
+        public virtual RectD DrawAccentMarker(
+            IListControlItemContainer? container,
+            ListBoxItemPaintEventArgs e,
+            RectD rect)
+        {
+            return DefaultDrawAccentMarker(container, e, rect);
+        }
+
+        /// <summary>
+        /// Draws an accent marker for the current item in the list control, if applicable.
+        /// </summary>
+        /// <param name="container">The container that holds the list control item.</param>
+        /// <param name="e">The paint event arguments.</param>
+        /// <param name="rect">The rectangle area where the accent marker should be drawn.</param>
+        /// <returns>The rectangle area after drawing the accent marker.</returns>
+        public static RectD DefaultDrawAccentMarker(
+            IListControlItemContainer? container,
+            ListBoxItemPaintEventArgs e,
+            RectD rect)
         {
             var result = rect;
             var checkboxesVisible = rect.Width < e.PaintRectangle.Width;
@@ -2404,10 +2422,19 @@ namespace Alternet.UI
             var itemColor = e.GetTextColor(isSelected) ?? VirtualListControl.DefaultItemTextColor;
             var useColumns = item is not null && e.UseColumns && container is not null;
 
+            RectD InternalDrawAccentMarker(
+                IListControlItemContainer ? container,
+                ListBoxItemPaintEventArgs e,
+                RectD rect)
+            {
+                return item?.DrawAccentMarker(container, e, paintRectangle)
+                    ?? DefaultDrawAccentMarker(container, e, paintRectangle);
+            }
+
             if (useColumns)
             {
                 paintRectangle = DrawCheckBox(container, e);
-                paintRectangle = DrawAccentMarker(container, e, paintRectangle);
+                paintRectangle = InternalDrawAccentMarker(container, e, paintRectangle);
                 PaintWithColumns();
                 e.LabelMetrics = new();
             }
@@ -2416,7 +2443,7 @@ namespace Alternet.UI
                 var image = e.ImageOverride ?? e.GetImage(isSelected, isDark);
 
                 paintRectangle = DrawCheckBox(container, e);
-                paintRectangle = DrawAccentMarker(container, e, paintRectangle);
+                paintRectangle = InternalDrawAccentMarker(container, e, paintRectangle);
 
                 int mnemonicCharIndex = -1;
 
