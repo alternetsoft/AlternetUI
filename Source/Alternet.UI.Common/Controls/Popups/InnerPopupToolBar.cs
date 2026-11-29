@@ -391,17 +391,23 @@ namespace Alternet.UI
             Parent = container;
             Container = container;
 
-            SetSizeAndLocationInContainer(container, position, align);
-
-            ClosedAction = () =>
+            container.DoInsideUpdate(() =>
             {
-                Parent = null;
-                Container = null;
-            };
+                container.DoInsideLayout(() =>
+                {
+                    SetSizeAndLocationInContainer(container, position, align);
 
-            Content.UpdateCommandState();
-            ControlUtils.ResetIsMouseLeftButtonDown(this);
-            Show(showMethod);
+                    ClosedAction = () =>
+                    {
+                        Parent = null;
+                        Container = null;
+                    };
+
+                    Content.UpdateCommandState();
+                    ControlUtils.ResetIsMouseLeftButtonDown(this);
+                    Show(showMethod);
+                });
+            });
         }
 
         /// <summary>

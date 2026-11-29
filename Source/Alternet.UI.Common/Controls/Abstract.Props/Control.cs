@@ -510,14 +510,17 @@ namespace Alternet.UI
         {
             var result = base.EndUpdate();
 
-            if (this is UserControl)
+            if (!DisposingOrDisposed)
             {
-                if (result == 0)
-                    Invalidate();
-            }
-            else
-            {
-                SafeHandler?.EndUpdate();
+                if (this is UserControl)
+                {
+                    if (result == 0)
+                        Invalidate();
+                }
+                else
+                {
+                    SafeHandler?.EndUpdate();
+                }
             }
 
             return result;

@@ -33,6 +33,8 @@ namespace Alternet.UI
         private SkiaGraphics? graphics;
         private Alternet.UI.AbstractControl? control;
         private bool currentIsDark;
+        private int invalidateCounter;
+        private int numberOfInvalidates;
 
         static ControlView()
         {
@@ -291,6 +293,48 @@ namespace Alternet.UI
         }
 
         /// <summary>
+        /// Starts the invalidate counter, indicating that the control
+        /// is in a state where all invalidates will be counted.
+        /// This method is only included in the build when the DEBUG symbol is defined.
+        /// </summary>
+        [Conditional("DEBUG")]
+        public void StartInvalidateCounter(string message)
+        {
+            invalidateCounter++;
+            if (invalidateCounter == 1)
+            {
+                Log("Started invalidate counter: " + message);
+                numberOfInvalidates = 0;
+            }
+        }
+
+        /// <summary>
+        /// Stops the invalidate counter, indicating that the control
+        /// is no longer in a state where all invalidates should be counted.
+        /// This method is only included in the build when the DEBUG symbol is defined.
+        /// </summary>
+        [Conditional("DEBUG")]
+        public void StopInvalidateCounter()
+        {
+            invalidateCounter--;
+
+            if (invalidateCounter == 0)
+            {
+                Log($"Stopped invalidate counter: {numberOfInvalidates}");
+            }
+        }
+
+        /// <summary>
+        /// Logs a message. This method is only included in the build when the DEBUG symbol is defined.
+        /// </summary>
+        /// <param name="message">The message to log.</param>
+        [Conditional("DEBUG")]
+        protected virtual void Log(string message)
+        {
+            Debug.WriteLine(message);
+        }
+
+        /// <summary>
         /// Repaints the control.
         /// </summary>
         public virtual void Invalidate()
@@ -307,6 +351,13 @@ namespace Alternet.UI
                     return;
 #endif
 
+#if DEBUG
+                if (invalidateCounter > 0)
+                {
+                    numberOfInvalidates++;
+                    return;
+                }
+#endif
                 InvalidateSurface();
             }
             catch (Exception ex)

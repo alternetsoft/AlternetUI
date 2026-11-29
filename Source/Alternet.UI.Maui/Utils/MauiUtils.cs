@@ -1172,9 +1172,11 @@ namespace Alternet.UI
         /// <param name="align">The alignment of the context menu inside the container.</param>
         /// <param name="view">The view for which to display the context menu. This can be a ContentView,
         /// ControlView, or another supported view type.</param>
-        /// <param name="menu">The context menu to display. If null, the method will attempt to use the context menu
+        /// <param name="menu">The context menu to display.
+        /// If null, the method will attempt to use the context menu
         /// associated with the view.</param>
-        /// <returns>true if the context menu was successfully shown for the specified view; otherwise, false.</returns>
+        /// <returns>true if the context menu was successfully shown
+        /// for the specified view; otherwise, false.</returns>
         /// <param name="options">Options for showing the context menu.</param>
         public static bool ShowContextMenu(
             Alternet.UI.ContextMenu? menu,
@@ -1182,213 +1184,218 @@ namespace Alternet.UI
             HVDropDownAlignment? align = null,
             ContextMenuDisplayOptions? options = null)
         {
-            if (menu is null)
-                return false;
+            return Internal();
 
-            align ??= HVDropDownAlignment.Center;
-
-            var controlView = GetControlView(view);
-
-            var absLayout = GetTopAbsoluteLayout(view);
-
-            if (absLayout is not null)
+            bool Internal()
             {
-                var child = GetChildViewOfType<Alternet.Maui.InnerPopupToolBarContainerView>(absLayout);
+                if (menu is null)
+                    return false;
 
-                var cc = ControlView.IsDark ? ContextMenuUnderlayColorDark : ContextMenuUnderlayColorLight;
+                align ??= HVDropDownAlignment.Center;
 
-                if (child is null)
+                var controlView = GetControlView(view);
+
+                var absLayout = GetTopAbsoluteLayout(view);
+
+                if (absLayout is not null)
                 {
-                    child = new Alternet.Maui.InnerPopupToolBarContainerView();
-                    child.IsVisible = false;
-                    child.BackgroundColor = cc.ToMaui();
+                    var child = GetChildViewOfType<Alternet.Maui.InnerPopupToolBarContainerView>(absLayout);
 
-                    var panel = new Alternet.UI.Panel();
-                    panel.IgnoreLayout = true;
-                    panel.VisualStatesOverride = VisualControlStates.None;
+                    var cc = ControlView.IsDark ? ContextMenuUnderlayColorDark : ContextMenuUnderlayColorLight;
 
-                    child.Control = panel;
-
-                    child.Control.DebugIdentifier = "OverlayPanelForInnerPopupToolBar";
-                    child.Control.ParentBackColor = false;
-                    child.Control.BackColor = cc;
-
-                    FillAbsoluteLayout(child);
-
-                    child.ZIndex = int.MaxValue;
-
-                    absLayout.Children.Add(child);
-                    
-                    panel.Size = new SizeD(absLayout.Width, absLayout.Height);
-
-                    void ClosePopup()
+                    if (child is null)
                     {
+                        child = new Alternet.Maui.InnerPopupToolBarContainerView();
                         child.IsVisible = false;
-                    }
+                        child.BackgroundColor = cc.ToMaui();
 
-                    child.Control.MouseUp += (s, e) =>
-                    {
-                        ClosePopup();
-                    };
+                        var panel = new Alternet.UI.Panel();
+                        panel.IgnoreLayout = true;
+                        panel.VisualStatesOverride = VisualControlStates.None;
 
-                    child.Control.MouseDown += (s, e) =>
-                    {
-                        ClosePopup();
-                    };
+                        child.Control = panel;
 
-                    child.Control.AfterHide += (s, e) =>
-                    {
-                        ClosePopup();
-                    };
+                        child.Control.DebugIdentifier = "OverlayPanelForInnerPopupToolBar";
+                        child.Control.ParentBackColor = false;
+                        child.Control.BackColor = cc;
 
-                    ContextMenu? GetAttachedContextMenu(AbstractControl popupControl)
-                    {
-                        if (popupControl is not Alternet.UI.InnerPopupToolBar toolBar)
-                            return null;
+                        FillAbsoluteLayout(child);
 
-                        var dataContext = toolBar.Content.DataContext;
+                        child.ZIndex = int.MaxValue;
 
-                        return dataContext as ContextMenu;
-                    }
+                        absLayout.Children.Add(child);
 
-                    int? GetLevel(AbstractControl popupControl)
-                    {
-                        var contextMenu = GetAttachedContextMenu(popupControl);
+                        panel.Size = new SizeD(absLayout.Width, absLayout.Height);
 
-                        if (contextMenu is not null)
+                        void ClosePopup()
                         {
-                            var menuSource = contextMenu.MenuSource;
+                            child.IsVisible = false;
+                        }
 
-                            if (menuSource is not null)
+                        child.Control.MouseUp += (s, e) =>
+                        {
+                            ClosePopup();
+                        };
+
+                        child.Control.MouseDown += (s, e) =>
+                        {
+                            ClosePopup();
+                        };
+
+                        child.Control.AfterHide += (s, e) =>
+                        {
+                            ClosePopup();
+                        };
+
+                        ContextMenu? GetAttachedContextMenu(AbstractControl popupControl)
+                        {
+                            if (popupControl is not Alternet.UI.InnerPopupToolBar toolBar)
+                                return null;
+
+                            var dataContext = toolBar.Content.DataContext;
+
+                            return dataContext as ContextMenu;
+                        }
+
+                        int? GetLevel(AbstractControl popupControl)
+                        {
+                            var contextMenu = GetAttachedContextMenu(popupControl);
+
+                            if (contextMenu is not null)
                             {
-                                var logicalLevel = menuSource.LogicalLevel;
-                                return logicalLevel;
+                                var menuSource = contextMenu.MenuSource;
+
+                                if (menuSource is not null)
+                                {
+                                    var logicalLevel = menuSource.LogicalLevel;
+                                    return logicalLevel;
+                                }
+                                else
+                                {
+                                }
                             }
                             else
                             {
                             }
+
+                            return null;
                         }
-                        else
+
+                        child.Control.ChildVisibleChanged += (s, e) =>
                         {
-                        }
+                            var senderLevel = GetLevel(e.Value) ?? 0;
 
-                        return null;
-                    }
+                            var childrenCopy = e.Value.Parent?.Children.ToArray() ?? [];
 
-                    child.Control.ChildVisibleChanged += (s, e) =>
-                    {
-                        var senderLevel = GetLevel(e.Value) ?? 0;
-
-                        var childrenCopy = e.Value.Parent?.Children.ToArray() ?? [];
-
-                        foreach (var control in childrenCopy)
-                        {
-                            if (control == e.Value)
-                                continue;
-
-                            var level = GetLevel(control) ?? 0;
-
-                            if (level >= senderLevel)
+                            foreach (var control in childrenCopy)
                             {
-                                if (control is Alternet.UI.InnerPopupToolBar toolBar)
+                                if (control == e.Value)
+                                    continue;
+
+                                var level = GetLevel(control) ?? 0;
+
+                                if (level >= senderLevel)
                                 {
-                                    toolBar.CloseWhenIdle(ModalResult.Canceled);
+                                    if (control is Alternet.UI.InnerPopupToolBar toolBar)
+                                    {
+                                        toolBar.CloseWhenIdle(ModalResult.Canceled);
+                                    }
                                 }
                             }
-                        }
 
-                        var firstChild = child.Control?.FirstChild;
-                        if (firstChild is not null && firstChild.IsVisible == false)
-                            ClosePopup();
-                    };
+                            var firstChild = child.Control?.FirstChild;
+                            if (firstChild is not null && firstChild.IsVisible == false)
+                                ClosePopup();
+                        };
+                    }
+                    else
+                    {
+                        if (child.Control?.HasChildren == false)
+                        {
+                            try
+                            {
+                                absLayout.BatchBegin();
+
+                                absLayout.Children.Remove(child);
+
+                                child.BackgroundColor = cc.ToMaui();
+
+                                if (child.Control is not null)
+                                {
+                                    child.Control.ParentBackColor = false;
+                                    child.Control.BackColor = cc;
+                                }
+
+                                absLayout.Children.Add(child);
+                            }
+                            finally
+                            {
+                                absLayout.BatchCommit();
+                            }
+                        }
+                    }
+
+                    var hostControl = menu.EnsureHasInnerPopupToolBarHost();
+                    hostControl.Title = menu.ItemsTitle;
+                    hostControl.HideOnEscape = true;
+                    hostControl.VisualStatesOverride = VisualControlStates.None;
+                    hostControl.ParentBackColor = false;
+                    hostControl.ParentForeColor = false;
+                    hostControl.Content.AutoUpdateColors = true;
+                    hostControl.Content.AssignDefaultColors();
+                    hostControl.BackColor = hostControl.Content.BackColor;
+                    hostControl.ForeColor = hostControl.Content.ForeColor;
+
+                    ShowMenu(controlView ?? child, child, align.Value);
+
+                    child.IsVisible = true;
+
+                    if (child.Control is not null)
+                    {
+                    }
+
+                    return true;
+                }
+
+                if (controlView is not null)
+                {
+                    return ShowMenu(controlView, null, align.Value);
                 }
                 else
                 {
-                    if (child.Control?.HasChildren == false)
+                    return false;
+                }
+
+                bool ShowMenu(ControlView? controlView, ControlView? containerView, HVDropDownAlignment contextMenuPosition)
+                {
+                    if (controlView is null)
+                        return false;
+
+                    containerView ??= controlView;
+
+                    var selfContained = controlView == containerView;
+
+                    var c = controlView?.Control;
+
+                    if (c is null)
+                        return false;
+
+                    menu ??= c.ContextMenuStrip;
+
+                    if (menu is null)
+                        return false;
+
+                    var container = containerView?.Control ?? c;
+
+                    if (contextMenuPosition.IsPositionUsed && !selfContained && absLayout is not null)
                     {
-                        try
-                        {
-                            absLayout.BatchBegin();
-
-                            absLayout.Children.Remove(child);
-
-                            child.BackgroundColor = cc.ToMaui();
-
-                            if (child.Control is not null)
-                            {
-                                child.Control.ParentBackColor = false;
-                                child.Control.BackColor = cc;
-                            }
-
-                            absLayout.Children.Add(child);
-                        }
-                        finally
-                        {
-                            absLayout.BatchCommit();
-                        }
+                        var pos = GetAbsolutePositionInParent(visualElement: controlView!, indirectParent: absLayout);
+                        contextMenuPosition = contextMenuPosition.Position.OffsetBy(pos);
                     }
+
+                    menu.ShowInsideControlAligned(container: container, source: c, contextMenuPosition);
+                    return true;
                 }
-
-                var hostControl = menu.EnsureHasInnerPopupToolBarHost();
-                hostControl.Title = menu.ItemsTitle;
-                hostControl.HideOnEscape = true;
-                hostControl.VisualStatesOverride = VisualControlStates.None;
-                hostControl.ParentBackColor = false;
-                hostControl.ParentForeColor = false;
-                hostControl.Content.AutoUpdateColors = true;
-                hostControl.Content.AssignDefaultColors();
-                hostControl.BackColor = hostControl.Content.BackColor;
-                hostControl.ForeColor = hostControl.Content.ForeColor;
-
-                ShowMenu(controlView ?? child, child, align.Value);
-
-                child.IsVisible = true;
-
-                if (child.Control is not null)
-                {
-                }
-
-                return true;
-            }
-
-            bool ShowMenu(ControlView? controlView, ControlView? containerView, HVDropDownAlignment contextMenuPosition)
-            {
-                if (controlView is null)
-                    return false;
-
-                containerView ??= controlView;
-
-                var selfContained = controlView == containerView;
-
-                var c = controlView?.Control;
-
-                if (c is null)
-                    return false;
-
-                menu ??= c.ContextMenuStrip;
-
-                if (menu is null)
-                    return false;
-
-                var container = containerView?.Control ?? c;
-
-                if (contextMenuPosition.IsPositionUsed && !selfContained && absLayout is not null)
-                {
-                    var pos = GetAbsolutePositionInParent(visualElement: controlView!, indirectParent: absLayout);
-                    contextMenuPosition = contextMenuPosition.Position.OffsetBy(pos);
-                }
-
-                menu.ShowInsideControlAligned(container: container, source: c, contextMenuPosition);
-                return true;
-            }
-
-            if (controlView is not null)
-            {
-                return ShowMenu(controlView, null, align.Value);
-            }
-            else
-            {
-                return false;
             }
         }
 

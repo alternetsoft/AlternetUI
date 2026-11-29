@@ -12,8 +12,18 @@ namespace Alternet.UI
 {
     internal partial class MauiDisplayHandler : DisposableObject, IDisplayHandler
     {
+        private static Coord? density;
+        private static DisplayInfo? displayInfo;
+
         static MauiDisplayHandler()
         {
+            DeviceDisplay.Current.MainDisplayInfoChanged += OnMainDisplayInfoChanged;
+        }
+
+        private static void OnMainDisplayInfoChanged(object? sender, DisplayInfoChangedEventArgs e)
+        {
+            density = null;
+            displayInfo = null;
         }
 
         public MauiDisplayHandler()
@@ -34,7 +44,7 @@ namespace Alternet.UI
 
         public static Coord GetDefaultScaleFactor()
         {
-            return (Coord)DeviceDisplay.Current.MainDisplayInfo.Density;
+            return density ??= (Coord)DeviceDisplay.Current.MainDisplayInfo.Density;
         }
 
         public void Log()
@@ -80,7 +90,7 @@ namespace Alternet.UI
 
         public RectI GetGeometry()
         {
-            var info = DeviceDisplay.Current.MainDisplayInfo;
+            var info = displayInfo ??= DeviceDisplay.Current.MainDisplayInfo;
             var width = info.Width;
             var height = info.Height;
             return (0, 0, (int)width, (int)height);

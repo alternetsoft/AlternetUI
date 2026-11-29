@@ -24,6 +24,14 @@ namespace Alternet.Maui
         {
         }
 
+        /// <summary>
+        /// Gets the minimum container size required for displaying a menu.
+        /// This property returns a <see cref="Drawing.SizeD"/> object representing the width and height
+        /// that a container must have to properly display a menu.
+        /// If the container is smaller than this size, the menu is displayed in maui absolute layout overlay.
+        /// </summary>
+        public static Drawing.SizeD MinContainerSizeForMenu => new(300, 300);
+
         /// <inheritdoc/>
         public override void Show(
             UI.ContextMenu menu,
@@ -40,9 +48,12 @@ namespace Alternet.Maui
 
             var view = UI.ControlView.GetContainer(control);
 
-            if (view is null)
+            var sizeOk = control.Size >= MinContainerSizeForMenu;
+
+            if (view is null || sizeOk)
             {
                 menu.ShowInsideControl(container: control, source: menu.RelatedControl, pos, onClose);
+                view?.Invalidate();
             }
             else
             {
