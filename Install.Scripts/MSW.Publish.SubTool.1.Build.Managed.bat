@@ -131,4 +131,20 @@ if not !ERRORLEVEL! EQU 0 (exit /b !ERRORLEVEL!)
 echo ====================================BM6
 
 
+echo ====================================BM7
+::Alternet.UI.Maui
+pushd "%SOURCE_DIR%\Alternet.UI.Winforms\"
+dotnet msbuild -tl:off /restore /t:Clean,Build,Pack /p:Configuration=Release /p:AlternetUIPackagesBuild=true /p:WarningLevel=0
+popd
+if not !ERRORLEVEL! EQU 0 (exit /b !ERRORLEVEL!)
+
+:: dotnet msbuild -tl:off /t:DotNetNugetSign /p:NUGET_PATH="%SOURCE_DIR%\Alternet.UI.Maui\bin\Release\*.nupkg" "%SCRIPT_HOME%\Dotnet.Nuget.Sign.proj"
+
+copy "%SOURCE_DIR%\Alternet.UI.Winforms\bin\Release\*.nupkg" "%PackagesPublishDirectory%"
+if not !ERRORLEVEL! EQU 0 (exit /b !ERRORLEVEL!)
+
+copy "%SOURCE_DIR%\Alternet.UI.Winforms\bin\Release\*.snupkg" "%PackagesPublishDirectory%"
+if not !ERRORLEVEL! EQU 0 (exit /b !ERRORLEVEL!)
+
+echo ====================================BM7
 
