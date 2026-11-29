@@ -93,6 +93,8 @@ namespace Alternet.UI
             {
                 if (titleLabel.Visible)
                     pictureBox.MinHeight = titleLabel.Height;
+                else
+                    pictureBox.MinHeight = null;
             }
         }
 
