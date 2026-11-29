@@ -44,7 +44,7 @@ namespace Alternet.UI
         /// </summary>
         public WindowSearchForMembers()
         {
-            Icon = KnownIcons.Default;
+            Icon = KnownIcons.MainWindowOrDefault;
 
             runImageElement = Graphics.DrawElementParams.CreateImageElement(
                     this,
@@ -144,7 +144,7 @@ namespace Alternet.UI
 
             images.AssignImageNames(true);
 
-            images.LoadSvgFromResource(typeof(WindowSearchForMembers).Assembly);
+            images.LoadSvgFromResource(typeof(KnownSvgImages).Assembly);
         }
 
         /// <inheritdoc/>
