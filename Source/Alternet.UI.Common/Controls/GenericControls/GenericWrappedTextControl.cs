@@ -20,7 +20,7 @@ namespace Alternet.UI
         /// </summary>
         public static bool ShowDebugCorners = false;
 
-        private TextFormat.Record textFormat;
+        private TextFormat.Record textFormat = new();
         private IEnumerable<string>? wrappedText;
 
         /// <summary>

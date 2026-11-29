@@ -150,7 +150,8 @@ namespace Alternet.Drawing
         }
 
         /// <summary>
-        /// Gets or sets the background color of the text. Default is <see langword="null"/> and background is not painted.
+        /// Gets or sets the background color of the text.
+        /// Default is <see langword="null"/> and background is not painted.
         /// This property is used only for text rendering and does not affect background color of the block if 
         /// drawing rectangle is specified.
         /// </summary>

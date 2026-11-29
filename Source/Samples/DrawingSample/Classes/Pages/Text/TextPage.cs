@@ -32,6 +32,7 @@ namespace DrawingSample
         internal TextFormat textFormat = new()
         {
             Padding = 0,
+            Wrapping = TextWrapping.Word,
         };
 
         static TextPage()

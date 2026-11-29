@@ -29,9 +29,7 @@ namespace DrawingSample
                     trimmingComboBox,
                     wrappingComboBox);
 
-                Group(
-                    trimmingComboBox,
-                    wrappingComboBox).Enabled(false);
+                Group(trimmingComboBox).Enabled(false);
 
                 labels.Margin(new(0, 5, 10, 5)).VerticalAlignment(VerticalAlignment.Center);
                 comboBoxes.Margin(new(0, 5, 0, 5));

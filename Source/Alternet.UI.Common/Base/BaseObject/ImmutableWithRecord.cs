@@ -12,7 +12,7 @@ namespace Alternet.UI
     public class ImmutableWithRecord<T> : ImmutableObject
         where T : struct
     {
-        internal T record;
+        internal T record = new();
 
         /// <summary>
         /// Gets or sets this object as record.
