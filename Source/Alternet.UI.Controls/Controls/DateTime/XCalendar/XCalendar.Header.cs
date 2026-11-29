@@ -67,6 +67,11 @@ namespace Alternet.UI
             /// </summary>
             public CalendarHeader()
             {
+                YearPicker.UseThemeForSticky = SpeedButton.KnownTheme.CheckBorder;
+                YearPicker.UseTheme = SpeedButton.KnownTheme.Default;
+                MonthPicker.UseThemeForSticky = SpeedButton.KnownTheme.CheckBorder;
+                MonthPicker.UseTheme = SpeedButton.KnownTheme.Default;
+
                 popupDateTextPicker.HasBtnComboBox = false;
 
                 popupDateTextOkButton = popupDateTextPicker.Buttons.AddSpeedBtnCore(
@@ -385,7 +390,8 @@ namespace Alternet.UI
             }
 
             /// <summary>
-            /// Gets the previous button in the calendar header, which allows users to navigate to the previous month.
+            /// Gets the previous button in the calendar header,
+            /// which allows users to navigate to the previous month.
             /// </summary>
             [Browsable(false)]
             public SpeedButton PrevButton => prevButton;
@@ -403,19 +409,22 @@ namespace Alternet.UI
             public SpeedButton NextButton => nextButton;
 
             /// <summary>
-            /// Gets the month picker in the calendar header, which allows users to select a month from a dropdown list.
+            /// Gets the month picker in the calendar header,
+            /// which allows users to select a month from a dropdown list.
             /// </summary>
             [Browsable(false)]
             public SpeedButton MonthPicker => monthPicker;
 
             /// <summary>
-            /// Gets the year picker in the calendar header, which allows users to select a year from a dropdown list.
+            /// Gets the year picker in the calendar header,
+            /// which allows users to select a year from a dropdown list.
             /// </summary>
             [Browsable(false)]
             public SpeedButton YearPicker => yearPicker;
 
             /// <summary>
-            /// Shows or hides all popups in the calendar header, including the year picker, month picker, and date text box.
+            /// Shows or hides all popups in the calendar header,
+            /// including the year picker, month picker, and date text box.
             /// </summary>
             /// <param name="show">A value indicating whether to show or hide the popups.</param>
             /// <param name="except">The kind of inner popup to exclude from being shown or hidden.</param>
