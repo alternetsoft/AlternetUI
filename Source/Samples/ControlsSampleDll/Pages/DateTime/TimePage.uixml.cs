@@ -38,10 +38,7 @@ namespace ControlsSample
                 timePicker.SecondsVisible = showSecondsCheckBox.IsChecked;
             };
 
-            timePicker.ContextMenuStrip.Add("Set Now", () =>
-            {
-                timePicker.Value = DateTime.Now;
-            });
+            timePicker.ContextMenuStrip.AddSeparator();
 
             timePicker.ContextMenuStrip.Add("Set 12 PM", () =>
             {
