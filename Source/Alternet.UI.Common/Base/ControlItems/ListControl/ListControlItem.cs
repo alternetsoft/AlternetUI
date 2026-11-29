@@ -27,7 +27,7 @@ namespace Alternet.UI
         /// painted for the current item in the list control.
         /// If this property is null, default accent color is used.
         /// </summary>
-        public static ThemedColor DefaultAccentMarkerColor = new(light: Color.White.LighterLighter(), dark: Color.Gray);
+        public static ThemedColor DefaultAccentMarkerColor = new(light: Color.White.LighterLighter(), dark: Color.LightGray);
 
         /// <summary>
         /// Gets or sets default margin of the accent marker which is
@@ -43,7 +43,7 @@ namespace Alternet.UI
         /// <summary>
         /// Gets or sets default width of the accent marker.
         /// </summary>
-        public static Coord DefaultAccentMarkerWidth = 6;
+        public static Coord DefaultAccentMarkerWidth = 2;
 
         /// <summary>
         /// Gets or sets default disabled text color.
