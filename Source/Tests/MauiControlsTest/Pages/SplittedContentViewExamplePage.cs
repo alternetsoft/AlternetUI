@@ -79,6 +79,15 @@ namespace AllQuickStarts
                     sampleView.IsFirstPaneFixed = !sampleView.IsFirstPaneFixed;
                 });
 
+            toolbar.AddButton(
+                "Toggle splitter",
+                null,
+                null,
+                () =>
+                {
+                    sampleView.IsSplitterVisible = !sampleView.IsSplitterVisible;
+                });
+
             toolbar.AddExpandingSpace();
             toolbar.IsTopBorderVisible = true;
             toolbar.IsBottomBorderVisible = true;

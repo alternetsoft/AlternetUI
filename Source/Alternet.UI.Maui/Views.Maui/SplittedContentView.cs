@@ -31,6 +31,12 @@ namespace Alternet.Maui
         public static Drawing.ThemedColor? DefaultSplitterColor;
 
         /// <summary>
+        /// Gets or sets a default value indicating whether
+        /// to use the hover color for the splitter when the pointer is over it.
+        /// </summary>
+        public static bool DefaultUseHoverSplitterColor = true;
+
+        /// <summary>
         /// Gets or sets the default color of the splitter when the pointer is over it.
         /// </summary>
         public static Drawing.ThemedColor? DefaultHoverSplitterColor;
@@ -49,6 +55,8 @@ namespace Alternet.Maui
         private Drawing.ThemedColor? savedSplitterColor;
         private double lastTotalX;
         private double lastTotalY;
+        private bool isSplitterVisible = true;
+        private int layoutSuspendCounter;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="SplittedContentView"/> class.
@@ -180,6 +188,21 @@ namespace Alternet.Maui
         }
 
         /// <summary>
+        /// Gets or sets a value indicating whether the splitter is visible.
+        /// </summary>
+        public virtual bool IsSplitterVisible
+        {
+            get => isSplitterVisible;
+            set
+            {
+                if (isSplitterVisible == value)
+                    return;
+                isSplitterVisible = value;
+                RebuildLayout();
+            }
+        }
+
+        /// <summary>
         /// Gets or sets a value indicating whether the splitter is vertical or horizontal.
         /// </summary>
         public virtual bool IsVertical
@@ -298,16 +321,33 @@ namespace Alternet.Maui
         }
 
         /// <summary>
-        /// Gets or sets a default value indicating whether
-        /// to use the hover color for the splitter when the pointer is over it.
+        /// Suspends the layout of the control, preventing
+        /// it from being rebuilt until <see cref="ResumeLayout"/> is called.
         /// </summary>
-        public static bool DefaultUseHoverSplitterColor { get; set; } = true;
+        public virtual void SuspendLayout()
+        {
+            layoutSuspendCounter++;
+        }
+
+        /// <summary>
+        /// Resumes the layout of the control after it has been suspended.
+        /// </summary>
+        public virtual void ResumeLayout()
+        {
+            if (layoutSuspendCounter > 0)
+                layoutSuspendCounter--;
+            if (layoutSuspendCounter == 0)
+                RebuildLayout();
+        }
 
         /// <summary>
         /// Rebuilds the layout of the control based on the current orientation and sizes of the panes.
         /// </summary>
         protected virtual void RebuildLayout()
         {
+            if (layoutSuspendCounter > 0)
+                return;
+
             Children.Clear();
             RowDefinitions.Clear();
             ColumnDefinitions.Clear();
@@ -343,11 +383,16 @@ namespace Alternet.Maui
                 if (IsFixedPaneVisible)
                 {
                     ColumnDefinitions.Add(CreateFirstPaneColumn());
-                    ColumnDefinitions.Add(new ColumnDefinition(SplitterThickness));
+
+                    if (IsSplitterVisible)
+                    {
+                        ColumnDefinitions.Add(new ColumnDefinition(SplitterThickness));
+                        SetColumn(splitter as IView, 1);
+                    }
+
                     SetColumn(firstPane as IView, 0);
-                    SetColumn(splitter as IView, 1);
                     ColumnDefinitions.Add(CreateSecondPaneColumn());
-                    SetColumn(secondPane as IView, 2);
+                    SetColumn(secondPane as IView, IsSplitterVisible ? 2 : 1);
                 }
                 else
                 {
@@ -390,11 +435,15 @@ namespace Alternet.Maui
                 if (IsFixedPaneVisible)
                 {
                     RowDefinitions.Add(CreateFirstPaneRow());
-                    RowDefinitions.Add(new RowDefinition(SplitterThickness));
+
+                    if (IsSplitterVisible)
+                    {
+                        RowDefinitions.Add(new RowDefinition(SplitterThickness));
+                        SetRow(splitter as IView, 1);
+                    }
                     SetRow(firstPane as IView, 0);
-                    SetRow(splitter as IView, 1);
                     RowDefinitions.Add(CreateSecondPaneRow());
-                    SetRow(secondPane as IView, 2);
+                    SetRow(secondPane as IView, IsSplitterVisible ? 2 : 1);
                 }
                 else
                 {
@@ -410,7 +459,10 @@ namespace Alternet.Maui
             if (IsFixedPaneVisible)
             {
                 Children.Add(firstPane);
-                Children.Add(splitter);
+
+                if (IsSplitterVisible)
+                    Children.Add(splitter);
+
                 Children.Add(secondPane);
             }
             else

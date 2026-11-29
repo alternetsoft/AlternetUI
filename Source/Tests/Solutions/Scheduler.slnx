@@ -4,9 +4,17 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
+  <Folder Name="/MAUI/">
+    <Project Path="../../Alternet.UI.Maui/Alternet.UI.Maui.csproj" />
+    <Project Path="../MauiControlsTest/MauiControlsTest.csproj">
+      <Deploy />
+    </Project>
+  </Folder>
   <Folder Name="/Scheduler/">
     <Project Path="../../../../AlterNET-UI-Pro/Scheduler/Scheduler.Demo.AlternetUI/Scheduler.Demo.AlternetUI.csproj" />
-    <Project Path="../../../../AlterNET-UI-Pro/Scheduler/Scheduler.Demo.MAUI/Scheduler.Demo.MAUI.csproj" />
+    <Project Path="../../../../AlterNET-UI-Pro/Scheduler/Scheduler.Demo.MAUI/Scheduler.Demo.MAUI.csproj">
+      <Deploy Solution="Debug|Any CPU" />
+    </Project>
     <Project Path="../../../../AlterNET-UI-Pro/Scheduler/Scheduler.MAUI/Alternet.Scheduler.MAUI.csproj" />
     <Project Path="../../../../AlterNET-UI-Pro/Scheduler/Scheduler/Alternet.Scheduler.AlternetUI.csproj" />
   </Folder>
@@ -19,7 +27,6 @@
     <Project Path="../../Alternet.UI.Common/Alternet.UI.Common.csproj" />
     <Project Path="../../Alternet.UI.Controls/Alternet.UI.Controls.csproj" />
     <Project Path="../../Alternet.UI.Generator/Alternet.UI.Generator.csproj" />
-    <Project Path="../../Alternet.UI.Maui/Alternet.UI.Maui.csproj" />
     <Project Path="../../Alternet.UI.Pal/Alternet.UI.Pal.vcxproj" Id="79f2529c-c711-457a-9087-325c333cde60" />
     <Project Path="../../Alternet.UI/Alternet.UI.csproj">
       <BuildDependency Project="../../Alternet.UI.Pal/Alternet.UI.Pal.vcxproj" />
