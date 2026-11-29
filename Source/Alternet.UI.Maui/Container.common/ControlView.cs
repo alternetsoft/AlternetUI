@@ -314,13 +314,13 @@ namespace Alternet.UI
         /// This method is only included in the build when the DEBUG symbol is defined.
         /// </summary>
         [Conditional("DEBUG")]
-        public void StopInvalidateCounter()
+        public void StopInvalidateCounter(string? message = "unknown")
         {
             invalidateCounter--;
 
             if (invalidateCounter == 0)
             {
-                Log($"Stopped invalidate counter: {numberOfInvalidates}");
+                Log($"Stopped invalidate counter \"{message}\": {numberOfInvalidates}");
             }
         }
 
