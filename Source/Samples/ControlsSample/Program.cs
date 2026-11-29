@@ -120,10 +120,7 @@ namespace ControlsSample
 
             InitSamples();
 
-            if (DebugUtils.IsDebugDefined)
-            {
-                NativeControlsRegistration.InitActions();
-            }
+            NativeControlsRegistration.InitActions();
 
             LogSimple("InitSamples Done.");
 

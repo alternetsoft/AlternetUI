@@ -11,33 +11,6 @@ namespace ControlsSample
 {
     public static class NativeControlsRegistration
     {
-        /*
-        private static int counter = 0;
-
-        public static void InitTestsListView()
-        {
-            AddControlAction<ListView>("Clear Columns", (listView) => listView.Columns.Clear());
-            AddControlAction<ListView>("Add items with svg images", TestListViewAddSvgImages);
-            AddControlAction<ListView>("Clear", (listView) => listView.Clear());
-            AddControlAction<ListView>("Remove All", (listView) => listView.RemoveAll());
-            AddControlAction<ListView>(
-                "View = Details",
-                (listView) => listView.View = ListViewView.Details);
-            AddControlAction<ListView>(
-                "View = SmallIcon",
-                (listView) => listView.View = ListViewView.SmallIcon);
-            AddControlAction<ListView>(
-                "View = List",
-                (listView) => listView.View = ListViewView.List);
-            AddControlAction<ListView>(
-                "Add Item",
-                (listView) => listView.Items.Add(new($"Item {counter++}", 1)));
-            AddControlAction<ListView>(
-                "Add Column",
-                (listView) => listView.Columns.Add(new($"Column {counter++}")));
-        }
-        */
-
         public static void TestListViewAddSvgImages(ListView control)
         {
             var imgError = KnownColorSvgImages.ImgError;
@@ -128,8 +101,6 @@ namespace ControlsSample
                     listView.EndUpdate();
                 }
             }
-
-
         }
 
         public static void ToolBoxAdd<T>()
