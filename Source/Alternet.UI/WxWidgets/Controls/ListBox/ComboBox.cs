@@ -47,6 +47,10 @@ namespace Alternet.UI
     /// and the <see cref="SelectedItem"/> property to get or set a reference
     /// to the selected object.
     /// </para>
+    /// <para>
+    /// <see cref="ComboBox"/> works only on WxWidgets platform.
+    /// For the full featured cross-platform combo box control, use the <see cref="XComboBox"/> control.
+    /// </para>
     /// </remarks>
     [ControlCategory(KnownControlCategory.Native)]
     public partial class ComboBox : Control, IListControl, IListControlItemContainer

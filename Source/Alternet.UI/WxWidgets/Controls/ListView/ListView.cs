@@ -12,6 +12,7 @@ namespace Alternet.UI
     /// using one of several different views.
     /// </summary>
     /// <remarks>
+    /// <para>
     /// A <see cref="ListView"/> control allows you to display a list of items with item text
     /// and, optionally, an icon to identify the type of item.
     /// The <see cref="ListViewItem"/> class represents an item within a ListView control.
@@ -20,6 +21,11 @@ namespace Alternet.UI
     /// Items can also be subdivided into columns in the <see cref="ListViewView.Details"/> view,
     /// which allows you to display the items
     /// in a grid with column headers. <see cref="ListView"/> supports single or multiple selection.
+    /// </para>
+    /// <para>
+    /// <see cref="ListView"/> works only on WxWidgets platform.
+    /// For the cross-platform list view control, use the <see cref="XListView"/> control.
+    /// </para>
     /// </remarks>
     [DefaultProperty("Items")]
     [DefaultEvent("SelectionChanged")]

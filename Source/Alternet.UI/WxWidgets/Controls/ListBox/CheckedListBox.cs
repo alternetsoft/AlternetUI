@@ -9,8 +9,8 @@ namespace Alternet.UI
     /// Represents a list box control that displays a collection of items, each with an associated checkbox,
     /// allowing the user to select multiple items.
     /// This control encapsulates the native check list box implemented by the operating system.
-    /// It has limited functionality.
-    /// For the full featured list control, use the <see cref="VirtualListBox"/>
+    /// It has limited functionality and works only on WxWidgets platform.
+    /// For the full featured list control, use the <see cref="VirtualListBox"/>, <see cref="XCheckListBox"/>
     /// or <see cref="VirtualCheckListBox"/> controls.
     /// </summary>
     /// <remarks>The <see cref="CheckedListBox"/> control extends the functionality of a standard

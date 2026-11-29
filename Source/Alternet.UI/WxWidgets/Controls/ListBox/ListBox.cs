@@ -13,8 +13,10 @@ namespace Alternet.UI
     /// Represents a control that displays a list of items and allows
     /// the user to select one or more items.
     /// This control encapsulates the native list box implemented by the operating system.
-    /// It has limited functionality.
-    /// For the full featured list control, use the <see cref="VirtualListBox"/> control.
+    /// It has limited functionality and works only on WxWidgets platform.
+    /// For the full featured cross-platform list control, use the <see cref="VirtualListBox"/>
+    /// or <see cref="XListBox"/> controls. They work fast with large number of items and support
+    /// all capabilities specified in <see cref="ListControlItem"/> properties.
     /// </summary>
     /// <remarks>The <see cref="ListBox"/> control is commonly used to present a collection of items in a
     /// scrollable list.  It supports single or multiple selection modes,
