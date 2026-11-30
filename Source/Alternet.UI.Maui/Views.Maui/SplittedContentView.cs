@@ -287,9 +287,15 @@ namespace Alternet.Maui
                     else
                     {
                         if (IsVertical)
-                            ColumnDefinitions[2].Width = value;
+                        {
+                            if (ColumnDefinitions.Count > 2)
+                                ColumnDefinitions[2].Width = value;
+                        }
                         else
-                            RowDefinitions[2].Height = value;
+                        {
+                            if (RowDefinitions.Count > 2)
+                                RowDefinitions[2].Height = value;
+                        }
                     }
                 }
             }
@@ -348,129 +354,140 @@ namespace Alternet.Maui
             if (layoutSuspendCounter > 0)
                 return;
 
-            Children.Clear();
-            RowDefinitions.Clear();
-            ColumnDefinitions.Clear();
+            Internal();
 
-            if (IsVertical)
+            void Internal()
             {
-                ColumnDefinition CreateFixedPaneColumn()
-                {
-                    return new ColumnDefinition(FixedPaneSize);
-                }
+                RowDefinitionCollection rowDefinitions = new();
+                ColumnDefinitionCollection columnDefinitions = new();   
 
-                ColumnDefinition CreateFirstPaneColumn()
+                if (IsVertical)
                 {
-                    if (IsFirstPaneFixed)
-                        return CreateFixedPaneColumn();
-                    else
-                        return CreateFillPaneColumn();
-                }
-
-                ColumnDefinition CreateFillPaneColumn()
-                {
-                    return new ColumnDefinition(Microsoft.Maui.GridLength.Star);
-                }
-
-                ColumnDefinition CreateSecondPaneColumn()
-                {
-                    if (IsFirstPaneFixed)
-                        return CreateFillPaneColumn();
-                    else
-                        return CreateFixedPaneColumn();
-                }
-
-                if (IsFixedPaneVisible)
-                {
-                    ColumnDefinitions.Add(CreateFirstPaneColumn());
-
-                    if (IsSplitterVisible)
+                    ColumnDefinition CreateFixedPaneColumn()
                     {
-                        ColumnDefinitions.Add(new ColumnDefinition(SplitterThickness));
-                        SetColumn(splitter as IView, 1);
+                        return new ColumnDefinition(FixedPaneSize);
                     }
 
-                    SetColumn(firstPane as IView, 0);
-                    ColumnDefinitions.Add(CreateSecondPaneColumn());
-                    SetColumn(secondPane as IView, IsSplitterVisible ? 2 : 1);
-                }
-                else
-                {
-                    ColumnDefinitions.Add(CreateFillPaneColumn());
+                    ColumnDefinition CreateFirstPaneColumn()
+                    {
+                        if (IsFirstPaneFixed)
+                            return CreateFixedPaneColumn();
+                        else
+                            return CreateFillPaneColumn();
+                    }
 
-                    if (IsFirstPaneFixed)
-                        SetColumn(secondPane as IView, 0);
-                    else
+                    ColumnDefinition CreateFillPaneColumn()
+                    {
+                        return new ColumnDefinition(Microsoft.Maui.GridLength.Star);
+                    }
+
+                    ColumnDefinition CreateSecondPaneColumn()
+                    {
+                        if (IsFirstPaneFixed)
+                            return CreateFillPaneColumn();
+                        else
+                            return CreateFixedPaneColumn();
+                    }
+
+                    if (IsFixedPaneVisible)
+                    {
+                        columnDefinitions.Add(CreateFirstPaneColumn());
+
+                        if (IsSplitterVisible)
+                        {
+                            columnDefinitions.Add(new ColumnDefinition(SplitterThickness));
+                            SetColumn(splitter as IView, 1);
+                        }
+
+                        columnDefinitions.Add(CreateSecondPaneColumn());
                         SetColumn(firstPane as IView, 0);
-                }
-            }
-            else
-            {
-                RowDefinition CreateFixedPaneRow()
-                {
-                    return new RowDefinition(FixedPaneSize);
-                }
-
-                RowDefinition CreateFillPaneRow()
-                {
-                    return new RowDefinition(Microsoft.Maui.GridLength.Star);
-                }
-
-                RowDefinition CreateFirstPaneRow()
-                {
-                    if (IsFirstPaneFixed)
-                        return CreateFixedPaneRow();
+                        SetColumn(secondPane as IView, IsSplitterVisible ? 2 : 1);
+                    }
                     else
-                        return CreateFillPaneRow();
+                    {
+                        columnDefinitions.Add(CreateFillPaneColumn());
+
+                        if (IsFirstPaneFixed)
+                            SetColumn(secondPane as IView, 0);
+                        else
+                            SetColumn(firstPane as IView, 0);
+                    }
+                }
+                else
+                {
+                    RowDefinition CreateFixedPaneRow()
+                    {
+                        return new RowDefinition(FixedPaneSize);
+                    }
+
+                    RowDefinition CreateFillPaneRow()
+                    {
+                        return new RowDefinition(Microsoft.Maui.GridLength.Star);
+                    }
+
+                    RowDefinition CreateFirstPaneRow()
+                    {
+                        if (IsFirstPaneFixed)
+                            return CreateFixedPaneRow();
+                        else
+                            return CreateFillPaneRow();
+                    }
+
+                    RowDefinition CreateSecondPaneRow()
+                    {
+                        if (IsFirstPaneFixed)
+                            return CreateFillPaneRow();
+                        else
+                            return CreateFixedPaneRow();
+                    }
+
+                    if (IsFixedPaneVisible)
+                    {
+                        rowDefinitions.Add(CreateFirstPaneRow());
+
+                        if (IsSplitterVisible)
+                        {
+                            rowDefinitions.Add(new RowDefinition(SplitterThickness));
+                            SetRow(splitter as IView, 1);
+                        }
+                        SetRow(firstPane as IView, 0);
+                        rowDefinitions.Add(CreateSecondPaneRow());
+                        SetRow(secondPane as IView, IsSplitterVisible ? 2 : 1);
+                    }
+                    else
+                    {
+                        rowDefinitions.Add(CreateFillPaneRow());
+
+                        if (IsFirstPaneFixed)
+                            SetRow(secondPane as IView, 0);
+                        else
+                            SetRow(firstPane as IView, 0);
+                    }
                 }
 
-                RowDefinition CreateSecondPaneRow()
-                {
-                    if (IsFirstPaneFixed)
-                        return CreateFillPaneRow();
-                    else
-                        return CreateFixedPaneRow();
-                }
+                RowDefinitions = rowDefinitions;
+                ColumnDefinitions = columnDefinitions;
 
                 if (IsFixedPaneVisible)
                 {
-                    RowDefinitions.Add(CreateFirstPaneRow());
+                    Children.Clear();
+
+                    Children.Add(firstPane);
 
                     if (IsSplitterVisible)
-                    {
-                        RowDefinitions.Add(new RowDefinition(SplitterThickness));
-                        SetRow(splitter as IView, 1);
-                    }
-                    SetRow(firstPane as IView, 0);
-                    RowDefinitions.Add(CreateSecondPaneRow());
-                    SetRow(secondPane as IView, IsSplitterVisible ? 2 : 1);
+                        Children.Add(splitter);
+
+                    Children.Add(secondPane);
                 }
                 else
                 {
-                    RowDefinitions.Add(CreateFillPaneRow());
+                    Children.Clear();
 
                     if (IsFirstPaneFixed)
-                        SetRow(secondPane as IView, 0);
+                        Children.Add(secondPane);
                     else
-                        SetRow(firstPane as IView, 0);
+                        Children.Add(firstPane);
                 }
-            }
-
-            if (IsFixedPaneVisible)
-            {
-                Children.Add(firstPane);
-
-                if (IsSplitterVisible)
-                    Children.Add(splitter);
-
-                Children.Add(secondPane);
-            }
-            else
-            {
-                if (IsFirstPaneFixed)
-                    Children.Add(secondPane);
-                else
-                    Children.Add(firstPane);
             }
         }
 
