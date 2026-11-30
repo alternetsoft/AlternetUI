@@ -161,6 +161,10 @@ namespace Alternet.UI
         private static SvgImage? imgGlobeLocation;
         private static SvgImage? imgGlobe;
         private static SvgImage? imgOutput;
+        private static SvgImage? imgDismissCircleFilled;
+        private static SvgImage? imgDismiss;
+        private static SvgImage? imgPanelBottomFilled;
+        private static SvgImage? imgPanelLeftFilled;
 
         static KnownSvgImages()
         {
@@ -360,6 +364,70 @@ namespace Alternet.UI
             set
             {
                 imgRangeEnd = value;
+            }
+        }
+
+        /// <summary>
+        /// Gets or sets "Dismiss Circle Filled" svg image which includes a dismiss circle icon.
+        /// </summary>
+        public static SvgImage ImgDismissCircleFilled
+        {
+            get
+            {
+                return imgDismissCircleFilled ??= CreateMonoSvgImage(KnownSvgUrls.UrlImageDismissCircleFilled);
+            }
+
+            set
+            {
+                imgDismissCircleFilled = value;
+            }
+        }
+
+        /// <summary>
+        /// Gets or sets "Dismiss" svg image which includes a dismiss icon.
+        /// </summary>
+        public static SvgImage ImgDismiss
+        {
+            get
+            {
+                return imgDismiss ??= CreateMonoSvgImage(KnownSvgUrls.UrlImageDismiss);
+            }
+
+            set
+            {
+                imgDismiss = value;
+            }
+        }
+
+        /// <summary>
+        /// Gets or sets "Panel Bottom Filled" svg image which includes a panel bottom icon.
+        /// </summary>
+        public static SvgImage ImgPanelBottomFilled
+        {
+            get
+            {
+                return imgPanelBottomFilled ??= CreateMonoSvgImage(KnownSvgUrls.UrlImagePanelBottomFilled);
+            }
+
+            set
+            {
+                imgPanelBottomFilled = value;
+            }
+        }
+
+        /// <summary>
+        /// Gets or sets "Panel Left Filled" svg image which includes a panel left icon.
+        /// </summary>
+        public static SvgImage ImgPanelLeftFilled
+        {
+            get
+            {
+                return imgPanelLeftFilled ??= CreateMonoSvgImage(KnownSvgUrls.UrlImagePanelLeftFilled);
+            }
+
+            set
+            {
+                imgPanelLeftFilled = value;
             }
         }
 

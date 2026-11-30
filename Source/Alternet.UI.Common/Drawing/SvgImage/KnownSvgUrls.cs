@@ -58,6 +58,26 @@ namespace Alternet.UI
         public static string UrlImageGlobe { get; set; } = GetImageUrl("alternet-globe");
 
         /// <summary>
+        /// Gets or sets url used to load "Dismiss Circle Filled" svg image.
+        /// </summary>
+        public static string UrlImageDismissCircleFilled { get; set; } = GetImageUrl("alternet-dismiss-circle-filled");
+
+        /// <summary>
+        /// Gets or sets url used to load "Dismiss" svg image.
+        /// </summary>
+        public static string UrlImageDismiss { get; set; } = GetImageUrl("alternet-dismiss");
+
+        /// <summary>
+        /// Gets or sets url used to load "Panel Bottom Filled" svg image.
+        /// </summary>
+        public static string UrlImagePanelBottomFilled { get; set; } = GetImageUrl("alternet-panel-bottom-filled");
+
+        /// <summary>
+        /// Gets or sets url used to load "Panel Left Filled" svg image.
+        /// </summary>
+        public static string UrlImagePanelLeftFilled { get; set; } = GetImageUrl("alternet-panel-left-filled");
+
+        /// <summary>
         /// Gets or sets url used to load "Toggle On" svg image.
         /// </summary>
         public static string UrlImageToggleOn { get; set; } = GetImageUrl("alternet-toggle-on");
