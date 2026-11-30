@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Text;
 
 namespace Alternet.UI
@@ -31,16 +32,12 @@ namespace Alternet.UI
         /// </summary>
         public CalendarItemCategoryPicker()
         {
+            PopupWindowTitle = Localized.WindowTitleSelectCategory;
+
             foreach (var item in KnownCalendarItemMarkers.Categories)
             {
                 Add(item);
             }
-
-            if (DefaultGearButtonVisible)
-                RequireGearButton();
-
-            if (!DefaultGearButtonEnabled)
-                GearButton?.IsEnabled = false;
         }
 
         /// <summary>
@@ -53,6 +50,48 @@ namespace Alternet.UI
             {
                 base.Value = value;
             }
+        }
+
+        /// <summary>
+        /// Gets a value indicating whether the <see cref="Value"/> is null
+        /// or equal to <see cref="KnownCalendarItemMarkers.CategoryNone"/>.
+        /// </summary>
+        [Browsable(false)]
+        public bool IsValueNoneOrNull => Value is null || Value == KnownCalendarItemMarkers.CategoryNone;
+
+        /// <inheritdoc/>
+        protected override void OnValueChanged(EventArgs e)
+        {
+            Label.ImageVisible = !IsValueNoneOrNull;
+            base.OnValueChanged(e);
+        }
+
+        /// <inheritdoc/>
+        protected override void InitPopup(PopupColorListBox popup)
+        {
+            base.InitPopup(popup);
+            if (DefaultGearButtonVisible)
+                RequireGearButton();
+
+            if (!DefaultGearButtonEnabled)
+                GearButton?.IsEnabled = false;
+            RequireClearButton();
+        }
+
+        /// <inheritdoc/>
+        protected override void OnClearButtonClick(object? sender, EventArgs e)
+        {
+            Value = KnownCalendarItemMarkers.CategoryNone;
+            base.OnClearButtonClick(sender, e);
+        }
+
+        /// <inheritdoc/>
+        protected override string CoerceLabelText(string text)
+        {
+            if (IsValueNoneOrNull)
+                return string.Empty;
+
+            return base.CoerceLabelText(text);
         }
 
         /// <inheritdoc/>
