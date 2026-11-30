@@ -46,7 +46,7 @@ namespace Alternet.UI
         private static SvgImage? imgCancel;
         private static SvgImage? imgClose;
         private static SvgImage? imgAddChild;
-        private static SvgImage? imgRemoveAll;
+        private static SvgImage? imgEraser;
         private static SvgImage? imgMessageBoxError;
         private static SvgImage? imgMessageBoxInformation;
         private static SvgImage? imgMessageBoxWarning;
@@ -1434,10 +1434,10 @@ namespace Alternet.UI
         /// <summary>
         /// Gets or sets image that can be used in "Remove All" toolbar buttons.
         /// </summary>
-        public static SvgImage ImgRemoveAll
+        public static SvgImage ImgEraser
         {
-            get => imgRemoveAll ??= CreateMonoSvgImage(KnownSvgUrls.UrlImageRemoveAll);
-            set => imgRemoveAll = value;
+            get => imgEraser ??= CreateMonoSvgImage(KnownSvgUrls.UrlImageEraser);
+            set => imgEraser = value;
         }
 
         /// <summary>

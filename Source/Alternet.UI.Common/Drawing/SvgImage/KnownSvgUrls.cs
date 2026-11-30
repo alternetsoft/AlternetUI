@@ -513,7 +513,7 @@ namespace Alternet.UI
         /// <summary>
         /// Gets or sets url used to load svg image used in "Remove All" toolbar buttons.
         /// </summary>
-        public static string UrlImageRemoveAll { get; set; } = GetImageUrl("alternet-eraser");
+        public static string UrlImageEraser { get; set; } = GetImageUrl("alternet-eraser");
 
         /// <summary>
         /// Gets or sets url used to load svg image used in "Apply" toolbar buttons.

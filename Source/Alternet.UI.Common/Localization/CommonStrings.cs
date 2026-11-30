@@ -277,6 +277,10 @@ namespace Alternet.UI.Localization
 
         public string AddTitle { get; set; } = "Add title";
 
+        public string AddCategory { get; set; } = "Add category";
+
+        public string AddStatus { get; set; } = "Add status";
+
         public string AddDescription { get; set; } = "Add description";
 
         public string AddLocation { get; set; } = "Add location";

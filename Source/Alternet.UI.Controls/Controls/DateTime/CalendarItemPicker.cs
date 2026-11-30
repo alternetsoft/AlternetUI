@@ -130,12 +130,11 @@ namespace Alternet.UI
             alarmPicker.Visible = false;
             alarmPicker.Parent = alarmPanel;
 
+            categoryPicker.MainControl.EmptyTextHint = Localized.AddCategory + "...";
+            statusPicker.MainControl.EmptyTextHint = Localized.AddStatus + "...";
             titlePicker.MainControl.EmptyTextHint = Localized.AddTitle + "...";
             descriptionPicker.MainControl.EmptyTextHint = Localized.AddDescription + "...";
             locationPicker.MainControl.EmptyTextHint = Localized.AddLocation + "...";
-
-            categoryPicker.MainControl.PopupWindowTitle = Localized.WindowTitleSelectCategory;
-            statusPicker.MainControl.PopupWindowTitle = Localized.WindowTitleSelectStatus;
 
             titlePicker.Parent = detailsPanel;
             categoryPicker.Parent = detailsPanel;

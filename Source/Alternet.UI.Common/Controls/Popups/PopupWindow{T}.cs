@@ -775,7 +775,7 @@ namespace Alternet.UI
         {
             var clearButton = AddCustomButton(
                 Localized.ButtonClear,
-                KnownSvgImages.ImgRemoveAll,
+                KnownSvgImages.ImgEraser,
                 Localized.ButtonClear,
                 onClick);
             return clearButton;
