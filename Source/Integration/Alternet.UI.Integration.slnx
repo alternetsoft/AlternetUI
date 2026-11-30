@@ -13,8 +13,8 @@
     </Project>
   </Folder>
   <Folder Name="/02. Visual Studio/Templates/">
-    <Project Path="VisualStudio/Templates/AlternetUIAppTemplate/AlternetUIAppTemplate.csproj" />
-    <Project Path="VisualStudio/Templates/AlternetUIWindowTemplate/AlternetUIWindowTemplate.csproj" />
+    <Project Path="VisualStudio/Templates/AlternetUIAppTemplate/AlternetUIAppTemplate.csproj" Id="27d4f11a-97b1-4801-9795-d5c6061252d0" />
+    <Project Path="VisualStudio/Templates/AlternetUIWindowTemplate/AlternetUIWindowTemplate.csproj" Id="c8baaa98-50a3-4c04-8f8c-ed853ec0760c" />
   </Folder>
   <Folder Name="/03. Dotnet/">
     <Project Path="Templates/Alternet.UI.Templates.csproj" />

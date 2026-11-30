@@ -9,14 +9,14 @@ set CERT_PASSWORD=%1
 
 :: Clean =========================
 
-set RELEASE_DIRECTORY_VS_2022=%SOURCE_DIR%\Integration\VisualStudio\Alternet.UI.Integration.VisualStudio\bin\VS2022\Release
+set RELEASE_DIRECTORY_VS_2026=%SOURCE_DIR%\Integration\VisualStudio\Alternet.UI.Integration.VisualStudio\bin\VS2026\Release
 set RELEASE_DIRECTORY_COMMAND_LINE_TEMPLATES=%SOURCE_DIR%\Integration\Templates\bin\Release
 
-if not exist "%RELEASE_DIRECTORY_VS_2022%" (mkdir "%RELEASE_DIRECTORY_VS_2022%")
+if not exist "%RELEASE_DIRECTORY_VS_2026%" (mkdir "%RELEASE_DIRECTORY_VS_2026%")
 if not !ERRORLEVEL! EQU 0 (exit /b !ERRORLEVEL!)
 
-IF EXIST "%RELEASE_DIRECTORY_VS_2022%\*.vsix" (
-    del /q /s "%RELEASE_DIRECTORY_VS_2022%\*.vsix")
+IF EXIST "%RELEASE_DIRECTORY_VS_2026%\*.vsix" (
+    del /q /s "%RELEASE_DIRECTORY_VS_2026%\*.vsix")
 if not !ERRORLEVEL! EQU 0 (exit /b !ERRORLEVEL!)
 
 if not exist "%RELEASE_DIRECTORY_COMMAND_LINE_TEMPLATES%" (mkdir "%RELEASE_DIRECTORY_COMMAND_LINE_TEMPLATES%")
@@ -28,10 +28,10 @@ if not !ERRORLEVEL! EQU 0 (exit /b !ERRORLEVEL!)
 
 :: Build =========================
 
-:: VS 2022
+:: VS 2026
 
-"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -version [17.0,19.0) -latest -requires Microsoft.Component.MSBuild -find MSBuild\**\Bin\MSBuild.exe > tmpFile 
-set /p MSBUILD_2022= < tmpFile 
+"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -version [18.0,19.0) -latest -requires Microsoft.Component.MSBuild -find MSBuild\**\Bin\MSBuild.exe > tmpFile 
+set /p MSBUILD_2026= < tmpFile 
 del tmpFile 
 
 :: Command Line Templates  =========================
@@ -65,7 +65,7 @@ set NugetSignProj=%SCRIPT_HOME%\Dotnet.Nuget.Sign.proj
 set IntVSPath=%SOURCE_DIR%\Integration\VisualStudio\Alternet.UI.Integration.VisualStudio
 set IntVS=%IntVSPath%\Alternet.UI.Integration.VisualStudio.csproj
 
-:: "%MSBUILD_2022%" /restore /p:WarningLevel=0 "%IntVS%"
+:: "%MSBUILD_2026%" /restore /p:WarningLevel=0 "%IntVS%"
 :: if not !ERRORLEVEL! EQU 0 (exit /b !ERRORLEVEL!)
 
 ::::::::::::::::::::::::::::::::::::::
@@ -75,8 +75,6 @@ echo Build Alternet.UI.Integration.UIXmlHostApp
 echo ====================================
 
 set UIXmlHostApp=%SOURCE_DIR%\Integration\Components\Alternet.UI.Integration.UIXmlHostApp\Alternet.UI.Integration.UIXmlHostApp.csproj
-
-:: "%MSBUILD_2022%" /restore /t:Clean,Build /p:Configuration=Release /p:WarningLevel=0 "%UIXmlHostApp%"
 
 dotnet msbuild -tl:off /restore /t:Clean,Build /p:Configuration=Release /p:WarningLevel=0 "%UIXmlHostApp%"
 
@@ -96,6 +94,6 @@ echo ====================================
 echo Build Alternet.UI.Integration.VisualStudio
 echo ====================================
 
-"%MSBUILD_2022%" /restore /t:Clean,Build /p:Configuration=Release;DeployExtension=False /p:WarningLevel=0 "%IntVS%"
+"%MSBUILD_2026%" /restore /t:Clean,Build /p:Configuration=Release;DeployExtension=False /p:WarningLevel=0 "%IntVS%"
 if not !ERRORLEVEL! EQU 0 (exit /b !ERRORLEVEL!)
 
