@@ -822,7 +822,7 @@ namespace Alternet::UI
     void Control::CreateDropTarget()
     {
         if (_dropTarget != nullptr)
-            throwExNoInfo;
+            return;
 
         _dropTarget = new DropTarget(this);
         GetWxWindow()->SetDropTarget(_dropTarget);

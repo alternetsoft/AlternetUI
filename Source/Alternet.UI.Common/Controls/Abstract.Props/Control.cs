@@ -239,6 +239,8 @@ namespace Alternet.UI
             {
                 if (DisposingOrDisposed)
                     return;
+                if (AllowDrop == value)
+                    return;
                 Handler.AllowDrop = value;
             }
         }
