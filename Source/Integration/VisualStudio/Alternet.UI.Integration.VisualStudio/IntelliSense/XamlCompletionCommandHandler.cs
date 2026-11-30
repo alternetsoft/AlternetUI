@@ -63,6 +63,16 @@ namespace Alternet.UI.Integration.VisualStudio.IntelliSense
         {
             ThreadHelper.ThrowIfNotOnUIThread();
 
+            if (nCmdID == (uint)VSConstants.VSStd2KCmdID.TAB)
+            {
+                return _nextCommandHandler.Exec(
+                        ref pguidCmdGroup,
+                        nCmdID,
+                        nCmdexecopt,
+                        pvaIn,
+                        pvaOut);
+            }
+
             // If we're in an automation function, move to the next command.
             if (VsShellUtilities.IsInAutomationFunction(_serviceProvider))
             {

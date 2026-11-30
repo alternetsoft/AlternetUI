@@ -1,0 +1,22 @@
+<Solution>
+  <Folder Name="/01. Components/">
+    <Project Path="../Alternet.UI.Build.Tasks/Alternet.UI.Build.Tasks.csproj" />
+    <Project Path="../Alternet.UI.Common/Alternet.UI.Common.csproj" />
+    <Project Path="../Alternet.UI/Alternet.UI.csproj" />
+    <Project Path="Components/Alternet.UI.Integration.IntelliSense/Alternet.UI.Integration.IntelliSense.csproj" />
+    <Project Path="Components/Alternet.UI.Integration.Remoting/Alternet.UI.Integration.Remoting.csproj" />
+    <Project Path="Components/Alternet.UI.Integration.UIXmlHostApp/Alternet.UI.Integration.UIXmlHostApp.csproj" />
+  </Folder>
+  <Folder Name="/02. Visual Studio/">
+    <Project Path="VisualStudio/Alternet.UI.Integration.VisualStudio/Alternet.UI.Integration.VisualStudio.csproj">
+      <Deploy Solution="Debug|*" />
+    </Project>
+  </Folder>
+  <Folder Name="/02. Visual Studio/Templates/">
+    <Project Path="VisualStudio/Templates/AlternetUIAppTemplate/AlternetUIAppTemplate.csproj" />
+    <Project Path="VisualStudio/Templates/AlternetUIWindowTemplate/AlternetUIWindowTemplate.csproj" />
+  </Folder>
+  <Folder Name="/03. Dotnet/">
+    <Project Path="Templates/Alternet.UI.Templates.csproj" />
+  </Folder>
+</Solution>

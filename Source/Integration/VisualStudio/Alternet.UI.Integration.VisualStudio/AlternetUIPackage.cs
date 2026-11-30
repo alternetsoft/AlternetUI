@@ -15,14 +15,31 @@ using System.Runtime.InteropServices;
 using System.Threading;
 using Task = System.Threading.Tasks.Task;
 
+using System.ComponentModel.Composition;
+
+using Microsoft.VisualStudio.Utilities;
+
+
 namespace Alternet.UI.Integration.VisualStudio
 {
+    internal static class UIXmlContentTypeDefinitions
+    {
+        [Export]
+        [Name("uixml")]
+        [BaseDefinition("xml")]
+        internal static ContentTypeDefinition UIXmlContentType;
+
+        [Export]
+        [FileExtension(".uixml")]
+        [ContentType("uixml")]
+        internal static FileExtensionToContentTypeDefinition UIXmlFileExtension;
+    }
+
     [ProvideAutoLoad(VSConstants.UICONTEXT.NoSolution_string, PackageAutoLoadFlags.BackgroundLoad)]
     [ProvideAutoLoad(VSConstants.UICONTEXT.SolutionExists_string, PackageAutoLoadFlags.BackgroundLoad)]
     [PackageRegistration(UseManagedResourcesOnly = true, AllowsBackgroundLoading = true)]
     [ProvideToolWindow(typeof(MySidebarToolWindow))]
     [Guid(PackageGuidString)]
-    [InstalledProductRegistration("#110", "#112", "1.0", IconResourceID = 400)]
     [ProvideOptionPage(typeof(OptionsDialogPage), Name, "General", 113, 0, supportsAutomation: true)]
     [ProvideMenuResource("Menus.ctmenu", 1)]
     [ProvideEditorExtension(

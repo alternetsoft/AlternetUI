@@ -11,9 +11,6 @@ using Microsoft.VisualStudio.TextManager.Interop;
 
 namespace Alternet.UI.Integration.VisualStudio.Views
 {
-    /// <summary>
-    /// A <see cref="WindowPane"/> used to host an <see cref="AvaloniaDesigner"/>.
-    /// </summary>
     internal class DesignerPane : EditorHostPane
     {
         private readonly Project _project;

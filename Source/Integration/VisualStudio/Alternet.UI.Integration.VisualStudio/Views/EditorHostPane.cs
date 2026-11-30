@@ -72,9 +72,21 @@ namespace Alternet.UI.Integration.VisualStudio.Views
             return _editorCommandTarget.QueryStatus(ref pguidCmdGroup, cCmds, prgCmds, pCmdText);
         }
 
+        private const int WM_KEYDOWN = 0x0100;
+        private const int WM_KEYUP = 0x0101;
+        private const int WM_SYSKEYDOWN = 0x0104;
+        private const int WM_SYSKEYUP = 0x0105;
         protected override bool PreProcessMessage(ref System.Windows.Forms.Message m)
         {
             ThreadHelper.ThrowIfNotOnUIThread();
+
+            /*
+            if (m.Msg == WM_KEYDOWN &&
+                    (System.Windows.Forms.Keys)(int)m.WParam == System.Windows.Forms.Keys.Tab)
+            {
+                return base.PreProcessMessage(ref m);
+            }
+            */
 
             if (m.Msg >= WM_KEYFIRST && m.Msg <= WM_KEYLAST)
             {
@@ -91,7 +103,7 @@ namespace Alternet.UI.Integration.VisualStudio.Views
                     _filterKeys = this.GetService<IVsFilterKeys2, SVsFilterKeys>();
                 }
 
-                return _filterKeys.TranslateAcceleratorEx(
+                return (_filterKeys.TranslateAcceleratorEx(
                     new[] { oleMsg },
                     (uint)__VSTRANSACCELEXFLAGS.VSTAEXF_UseTextEditorKBScope,
                     0,
@@ -99,7 +111,7 @@ namespace Alternet.UI.Integration.VisualStudio.Views
                     out var _,
                     out var _,
                     out var _,
-                    out var _) == VSConstants.S_OK;
+                    out var _) == VSConstants.S_OK);
             }
 
             return base.PreProcessMessage(ref m);

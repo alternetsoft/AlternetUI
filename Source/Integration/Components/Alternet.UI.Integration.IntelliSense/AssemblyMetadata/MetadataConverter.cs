@@ -20,7 +20,6 @@ namespace Alternet.UI.Integration.IntelliSense
                 def = def.GetBaseType();
             }
 
-            //in avalonia 0.9 there is no required base class, but convention only
             if (type.FullName.EndsWith("Extension") && type.Methods.Any(m => m.Name == "ProvideValue"))
             {
                 return true;
@@ -207,11 +206,6 @@ namespace Alternet.UI.Integration.IntelliSense
                         }
                     }
 
-                    if (typeDef.FullName == "Avalonia.AvaloniaObject")
-                    {
-                        type.IsAvaloniaObjectType = true;
-                    }
-
                     typeDef = typeDef.GetBaseType();
                     level++;
                 }
@@ -383,8 +377,6 @@ namespace Alternet.UI.Integration.IntelliSense
 
         private static void ProcessWellKnownAliases(IAssemblyInformation asm, Dictionary<string, string[]> aliases)
         {
-            //look like we don't have xmlns for avalonia.layout TODO: add it in avalonia
-            //may be don 't remove it for avalonia 0.7 or below for support completion for layout enums etc.
             aliases["Avalonia.Layout"] = new[] { "http://schemas.alternetsoft.com/ui/2021" };
         }
 
@@ -401,9 +393,6 @@ namespace Alternet.UI.Integration.IntelliSense
                 }),
                 new MetadataType(){ Name = typeof(System.Uri).FullName },
                 (typeType = new MetadataType(){ Name = typeof(System.Type).FullName }),
-                new MetadataType(){ Name = "Avalonia.Media.IBrush" },
-                new MetadataType(){ Name = "Avalonia.Media.Imaging.IBitmap" },
-                new MetadataType(){ Name = "Avalonia.Media.IImage" },
             };
 
             foreach (var t in toAdd)
@@ -460,7 +449,6 @@ namespace Alternet.UI.Integration.IntelliSense
                 },
             };
 
-            //as in avalonia 0.9 Portablexaml is missing we need to hardcode some extensions
             foreach (var t in portableXamlExtTypes)
             {
                 metadata.AddType(Utils.UIXmlNamespace, t);

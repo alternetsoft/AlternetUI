@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -321,6 +322,8 @@ namespace Alternet.UI.Integration.VisualStudio.Services
                 textBuffer = textBufferFactory.CreateTextBuffer(content ?? string.Empty, ctype);
             }
 
+            var model = textBuffer.ContentType;
+
             var view = textEditorFactory.CreateTextView(textBuffer);
             var host = textEditorFactory.CreateTextViewHost(view, setFocus: false);
             return host;
@@ -583,6 +586,28 @@ namespace Alternet.UI.Integration.VisualStudio.Services
                 ppunkDocView = Marshal.GetIUnknownForObject(pane);
                 ppunkDocData = Marshal.GetIUnknownForObject(textBuffer);
 
+                editorWindow.GetPrimaryView(out var vsTextView);
+
+                /*
+                var componentModel =
+                    (IComponentModel)Package.GetGlobalService(typeof(SComponentModel));
+
+                var editorAdaptersFactoryService =
+                    componentModel.GetService<IVsEditorAdaptersFactoryService>();
+                var textView =
+                    editorAdaptersFactoryService.GetWpfTextView(vsTextView);
+                */
+                // Log.Verbose("ContentType = " + textView.TextBuffer.ContentType.TypeName);
+
+                 // var isXml = textView.TextBuffer.ContentType.IsOfType("xml");
+
+                /*
+                foreach (var role in textView.Roles)
+                    Log.Verbose("Role = " + role);
+
+                foreach (var baseType in textView.TextBuffer.ContentType.BaseTypes)
+                    Debug.WriteLine(baseType.TypeName);
+                */
                 Log.Verbose($"Finished EditorFactory.CreateEditorInstance({pszMkDocument})");
                 return VSConstants.S_OK;
             }
@@ -1303,6 +1328,8 @@ namespace Alternet.UI.Integration.VisualStudio.Services
             {
                 ErrorHandler.ThrowOnFailure(VSConstants.VS_E_INCOMPATIBLEDOCDATA);
             }
+
+            var isXml = buffer.ContentType.IsOfType("xml");
 
             buffer.Properties.GetOrCreateSingletonProperty(() => new XamlBufferMetadata());
 

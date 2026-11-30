@@ -1,7 +1,7 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <PackageManifest Version="2.0.0" xmlns="http://schemas.microsoft.com/developer/vsx-schema/2011" xmlns:d="http://schemas.microsoft.com/developer/vsx-schema-design/2011">
   <Metadata>
-    <Identity Id="AlternetUIForVS2022" Version="1.2.4.0" Language="en-US" Publisher="Alternet Software PTY LTD" />
+    <Identity Id="AlternetUIForVS2022" Version="1.2.3.0" Language="en-US" Publisher="Alternet Software PTY LTD" />
     <DisplayName>AlterNET UI Extension for Visual Studio</DisplayName>
     <Description xml:space="preserve">Visual Studio integration for the AlterNET UI - a cross-platform user interface framework. Provides templates, UIXML IntelliSense and more.</Description>
     <MoreInfo>https://www.alternet-ui.com</MoreInfo>
@@ -12,14 +12,17 @@
     <Tags>UI, Cross Platform, .NET, macOS, Linux, Windows</Tags>
   </Metadata>
   <Installation>
-    <InstallationTarget Id="Microsoft.VisualStudio.Community" Version="[17.0,)">
+    <InstallationTarget Id="Microsoft.VisualStudio.Community" Version="[18.0,19.0)">
       <ProductArchitecture>amd64</ProductArchitecture>
     </InstallationTarget>
   </Installation>
+  <Dependencies>
+    <Dependency Id="Microsoft.Framework.NDP" DisplayName="Microsoft .NET Framework" d:Source="Manual" Version="[4.5,)" />
+  </Dependencies>
   <Prerequisites>
-    <Prerequisite Id="Microsoft.VisualStudio.Component.CoreEditor" Version="[17.0,)" DisplayName="Visual Studio core editor" />
-    <Prerequisite Id="Microsoft.NetCore.Component.DevelopmentTools" Version="[17.0,)" DisplayName=".NET Core development tools" />
-    <Prerequisite Id="Microsoft.VisualStudio.Component.Roslyn.LanguageServices" Version="[17.0,)" DisplayName="C# and Visual Basic" />
+    <Prerequisite Id="Microsoft.VisualStudio.Component.CoreEditor" Version="[18.0,19.0)" DisplayName="Visual Studio core editor" />
+    <Prerequisite Id="Microsoft.NetCore.Component.DevelopmentTools" Version="[18.0,19.0)" DisplayName=".NET Core development tools" />
+    <Prerequisite Id="Microsoft.VisualStudio.Component.Roslyn.LanguageServices" Version="[18.0,19.0)" DisplayName="C# and Visual Basic" />
   </Prerequisites>
   <Assets>
     <Asset Type="Microsoft.VisualStudio.VsPackage" d:Source="Project" d:ProjectName="%CurrentProject%" Path="|%CurrentProject%;PkgdefProjectOutputGroup|" />
@@ -29,3 +32,5 @@
     <Asset Type="Microsoft.VisualStudio.VsPackage" d:Source="File" Path="icons.pkgdef" />
   </Assets>
 </PackageManifest>
+
+
