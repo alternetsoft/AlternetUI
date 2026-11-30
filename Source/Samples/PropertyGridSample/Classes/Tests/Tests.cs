@@ -54,11 +54,11 @@ namespace PropertyGridSample
             InitTestsShapeControl();
             InitTestsSlider();
             InitTestsSpeedButton();
-            InitTestsXTreeView();
             InitTestsTabControl();
             InitTestsTextBox();
             InitTestsTextBoxAndButton();
             InitTestsToolBar();
+            InitTestsXTreeView();
 
             PropertyGridUtils.AddSimpleAction<PanelOkCancelButtons>("Reorder buttons", ReorderButtonsTest);
         }
@@ -295,10 +295,16 @@ namespace PropertyGridSample
         }
 
         internal void InitTestsSpeedButton()
-        {
+        {           
             AddControlAction<SpeedButton>("Configure as Link Label", (c) =>
             {
                 c.ConfigureAsLinkLabel();
+            });
+
+            AddControlAction<SpeedButton>("Set svg for normal and hovered states", (c) =>
+            {
+                c.SvgImage = KnownSvgImages.ImgDismiss;
+                c.HoveredSvgImage = KnownSvgImages.ImgDismissCircleFilled;
             });
 
             AddControlAction<SpeedButton>("Set Icon as Image", (c) =>

@@ -13,10 +13,14 @@ using SkiaSharp;
 namespace Alternet.Drawing
 {
     /// <summary>
-    /// Represents a drawable object that can display an image, including support for SVG images
-    /// and various image states (enabled/disabled). This class provides properties to specify the image source,
-    /// color, size, and alignment options. It also includes methods to retrieve the appropriate image based
-    /// on the control's state and to perform default drawing of the image within a specified control and drawing context.
+    /// Represents a drawable object that can display an image,
+    /// including support for SVG images
+    /// and various image states (enabled/disabled).
+    /// This class provides properties to specify the image source,
+    /// color, size, and alignment options. It also includes methods
+    /// to retrieve the appropriate image based
+    /// on the control's state and to perform default drawing
+    /// of the image within a specified control and drawing context.
     /// </summary>
     public partial class ImageDrawable : BaseDrawable
     {
@@ -42,6 +46,18 @@ namespace Alternet.Drawing
             set
             {
                 svgImageInfo.SvgImage = value;
+            }
+        }
+
+        /// <summary>
+        /// Gets or sets the SVG image to draw when the mouse is hovered over the control.
+        /// </summary>
+        public SvgImage? HoveredSvgImage
+        {
+            get => svgImageInfo.HoveredSvgImage;
+            set
+            {
+                svgImageInfo.HoveredSvgImage = value;
             }
         }
 
@@ -259,12 +275,23 @@ namespace Alternet.Drawing
 
                     Image? image = null;
 
-                    if (SvgImage is not null)
+                    SvgImage? svg;
+
+                    if (HoveredSvgImage is not null && state == VisualControlState.Hovered)
+                    {
+                        svg = HoveredSvgImage;
+                    }
+                    else
+                    {
+                        svg = SvgImage;
+                    }
+
+                    if (svg is not null)
                     {
                         if (SvgColor is null)
-                            image = SvgImage.AsNormalImage(sz, isDark);
+                            image = svg.AsNormalImage(sz, isDark);
                         else
-                            image = SvgImage.ImageWithColor(sz, SvgColor);
+                            image = svg.ImageWithColor(sz, SvgColor);
                     }
 
                     image ??= Images?.GetObjectOrNull(state.Value) ?? Image;

@@ -764,17 +764,6 @@ namespace Alternet.UI
             set => base.Font = value;
         }
 
-        /// <inheritdoc/>
-        public override bool IsBold
-        {
-            get => base.IsBold;
-
-            set
-            {
-                base.IsBold = value;
-            }
-        }
-
         /// <summary>
         /// Gets or sets border color override. Currently is not implemented.
         /// Added for the compatibility with legacy code.
@@ -1186,6 +1175,8 @@ namespace Alternet.UI
 
             set
             {
+                if (Image == value)
+                    return;
                 PerformLayoutAndInvalidate(() =>
                 {
                     drawable.Image = value;
@@ -1206,6 +1197,8 @@ namespace Alternet.UI
 
             set
             {
+                if (DisabledImage == value)
+                    return;
                 PerformLayoutAndInvalidate(() =>
                 {
                     drawable.DisabledImage = value;
@@ -1227,9 +1220,35 @@ namespace Alternet.UI
 
             set
             {
+                if (SvgImage == value)
+                    return;
                 PerformLayoutAndInvalidate(() =>
                 {
                     drawable.SvgImage = value;
+                    PictureSizeChanged();
+                });
+            }
+        }
+
+        /// <summary>
+        /// Gets or sets the svg image that is displayed by the control when it is hovered.
+        /// </summary>
+        [DefaultValue(null)]
+        [Browsable(false)]
+        public virtual SvgImage? HoveredSvgImage
+        {
+            get
+            {
+                return drawable.HoveredSvgImage;
+            }
+
+            set
+            {
+                if (HoveredSvgImage == value)
+                    return;
+                PerformLayoutAndInvalidate(() =>
+                {
+                    drawable.HoveredSvgImage = value;
                     PictureSizeChanged();
                 });
             }
@@ -1248,6 +1267,8 @@ namespace Alternet.UI
 
             set
             {
+                if (SvgSize == value)
+                    return;
                 PerformLayoutAndInvalidate(() =>
                 {
                     drawable.SvgSize = value;
@@ -1269,6 +1290,8 @@ namespace Alternet.UI
 
             set
             {
+                if (DisabledImageSet == value)
+                    return;
                 PerformLayoutAndInvalidate(() =>
                 {
                     drawable.DisabledImageSet = value;
@@ -1290,6 +1313,8 @@ namespace Alternet.UI
 
             set
             {
+                if (ImageSet == value)
+                    return;
                 PerformLayoutAndInvalidate(() =>
                 {
                     drawable.ImageSet = value;
@@ -1391,6 +1416,7 @@ namespace Alternet.UI
         [Browsable(false)]
         public GenericControl PictureBoxSpacer => pictureSpacer;
 
+        [Browsable(false)]
         internal new LayoutStyle? Layout
         {
             get => base.Layout;
@@ -2112,8 +2138,7 @@ namespace Alternet.UI
                 }
                 */
 
-                drawable.VisualState = Enabled
-                    ? VisualControlState.Normal : VisualControlState.Disabled;
+                drawable.VisualState = Enabled ? VisualState : VisualControlState.Disabled;
 
                 var savedSvgColor = drawable.SvgColor;
 
