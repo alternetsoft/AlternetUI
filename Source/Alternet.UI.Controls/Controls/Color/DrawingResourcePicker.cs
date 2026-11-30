@@ -53,6 +53,7 @@ namespace Alternet.UI
         private bool useFontSizeAsValueImageSize = true;
 
         private SpeedButton? gearButton;
+        private SpeedButton? clearButton;
         private string popupWindowTitle;
 
         /// <summary>
@@ -92,6 +93,11 @@ namespace Alternet.UI
         public event EventHandler<HandledEventArgs>? GearButtonClick;
 
         /// <summary>
+        /// Occurs when the clear button of the picker is clicked.
+        /// </summary>
+        public event EventHandler<HandledEventArgs>? ClearButtonClick;
+
+        /// <summary>
         /// Gets or sets the title of the popup window.
         /// </summary>
         public virtual string PopupWindowTitle
@@ -112,6 +118,22 @@ namespace Alternet.UI
         }
 
         /// <summary>
+        /// Gets or sets empty text hint displayed in the control when the text is empty.
+        /// </summary>
+        public virtual string? EmptyTextHint
+        {
+            get
+            {
+                return Label.EmptyTextHint;
+            }
+
+            set
+            {
+                Label.EmptyTextHint = value;
+            }
+        }
+
+        /// <summary>
         /// Gets a value indicating whether the popup window is created.
         /// </summary>
         [Browsable(false)]
@@ -120,7 +142,14 @@ namespace Alternet.UI
         /// <summary>
         /// Gets or sets a value indicating whether to close the popup window when the gear button is clicked.
         /// </summary>
+        [Browsable(false)]
         public virtual bool ClosePopupOnGearButton { get; set; } = true;
+
+        /// <summary>
+        /// Gets or sets a value indicating whether to close the popup window when the clear button is clicked.
+        /// </summary>
+        [Browsable(false)]
+        public virtual bool ClosePopupOnClearButton { get; set; } = true;
 
         /// <summary>
         /// Gets the gear button of the picker.
@@ -129,6 +158,14 @@ namespace Alternet.UI
         /// </summary>
         [Browsable(false)]
         public SpeedButton? GearButton => gearButton;
+
+        /// <summary>
+        /// Gets the clear button of the picker.
+        /// Use <see cref="RequireClearButton"/> method to create and add the clear button
+        /// to the toolbar of the popup window.
+        /// </summary>
+        [Browsable(false)]
+        public SpeedButton? ClearButton => clearButton;
 
         /// <summary>
         /// Enumerates possible actions when the user clicks on the button.
@@ -200,8 +237,7 @@ namespace Alternet.UI
                 if (popupWindow is null)
                 {
                     popupWindow = new(defaultColors: false);
-                    popupWindow.Title = PopupWindowTitle;
-                    popupWindow.AfterHide += OnPopupWindowAfterHide;
+                    InitPopup(popupWindow);
                 }
 
                 return popupWindow;
@@ -291,7 +327,7 @@ namespace Alternet.UI
 
                 base.Text = s;
 
-                ValueChanged?.Invoke(this, EventArgs.Empty);
+                OnValueChanged(EventArgs.Empty);
                 OnValueImageChanged();
             }
         }
@@ -373,6 +409,22 @@ namespace Alternet.UI
                 toolTip: null,
                 OnGearButtonClick);
             gearButton.UseTheme = this.PopupWindow.ButtonOk.UseTheme;
+        }
+
+        /// <summary>
+        /// Requires the clear button to be created and added to the toolbar of the popup window.
+        /// </summary>
+        public virtual void RequireClearButton()
+        {
+            if (clearButton != null)
+                return;
+
+            clearButton = this.PopupWindow.LeftBottomToolBar.AddSpeedBtnCore(
+                text: null,
+                KnownSvgImages.ImgEraser,
+                toolTip: null,
+                OnClearButtonClick);
+            clearButton.UseTheme = this.PopupWindow.ButtonOk.UseTheme;
         }
 
         /// <summary>
@@ -502,7 +554,7 @@ namespace Alternet.UI
         /// <summary>
         /// Calculates effective size of the color image.
         /// </summary>
-        /// <returns></returns>
+        /// <returns>The effective size of the color image.</returns>
         public virtual SizeD EffectiveValueImageSize()
         {
             if (UseFontSizeAsValueImageSize)
@@ -572,6 +624,38 @@ namespace Alternet.UI
 
             if (ClosePopupOnGearButton)
                 PopupWindow.HidePopup(ModalResult.Canceled);
+        }
+
+        /// <summary>
+        /// Raises the <see cref="ClearButton"/> click event.
+        /// </summary>
+        /// <param name="sender"> The source of the event. </param>
+        /// <param name="e"> The <see cref="EventArgs"/> instance containing the event data. </param>
+        protected virtual void OnClearButtonClick(object? sender, EventArgs e)
+        {
+            var handledEventArgs = new HandledEventArgs();
+
+            ClearButtonClick?.Invoke(sender, handledEventArgs);
+
+            if (ClosePopupOnClearButton)
+                PopupWindow.HidePopup(ModalResult.Canceled);
+        }
+
+        /// <inheritdoc/>
+        protected virtual void OnValueChanged(EventArgs e)
+        {
+            ValueChanged?.Invoke(this, e);
+        }
+
+        /// <summary>
+        /// Initializes the popup window with <see cref="ColorListBox"/>.
+        /// Called when the popup window is created.
+        /// </summary>
+        /// <param name="popup">The popup window to initialize.</param>
+        protected virtual void InitPopup(PopupColorListBox popup)
+        {
+            popup.Title = PopupWindowTitle;
+            popup.AfterHide += OnPopupWindowAfterHide;
         }
 
         /// <summary>
