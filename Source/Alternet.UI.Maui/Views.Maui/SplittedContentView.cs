@@ -359,7 +359,7 @@ namespace Alternet.Maui
             void Internal()
             {
                 RowDefinitionCollection rowDefinitions = new();
-                ColumnDefinitionCollection columnDefinitions = new();   
+                ColumnDefinitionCollection columnDefinitions = new();
 
                 if (IsVertical)
                 {
@@ -470,23 +470,62 @@ namespace Alternet.Maui
 
                 if (IsFixedPaneVisible)
                 {
-                    Children.Clear();
+                    bool HasChild(int index, View child)
+                    {
+                        if (Children.Count > index && Children[index] == child)
+                            return true;
+                        return false;
+                    }
 
-                    Children.Add(firstPane);
+                    bool HasChilds(params View[] views)
+                    {
+                        for (int i = 0; i < views.Length; i++)
+                        {
+                            if (!HasChild(i, views[i]))
+                                return false;
+                        }
+
+                        return true;
+                    }
 
                     if (IsSplitterVisible)
-                        Children.Add(splitter);
-
-                    Children.Add(secondPane);
+                    {
+                        if (!HasChilds(firstPane, splitter, secondPane))
+                        {
+                            Children.Clear();
+                            Children.Add(firstPane);
+                            Children.Add(splitter);
+                            Children.Add(secondPane);
+                        }
+                    }
+                    else
+                    {
+                        if (!HasChilds(firstPane, secondPane))
+                        {
+                            Children.Clear();
+                            Children.Add(firstPane);
+                            Children.Add(secondPane);
+                        }
+                    }
                 }
                 else
                 {
-                    Children.Clear();
-
                     if (IsFirstPaneFixed)
-                        Children.Add(secondPane);
+                    {
+                        if (Children.Count > 0 && Children[0] != secondPane)
+                        {
+                            Children.Clear();
+                            Children.Add(secondPane);
+                        }
+                    }
                     else
-                        Children.Add(firstPane);
+                    {
+                        if (Children.Count > 0 && Children[0] != firstPane)
+                        {
+                            Children.Clear();
+                            Children.Add(firstPane);
+                        }
+                    }
                 }
             }
         }
