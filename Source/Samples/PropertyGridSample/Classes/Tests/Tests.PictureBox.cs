@@ -50,6 +50,13 @@ namespace PropertyGridSample
             AddControlAction<PictureBox>("Set image from tooltip", TestPictureBoxSetImageFromToolTip);
 
             AddControlAction<PictureBox>("Set svg image", TestPictureBoxSetSvgImage);
+
+            AddControlAction<PictureBox>("Set svg for normal and hovered states", (c) =>
+            {
+                c.SvgImage = KnownSvgImages.ImgDismiss;
+                c.HoveredSvgImage = KnownSvgImages.ImgDismissCircleFilled;
+                c.RefreshOnStateChanged = true;
+            });
         }
 
         void TestPictureBoxSetSvgImage(PictureBox control)

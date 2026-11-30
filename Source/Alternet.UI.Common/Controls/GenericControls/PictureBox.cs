@@ -249,6 +249,7 @@ namespace Alternet.UI
         /// <summary>
         /// Gets or sets the SVG image associated with this object.
         /// </summary>
+        [DefaultValue(null)]
         public virtual SvgImage? SvgImage
         {
             get => primitive.SvgImage;
@@ -258,6 +259,28 @@ namespace Alternet.UI
                 if (primitive.SvgImage == value)
                     return;
                 primitive.SvgImage = value;
+                RaiseImageChanged(EventArgs.Empty);
+                if (ImageVisible)
+                    PerformLayoutAndInvalidate();
+            }
+        }
+
+        /// <summary>
+        /// Gets or sets the SVG image to draw when the mouse is hovered over the control.
+        /// In order for the hovered SVG image to be displayed,
+        /// the <see cref="AbstractControl.RefreshOnStateChanged"/> property must be set to true.
+        /// </summary>
+        [Browsable(false)]
+        [DefaultValue(null)]
+        public virtual SvgImage? HoveredSvgImage
+        {
+            get => primitive.HoveredSvgImage;
+
+            set
+            {
+                if (primitive.HoveredSvgImage == value)
+                    return;
+                primitive.HoveredSvgImage = value;
                 RaiseImageChanged(EventArgs.Empty);
                 if (ImageVisible)
                     PerformLayoutAndInvalidate();
@@ -838,7 +861,8 @@ namespace Alternet.UI
         /// Sets the icon as the image for the control.
         /// </summary>
         /// <param name="icon">The icon to be set.</param>
-        /// <param name="sizeFallbackOptions">The options to use when the specified icon size is not available.</param>
+        /// <param name="sizeFallbackOptions">The options to use when
+        /// the specified icon size is not available.</param>
         public virtual void SetIconAsImage(IconSet? icon, ImageSizeFallbackOptions? sizeFallbackOptions = null)
         {
             PerformLayoutAndInvalidate(() =>
@@ -879,7 +903,8 @@ namespace Alternet.UI
             var primitive = Primitive;
             var state = VisualState;
             UpdatePrimitiveImage();
-            primitive.VisualState = state;
+            primitive.VisualState = Enabled ? state : VisualControlState.Disabled;
+
             primitive.Bounds = (rect.Location + Padding.LeftTop, rect.Size - Padding.Size);
             primitive.Draw(this, dc);
         }
@@ -960,10 +985,13 @@ namespace Alternet.UI
         }
 
         /// <summary>
-        /// Updates the internal graphic primitive's image and image set based on the specified visual control state.
+        /// Updates the internal graphic primitive's image and image set
+        /// based on the specified visual control state.
         /// </summary>
-        /// <remarks>If the specified state does not have an associated image, the default image is used.
-        /// The method also updates the image set for the primitive if one is available for the given state.</remarks>
+        /// <remarks>If the specified state does not have an associated
+        /// image, the default image is used.
+        /// The method also updates the image set for the primitive
+        /// if one is available for the given state.</remarks>
         protected virtual void UpdatePrimitiveImage()
         {
             primitive.Images = StateObjects?.Images;

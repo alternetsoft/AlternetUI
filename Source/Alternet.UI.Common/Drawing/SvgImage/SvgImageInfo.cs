@@ -17,6 +17,11 @@ namespace Alternet.Drawing
         public SvgImage? SvgImage;
 
         /// <summary>
+        /// Gets or sets svg image to draw when mouse is hovered over the control.
+        /// </summary>
+        public SvgImage? HoveredSvgImage;
+
+        /// <summary>
         /// Gets or sets svg color override for the single color svg images.
         /// </summary>
         public Color? SvgColor;
@@ -80,6 +85,7 @@ namespace Alternet.Drawing
         public readonly void ResetCachedImages()
         {
             SvgImage?.ResetCachedImages();
+            HoveredSvgImage?.ResetCachedImages();
         }
     }
 }
