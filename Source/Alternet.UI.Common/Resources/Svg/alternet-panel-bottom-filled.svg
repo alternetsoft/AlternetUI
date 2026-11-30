@@ -5,8 +5,34 @@
    viewBox="0 0 32 32"
    version="1.1"
    id="svg1"
+   sodipodi:docname="alternet-panel-bottom-filled.svg"
+   inkscape:version="1.4.4 (dcaf3e7, 2026-05-05)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
    xmlns="http://www.w3.org/2000/svg"
    xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs1" />
+  <sodipodi:namedview
+     id="namedview1"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     inkscape:zoom="25.25"
+     inkscape:cx="15.980198"
+     inkscape:cy="16"
+     inkscape:window-width="1920"
+     inkscape:window-height="1010"
+     inkscape:window-x="-6"
+     inkscape:window-y="-6"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="svg1" />
   <path
-     d="M 28,6.5 C 28,4.0147 25.9853,2 23.5,2 H 8.5 C 6.01472,2 4,4.0147 4,6.5 v 19 C 4,27.98528 6.01472,30 8.5,30 h 15 C 25.9853,30 28,27.98528 28,25.5 Z M 6,6.5 C 6,5.1193 7.11929,4 8.5,4 h 15 C 24.8807,4 26,5.1193 26,6.5 V 20 H 6 Z"/>
+     d="m 29.980198,6.5 c 0,-2.4853 -2.347159,-4.5 -5.242574,-4.5 H 7.2623763 C 4.366984,2 2.019802,4.0147 2.019802,6.5 v 19 c 0,2.48528 2.347182,4.5 5.2425743,4.5 H 24.737624 c 2.895415,0 5.242574,-2.01472 5.242574,-4.5 z M 4.349835,6.5 C 4.349835,5.1193 5.6538263,4 7.2623763,4 H 24.737624 c 1.608538,0 2.912541,1.1193 2.912541,2.5 V 20 H 4.349835 Z"
+     id="path1"
+     style="stroke-width:1.07936" />
 </svg>
