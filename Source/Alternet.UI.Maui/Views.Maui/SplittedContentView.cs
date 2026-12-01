@@ -512,7 +512,7 @@ namespace Alternet.Maui
                 {
                     if (IsFirstPaneFixed)
                     {
-                        if (Children.Count > 0 && Children[0] != secondPane)
+                        if (Children.Count != 1 || Children[0] != secondPane)
                         {
                             Children.Clear();
                             Children.Add(secondPane);
@@ -520,7 +520,7 @@ namespace Alternet.Maui
                     }
                     else
                     {
-                        if (Children.Count > 0 && Children[0] != firstPane)
+                        if (Children.Count != 1 || Children[0] != firstPane)
                         {
                             Children.Clear();
                             Children.Add(firstPane);
