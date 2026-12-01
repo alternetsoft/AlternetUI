@@ -1993,6 +1993,10 @@ namespace Alternet.UI
         public virtual int BeginUpdate()
         {
             updateCount++;
+
+            if (updateCount == 1)
+                RaiseInUpdatesChanged(EventArgs.Empty);
+
             return updateCount;
         }
 
@@ -2004,6 +2008,8 @@ namespace Alternet.UI
         public virtual int EndUpdate()
         {
             updateCount--;
+            if (updateCount == 0)
+                RaiseInUpdatesChanged(EventArgs.Empty);
             return updateCount;
         }
 

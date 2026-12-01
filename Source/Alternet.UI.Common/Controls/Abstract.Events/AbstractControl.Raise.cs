@@ -1558,6 +1558,16 @@ namespace Alternet.UI
         }
 
         /// <summary>
+        /// Raises the <see cref="InUpdatesChanged"/> event.
+        /// </summary>
+        public void RaiseInUpdatesChanged(EventArgs e)
+        {
+            if (DisposingOrDisposed)
+                return;
+            InUpdatesChanged?.Invoke(this, e);
+        }
+
+        /// <summary>
         /// Raises the <see cref="LongTap"/> event and calls
         /// <see cref="OnLongTap"/> method.
         /// </summary>

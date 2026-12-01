@@ -17,6 +17,8 @@ namespace Alternet.UI
         /// Occurs when the control gets focus. This is the same as the <see cref="GotFocus"/> event
         /// and is added for compatibility with legacy code.
         /// </summary>
+        [Category(KnownMemberCategory.Focus)]
+        [Browsable(false)]
         public event EventHandler? Enter
         {
             add
@@ -34,6 +36,8 @@ namespace Alternet.UI
         /// Occurs when the control loses focus. This is the same as the <see cref="LostFocus"/> event
         /// and is added for compatibility with legacy code.
         /// </summary>
+        [Category(KnownMemberCategory.Focus)]
+        [Browsable(false)]
         public event EventHandler? Leave
         {
             add
@@ -47,23 +51,28 @@ namespace Alternet.UI
         }
 
         /// <summary>
-        /// Occurs during a drag operation.It is raised when a drag-and-drop operation is started. With this event,
-        /// the source of a drag event can modify the appearance of the mouse pointer in order to give the user visual
+        /// Occurs during a drag operation. It is raised when
+        /// a drag-and-drop operation is started. With this event,
+        /// the source of a drag event can modify the appearance
+        /// of the mouse pointer in order to give the user visual
         /// feedback during a drag-and-drop operation.
         /// </summary>
         /// <remarks>
         /// Currently is not used.
         /// </remarks>
+        [Category(KnownMemberCategory.DragDrop)]
         public event GiveFeedbackEventHandler? GiveFeedback;
 
         /// <summary>
         /// Occurs when preferred size of the control is requested by the layout system.
         /// </summary>
+        [Category(KnownMemberCategory.Layout)]
         public event EventHandler<DefaultPreferredSizeEventArgs>? RequestPreferredSize;
 
         /// <summary>
         /// Occurs when the <see cref="LayoutMaxSize"/> property has changed.
         /// </summary>
+        [Category(KnownMemberCategory.Layout)]
         public event EventHandler? LayoutMaxSizeChanged;
 
         /// <summary>
@@ -74,6 +83,7 @@ namespace Alternet.UI
         /// Handlers can inspect the event arguments to determine the context of the menu
         /// and set the <see cref="CancelEventArgs.Cancel"/>
         /// property to <see langword="true"/> to prevent the menu from being displayed.</remarks>
+        [Category(KnownMemberCategory.Behavior)]
         public event EventHandler<BaseCancelEventArgs>? DropDownMenuShowing;
 
         /// <summary>
@@ -125,6 +135,7 @@ namespace Alternet.UI
         /// stored in the <see cref="HandledEventArgs{T}.Value"/> property,
         /// and set the <see cref="HandledEventArgs.Handled"/>
         /// property to <see langword="true"/> to prevent the menu from being displayed.</remarks>
+        [Category(KnownMemberCategory.Behavior)]
         public event EventHandler<HandledEventArgs<ContextMenu?>>? ContextMenuShowing;
 
         /// <summary>
@@ -377,6 +388,12 @@ namespace Alternet.UI
         public event EventHandler? ForeColorChanged;
 
         /// <summary>
+        /// Occurs when the <see cref="InUpdates"/> property value changes.
+        /// </summary>
+        [Category(KnownMemberCategory.PropertyChanged)]
+        public event EventHandler? InUpdatesChanged;
+
+        /// <summary>
         /// Occurs when long tap gesture is recognized.
         /// </summary>
         [Category(KnownMemberCategory.Mouse)]
@@ -446,8 +463,10 @@ namespace Alternet.UI
         /// <summary>
         /// Occurs when the control is first displayed.
         /// </summary>
-        /// <remarks>This event is raised after the control becomes visible to the user. Handlers can use
-        /// this event to perform initialization or actions that should occur when the control is shown. This event is
+        /// <remarks>This event is raised after the control becomes
+        /// visible to the user. Handlers can use
+        /// this event to perform initialization or actions that
+        /// should occur when the control is shown. This event is
         /// only triggered once per control instance.</remarks>
         [Category(KnownMemberCategory.Appearance)]
         public event EventHandler? Shown;
