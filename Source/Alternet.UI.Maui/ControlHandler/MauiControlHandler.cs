@@ -221,8 +221,6 @@ namespace Alternet.UI
             }
         }
 
-        public virtual bool ProcessUIUpdates { get; set; }
-
         public virtual RectI BoundsI
         {
             get
@@ -267,11 +265,6 @@ namespace Alternet.UI
             return MauiApplicationHandler.ScreenToClient(point, Control);
         }
 
-        public virtual PointD ScreenToClient(PointD point)
-        {
-            return MauiApplicationHandler.ScreenToClient(point, Control);
-        }
-
         public virtual PointD ClientToScreen(PointD point)
         {
             return MauiApplicationHandler.ClientToScreen(point, Control);
@@ -288,16 +281,6 @@ namespace Alternet.UI
 
         public virtual void EndUpdate()
         {
-        }
-
-        public virtual Color GetDefaultAttributesBgColor()
-        {
-            return SystemColors.Window;
-        }
-
-        public virtual Color GetDefaultAttributesFgColor()
-        {
-            return SystemColors.WindowText;
         }
 
         public virtual nint GetHandle()
@@ -447,10 +430,6 @@ namespace Alternet.UI
         public virtual bool EnableTouchEvents(TouchEventsMask flag)
         {
             return false;
-        }
-
-        public virtual void InvalidateBestSize()
-        {
         }
 
         public virtual void SetAllowDefaultContextMenu(bool value)
