@@ -143,6 +143,12 @@ namespace Alternet.UI
             PaintEventArgs e,
             DrawDefaultBackgroundFlags flags = DrawDefaultBackgroundFlags.DrawBorderAndBackground)
         {
+            if (IgnoreTransparency)
+            {
+                base.DrawBorderAndBackground(e, flags);
+                return;
+            }
+
             if (ForceBackground)
             {
                 var withoutBorder = flags & ~DrawDefaultBackgroundFlags.DrawBorder;
@@ -159,14 +165,14 @@ namespace Alternet.UI
         /// <inheritdoc/>
         public sealed override void DefaultPaint(PaintEventArgs e)
         {
-            if (IgnoreTransparency)
+            if (ForceBorder || ForceBackground)
                 base.DefaultPaint(e);
         }
 
         /// <inheritdoc/>
         protected sealed override void OnPaint(PaintEventArgs e)
         {
-            if (IgnoreTransparency)
+            if (ForceBorder || ForceBackground)
                 base.OnPaint(e);
         }
 
@@ -193,7 +199,7 @@ namespace Alternet.UI
         /// </summary>
         public GenericRoundBorder()
         {
-            SetIgnoreTransparency().RoundCorners().SetHasBorder(true)
+            SetForceBorder().RoundCorners().SetHasBorder(true)
             .SetLayout(LayoutStyle.Vertical).SetMinChildMargin(DefaultMinChildMargin);
         }
     }
@@ -275,6 +281,14 @@ namespace Alternet.UI
         }
 
         /// <inheritdoc/>
+        public override void DrawBorderAndBackground(
+            PaintEventArgs e,
+            DrawDefaultBackgroundFlags flags = DrawDefaultBackgroundFlags.DrawBorderAndBackground)
+        {
+            base.DrawBorderAndBackground(e, flags);
+        }
+
+        /// <inheritdoc/>
         protected override void OnTitleChanged(EventArgs e)
         {
             base.OnTitleChanged(e);
@@ -295,6 +309,34 @@ namespace Alternet.UI
                 toolBar.Label.Text = Title;
             else
                 toolBar.Label.Text = string.Format(TitleFormat, TitleFormatArgs);
+        }
+    }
+
+    /// <summary>
+    /// Implements a generic panel with a transparent background and a vertical layout.
+    /// </summary>
+    public partial class VerticalTransparentPanel : TransparentPanel
+    {
+        /// <summary>
+        /// Initializes a new instance of the <see cref="VerticalTransparentPanel"/> class.
+        /// </summary>
+        public VerticalTransparentPanel()
+        {
+            Layout = LayoutStyle.Vertical;
+        }
+    }
+
+    /// <summary>
+    /// Implements a generic panel with a transparent background and a horizontal layout.
+    /// </summary>
+    public partial class HorizontalTransparentPanel : TransparentPanel
+    {
+        /// <summary>
+        /// Initializes a new instance of the <see cref="HorizontalTransparentPanel"/> class.
+        /// </summary>
+        public HorizontalTransparentPanel()
+        {
+            Layout = LayoutStyle.Horizontal;
         }
     }
 
