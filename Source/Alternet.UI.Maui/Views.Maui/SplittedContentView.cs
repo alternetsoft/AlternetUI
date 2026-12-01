@@ -105,6 +105,16 @@ namespace Alternet.Maui
         }
 
         /// <summary>
+        /// Occurs when the size of the fixed pane is changed.
+        /// </summary>
+        public event EventHandler FixedPaneSizeChanged;
+
+        /// <summary>
+        /// Occurs when the size of the fixed pane is about to change.
+        /// </summary>
+        public event EventHandler FixedPaneSizeChanging;
+
+        /// <summary>
         /// Gets or sets a value indicating whether to use the hover color
         /// for the splitter when the pointer is over it.
         /// </summary>
@@ -229,7 +239,7 @@ namespace Alternet.Maui
                     return;
                 splitterThickness = value;
 
-                if (IsFixedPaneVisible)
+                if (IsFixedPaneVisible && IsSplitterVisible)
                 {
                     if (IsVertical)
                         ColumnDefinitions[1].Width = value;
@@ -273,6 +283,9 @@ namespace Alternet.Maui
                     value = MinFixedPaneSize;
                 if (fixedPaneSize == value)
                     return;
+
+                FixedPaneSizeChanging?.Invoke(this, EventArgs.Empty);
+
                 fixedPaneSize = value;
 
                 if (IsFixedPaneVisible)
@@ -298,6 +311,8 @@ namespace Alternet.Maui
                         }
                     }
                 }
+
+                FixedPaneSizeChanged?.Invoke(this, EventArgs.Empty);
             }
         }
 
