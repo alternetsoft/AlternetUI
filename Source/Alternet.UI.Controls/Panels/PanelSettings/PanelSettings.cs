@@ -15,7 +15,7 @@ namespace Alternet.UI
     /// Items are declared using logical definitions (for example, boolean setting or
     /// string setting) and are not bound to the specific controls.
     /// </summary>
-    public partial class PanelSettings : HiddenBorder, IReadOnlyProperty
+    public partial class PanelSettings : TransparentPanel, IReadOnlyProperty
     {
         /// <summary>
         /// Gets or sets a default value indicating whether to use <see cref="ToggleSwitch"/> control
@@ -1070,19 +1070,19 @@ namespace Alternet.UI
         }
 
         /// <summary>
-        /// Pushes a new <see cref="HorizontalStackPanel"/> container control onto the container stack,
+        /// Pushes a new horizontal container control onto the container stack,
         /// performs the specified action on it, and then pops it from the stack.
         /// This method can be used to group multiple items horizontally within the panel settings.
         /// </summary>
         /// <param name="action">An action to perform on the container control.</param>
         /// <returns>The container control that was pushed onto the stack.</returns>
-        public HorizontalStackPanel Horizontal(Action<HorizontalStackPanel> action)
+        public AbstractControl Horizontal(Action<HorizontalTransparentPanel> action)
         {
-            return DoInsideContainer<HorizontalStackPanel>(action);
+            return DoInsideContainer<HorizontalTransparentPanel>(action);
         }
 
         /// <summary>
-        /// Pushes a new <see cref="RoundBorder"/> container control onto the container stack,
+        /// Pushes a new round border container control onto the container stack,
         /// performs the specified action on it, and then pops it from the stack.
         /// This method can be used to group multiple items within a round border with a title.
         /// </summary>
@@ -1097,15 +1097,15 @@ namespace Alternet.UI
         }
 
         /// <summary>
-        /// Pushes a new <see cref="VerticalStackPanel"/> container control onto the container stack,
+        /// Pushes a new vertical container control onto the container stack,
         /// performs the specified action on it, and then pops it from the stack.
         /// This method can be used to group multiple items vertically within the panel settings.
         /// </summary>
         /// <param name="action">An action to perform on the container control.</param>
         /// <returns>The container control that was pushed onto the stack.</returns>
-        public VerticalStackPanel Vertical(Action<VerticalStackPanel> action)
+        public AbstractControl Vertical(Action<VerticalTransparentPanel> action)
         {
-            return DoInsideContainer<VerticalStackPanel>(action);
+            return DoInsideContainer<VerticalTransparentPanel>(action);
         }
 
         /// <summary>
