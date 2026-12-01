@@ -198,7 +198,9 @@ namespace Alternet.UI
         /// <returns>A string that represents the current object.</returns>
         public override string ToString()
         {
-            return $"{Horizontal}, {Vertical}";
+            var horz = IsHorzPositionUsed ? $"Position({Position.X})" : Horizontal.ToString();
+            var vert = IsVertPositionUsed ? $"Position({Position.Y})" : Vertical.ToString();
+            return $"{horz}, {vert}";
         }
     }
 }
