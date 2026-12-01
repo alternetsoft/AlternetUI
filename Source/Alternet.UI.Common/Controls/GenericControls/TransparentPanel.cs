@@ -15,7 +15,8 @@ namespace Alternet.UI
     /// </summary>
     public partial class TransparentPanel : HiddenGenericBorder
     {
-        private bool ignoreTransparency;
+        private bool forceBorder;
+        private bool forceBackground;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="TransparentPanel"/> class.
@@ -26,22 +27,62 @@ namespace Alternet.UI
         }
 
         /// <summary>
-        /// Gets or sets a value indicating whether the control should ignore transparency and paint its background.
+        /// Gets or sets a value indicating whether the control should ignore
+        /// border transparency and paint its border.
+        /// </summary>
+        public virtual bool ForceBorder
+        {
+            get
+            {
+                return forceBorder;
+            }
+            set
+            {
+                if (forceBorder == value)
+                    return;
+                forceBorder = value;
+                Invalidate();
+            }
+        }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether the control should ignore
+        /// background transparency and paint its background.
+        /// </summary>
+        public virtual bool ForceBackground
+        {
+            get
+            {
+                return forceBackground;
+            }
+            set
+            {
+                if (forceBackground == value)
+                    return;
+                forceBackground = value;
+                Invalidate();
+            }
+        }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether the control should
+        /// ignore transparency and paint its background.
         /// Default is false, which means the control will be transparent and not paint its background.
         /// </summary>
-        [Browsable(true)]
+        [Browsable(false)]
         public virtual bool IgnoreTransparency
         {
             get
             {
-                return ignoreTransparency;
+                return forceBackground && forceBorder;
             }
 
             set
             {
-                if(ignoreTransparency == value)
+                if(IgnoreTransparency == value)
                     return;
-                ignoreTransparency = value;
+                forceBackground = value;
+                forceBorder = value;
                 Invalidate();
             }
         }
@@ -55,6 +96,30 @@ namespace Alternet.UI
         public TransparentPanel SetIgnoreTransparency(bool value = true)
         {
             IgnoreTransparency = value;
+            return this;
+        }
+
+        /// <summary>
+        /// Sets the <see cref="ForceBorder"/> property and returns
+        /// the current instance of <see cref="TransparentPanel"/>.
+        /// </summary>
+        /// <param name="value">The value to set for the <see cref="ForceBorder"/> property.</param>
+        /// <returns>The current instance of <see cref="TransparentPanel"/>.</returns>
+        public TransparentPanel SetForceBorder(bool value = true)
+        {
+            ForceBorder = value;
+            return this;
+        }
+        
+        /// <summary>
+        /// Sets the <see cref="ForceBackground"/> property and returns
+        /// the current instance of <see cref="TransparentPanel"/>.
+        /// </summary>
+        /// <param name="value">The value to set for the <see cref="ForceBackground"/> property.</param>
+        /// <returns>The current instance of <see cref="TransparentPanel"/>.</returns>
+        public TransparentPanel SetForceBackground(bool value = true)
+        {
+            ForceBackground = value;
             return this;
         }
 
@@ -74,6 +139,24 @@ namespace Alternet.UI
         }
 
         /// <inheritdoc/>
+        public override void DrawBorderAndBackground(
+            PaintEventArgs e,
+            DrawDefaultBackgroundFlags flags = DrawDefaultBackgroundFlags.DrawBorderAndBackground)
+        {
+            if (ForceBackground)
+            {
+                var withoutBorder = flags & ~DrawDefaultBackgroundFlags.DrawBorder;
+                base.DrawBorderAndBackground(e, withoutBorder);
+            }
+
+            if (ForceBorder)
+            {
+                var withoutBackground = flags & ~DrawDefaultBackgroundFlags.DrawBackground;
+                base.DrawBorderAndBackground(e, withoutBackground);
+            }
+        }
+
+        /// <inheritdoc/>
         public sealed override void DefaultPaint(PaintEventArgs e)
         {
             if (IgnoreTransparency)
@@ -90,7 +173,7 @@ namespace Alternet.UI
         /// <inheritdoc/>
         protected sealed override void OnPaintBackground(PaintEventArgs e)
         {
-            if (IgnoreTransparency)
+            if (ForceBackground)
                 base.OnPaintBackground(e);
         }
     }
@@ -176,7 +259,8 @@ namespace Alternet.UI
 
         /// <summary>
         /// Gets or sets the format arguments for the title of the <see cref="GenericSectionPanel"/> control.
-        /// These arguments are used in conjunction with the <see cref="TitleFormat"/> property to construct the title.
+        /// These arguments are used in conjunction with
+        /// the <see cref="TitleFormat"/> property to construct the title.
         /// </summary>
         public virtual object[]? TitleFormatArgs
         {
@@ -200,7 +284,8 @@ namespace Alternet.UI
         /// <summary>
         /// Updates the title of the <see cref="GenericSectionPanel"/>
         /// control based on the current title and format arguments.
-        /// By default, <see cref="TitleFormat"/> and <see cref="TitleFormatArgs"/> are used to construct the title
+        /// By default, <see cref="TitleFormat"/> and <see cref="TitleFormatArgs"/>
+        /// are used to construct the title
         /// using the same formatting rules as in <see cref="string.Format(string, object[])"/>.
         /// Override this method to customize the title update behavior.
         /// </summary>
