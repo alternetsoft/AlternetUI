@@ -174,7 +174,7 @@ namespace AllQuickStarts
             toolbar.AddButton(
                 "Clear",
                 "Clear items",
-                Alternet.UI.KnownSvgImages.ImgRemoveAll,
+                Alternet.UI.KnownSvgImages.ImgEraser,
                 () =>
                 {
                     CollectionClear();
