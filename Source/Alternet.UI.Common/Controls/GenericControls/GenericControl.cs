@@ -186,6 +186,20 @@ namespace Alternet.UI
             result.Invalidate(bounds);
         }
 
+        /// <inheritdoc/>
+        public override int EndUpdate()
+        {
+            var result = base.EndUpdate();
+
+            if (!DisposingOrDisposed)
+            {
+                if (result == 0)
+                    Invalidate();
+            }
+
+            return result;
+        }
+
         /// <summary>
         /// Causes the control to redraw the invalidated regions.
         /// </summary>
