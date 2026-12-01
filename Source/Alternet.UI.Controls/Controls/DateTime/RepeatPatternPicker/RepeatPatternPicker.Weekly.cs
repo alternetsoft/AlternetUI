@@ -168,16 +168,19 @@ namespace Alternet.UI
             /// </summary>
             public virtual void ValueToControls()
             {
-                intervalWeekPicker.Value = Value.IntervalWeeks;
-                UpdateSuffixLabelText();
-
-                foreach (var checkBox in GetCheckBoxes())
+                DoInsideUpdateAndLayout(() =>
                 {
-                    if (checkBox is XCheckBox ch && ch.Tag is DaysOfWeek dof)
+                    intervalWeekPicker.Value = Value.IntervalWeeks;
+                    UpdateSuffixLabelText();
+
+                    foreach (var checkBox in GetCheckBoxes())
                     {
-                        ch.IsChecked = Value.WeekDays.HasFlag(dof);
+                        if (checkBox is XCheckBox ch && ch.Tag is DaysOfWeek dof)
+                        {
+                            ch.IsChecked = Value.WeekDays.HasFlag(dof);
+                        }
                     }
-                }
+                });
             }
 
             /// <summary>
@@ -187,8 +190,11 @@ namespace Alternet.UI
             /// <param name="e">The event arguments.</param>
             protected virtual void OnIntervalWeekPickerValueChanged(object? sender, EventArgs e)
             {
-                Value.IntervalWeeks = intervalWeekPicker.Value;
-                UpdateSuffixLabelText();
+                DoInsideUpdateAndLayout(() =>
+                {
+                    Value.IntervalWeeks = intervalWeekPicker.Value;
+                    UpdateSuffixLabelText();
+                });
             }
 
             /// <summary>

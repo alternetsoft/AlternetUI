@@ -558,10 +558,10 @@ namespace Alternet.UI
 
             bool isRepeatPattern = newPattern != ScheduleRepeatPattern.Once;
 
-            SelectedPattern = newPattern;
-
-            DoInsideLayout(() =>
+            DoInsideUpdateAndLayout(() =>
             {
+                SelectedPattern = newPattern;
+
                 seriesRangePanel.Visible = isRepeatPattern;
             });
         }
