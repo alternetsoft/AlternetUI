@@ -35,6 +35,7 @@ namespace Alternet.UI
         private bool currentIsDark;
         private int invalidateCounter;
         private int numberOfInvalidates;
+        private bool invalidateCalled;
 
         static ControlView()
         {
@@ -360,7 +361,22 @@ namespace Alternet.UI
                     numberOfInvalidates++;
                 }
 #endif
-                InvalidateSurface();
+
+                /*
+                if (this.GetType().ToString().Contains("ScrollableCalendarItemPicker"))
+                {
+                    Debug.WriteLineIf(true, $"Invalidate called on {this.GetType()}, Bounds: {control?.Bounds}");
+                }
+                */
+
+                if (invalidateCalled)
+                {                    
+                }
+                else
+                {
+                    invalidateCalled = true;
+                    InvalidateSurface();
+                }
             }
             catch (Exception ex)
             {
@@ -739,6 +755,15 @@ namespace Alternet.UI
         {
             if (control is null)
                 return;
+
+            invalidateCalled = false;
+
+            /*
+            if (this.GetType().ToString().Contains("ScrollableCalendarItemPicker"))
+            {
+                Debug.WriteLineIf(true, $"OnPaintSurface {this.GetType()}, Bounds: {control.Bounds}");
+            }
+            */
 
             var dc = e.Surface.Canvas;
 

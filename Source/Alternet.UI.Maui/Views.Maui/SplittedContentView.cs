@@ -107,12 +107,12 @@ namespace Alternet.Maui
         /// <summary>
         /// Occurs when the size of the fixed pane is changed.
         /// </summary>
-        public event EventHandler FixedPaneSizeChanged;
+        public event EventHandler? FixedPaneSizeChanged;
 
         /// <summary>
         /// Occurs when the size of the fixed pane is about to change.
         /// </summary>
-        public event EventHandler FixedPaneSizeChanging;
+        public event EventHandler? FixedPaneSizeChanging;
 
         /// <summary>
         /// Gets or sets a value indicating whether to use the hover color
