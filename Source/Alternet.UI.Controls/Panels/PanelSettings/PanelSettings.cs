@@ -1089,9 +1089,9 @@ namespace Alternet.UI
         /// <param name="title">The title of the round border.</param>
         /// <param name="action">An action to perform on the container control.</param>
         /// <returns>The container control that was pushed onto the stack.</returns>
-        public SectionPanel RoundBorder(string title, Action<SectionPanel> action)
+        public GenericSectionPanel RoundBorder(string title, Action<GenericSectionPanel> action)
         {
-            var result = DoInsideContainer<SectionPanel>(action);
+            var result = DoInsideContainer<GenericSectionPanel>(action);
             result.Title = title;
             return result;
         }
