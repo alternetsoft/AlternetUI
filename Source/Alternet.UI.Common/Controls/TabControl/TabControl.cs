@@ -84,6 +84,7 @@ namespace Alternet.UI
         private TabAlignment? tabPaintAlignment;
         private BorderSides visibleInteriorSides = BorderSides.All;
         private EnumArray<TabHeaderButtonPosition, BorderSides> visibleBorders = new();
+        private bool showHeaderButtonBorders = true;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="TabControl"/> class.
@@ -194,12 +195,12 @@ namespace Alternet.UI
             /// The tab header button is positioned at the top and not in the corners.
             /// </summary>
             TopOther,
-            
+
             /// <summary>
             /// The tab header button is positioned at the bottom left corner of the tab header.
             /// </summary>
             BottomStart,
-            
+
             /// <summary>
             /// The tab header button is positioned at the bottom right corner of the tab header.
             /// </summary>
@@ -1454,6 +1455,7 @@ namespace Alternet.UI
 
         /// <summary>
         /// Sets which sides of the header button border are visible for the specified tab position.
+        /// <see cref="ShowHeaderButtonBorders"/> must be set to <c>true</c> for the visible border sides to take effect.
         /// </summary>
         /// <param name="position">The position of the tab header button.</param>
         /// <param name="sides">The sides of the border to make visible.</param>
@@ -1470,13 +1472,33 @@ namespace Alternet.UI
         }
 
         /// <summary>
+        /// Gets or sets a value indicating whether the header buttons have borders.
+        /// In addition, you can use <see cref="SetHeaderButtonVisibleBorderSides"/>
+        /// if you want to control which sides
+        /// of the border are visible for each tab position.
+        /// </summary>
+        public virtual bool ShowHeaderButtonBorders
+        {
+            get => showHeaderButtonBorders;
+            set
+            {
+                if (showHeaderButtonBorders == value)
+                    return;
+                showHeaderButtonBorders = value;
+                Invalidate();
+            }
+        }
+
+        /// <summary>
         /// Gets which sides of the header button border are visible for the specified tab position.
         /// </summary>
         /// <param name="position">The position of the tab header button.</param>
         /// <returns>The sides of the border that are visible.</returns>
         public virtual BorderSides GetHeaderButtonVisibleBorderSides(TabHeaderButtonPosition position)
         {
-            return visibleBorders[position];
+            if (ShowHeaderButtonBorders)
+                return visibleBorders[position];
+            return BorderSides.None;
         }
 
         /// <summary>
@@ -1805,7 +1827,7 @@ namespace Alternet.UI
         {
             if (DisposingOrDisposed)
                 return;
-            if (!hasInteriorBorder || TabCount == 0 || !TabsVisible)
+            if (!hasInteriorBorder || TabCount == 0 || !TabsVisible || !ShowHeaderButtonBorders)
                 return;
             var r = e.ClientRectangle;
             if (r.Width > ClientSize.Width)
