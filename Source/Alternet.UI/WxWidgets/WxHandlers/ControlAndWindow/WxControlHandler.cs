@@ -271,12 +271,6 @@ namespace Alternet.UI
             {
                 WxControlHandler.DeleteFontRef(fontRef);
             }
-
-            /*
-            var nativeMeasure = StringUtils.InvokeWithResult(text, span =>
-            {
-            });
-            */
         }
 
         internal static IntPtr CreateFontRef(Font value, bool scaled, float? fontSizeOverride = null)
@@ -370,25 +364,11 @@ namespace Alternet.UI
             set => NativeControl.SetBackgroundStyle((int)value);
         }
 
-        public bool ProcessIdle
-        {
-            get => NativeControl.ProcessIdle;
-            set => NativeControl.ProcessIdle = value;
-        }
-
         public SizeD ClientSize
         {
             get => NativeControl.GetClientSize();
             set => NativeControl.SetClientSize(value);
         }
-
-        public bool ProcessUIUpdates
-        {
-            get => NativeControl.ProcessUIUpdates;
-            set => NativeControl.ProcessUIUpdates = value;
-        }
-
-        public bool IsMouseCaptured => NativeControl.IsMouseCaptured;
 
         public bool IsHandleCreated => NativeControl.IsHandleCreated;
 
@@ -536,14 +516,6 @@ namespace Alternet.UI
             return NativeControl.SetFocus();
         }
 
-        public void SaveScreenshot(string fileName)
-        {
-            NativeStringSpan.Invoke(fileName, span =>
-            {
-                NativeControl.SaveScreenshot(span);
-            });
-        }
-
         public bool IsTransparentBackgroundSupported()
         {
             return NativeControl.IsTransparentBackgroundSupported();
@@ -581,17 +553,7 @@ namespace Alternet.UI
             NativeControl.Enabled = value;
         }
 
-        public Color GetDefaultAttributesBgColor()
-        {
-            return NativeControl.GetDefaultAttributesBgColor();
-        }
-
-        public Color GetDefaultAttributesFgColor()
-        {
-            return NativeControl.GetDefaultAttributesFgColor();
-        }
-
-        public void Update()
+         public void Update()
         {
             if (!IsAttached || Control is null)
                 return;
