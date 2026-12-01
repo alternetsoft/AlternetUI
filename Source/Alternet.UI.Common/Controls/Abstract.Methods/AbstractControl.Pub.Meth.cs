@@ -1967,6 +1967,27 @@ namespace Alternet.UI
         }
 
         /// <summary>
+        /// Executes <paramref name="action"/> between calls to <see cref="BeginUpdate"/> 
+        /// and <see cref="EndUpdate"/>, and also suspends and resumes layout.
+        /// </summary>
+        /// <param name="action">Action that will be executed.</param>
+        /// <param name="layoutParent">Indicates whether to layout the parent control.</param>
+        public virtual void DoInsideUpdateAndLayout(Action action, bool layoutParent = true)
+        {
+            BeginUpdate();
+            SuspendLayout();
+            try
+            {
+                action();
+            }
+            finally
+            {
+                ResumeLayout(true, layoutParent);
+                EndUpdate();
+            }
+        }
+
+        /// <summary>
         /// Gets used <see cref="IFileSystem"/> provider.
         /// </summary>
         /// <returns>
