@@ -73,14 +73,15 @@ namespace Alternet.UI
         /// <remarks>This value determines how frequently animation updates occur when no custom interval
         /// is set. Adjusting this value can affect the smoothness and performance of animations that rely on
         /// timer-based updates.</remarks>
-        public static int DefaultAnimationTimerInterval = 100;
+        public static int DefaultAnimationTimerInterval = 200;
 
         /// <summary>
-        /// Specifies the default increment factor applied to animation values, determining the rate at which animated
-        /// properties change.
+        /// Specifies the default increment factor applied to animation values,
+        /// determining the rate at which animated properties change.
         /// </summary>
         /// <remarks>Adjusting this value influences the speed of animations throughout the application.
-        /// Increasing the factor results in faster transitions, while decreasing it slows them down. This field is
+        /// Increasing the factor results in faster transitions,
+        /// while decreasing it slows them down. This field is
         /// intended for use when customizing animation behavior globally.</remarks>
         public static float DefaultAnimationValueIncrementFactor = 0.1f;
 
@@ -717,14 +718,17 @@ namespace Alternet.UI
         /// <summary>
         /// Gets or sets the interval, in milliseconds, for the animation timer.
         /// When <see cref="IsIndeterminate"/> is set to <see langword="true"/>, the progress bar uses a timer
-        /// to update the animation of the indeterminate state. When this value is null (by default), the timer uses the
+        /// to update the animation of the indeterminate state.
+        /// When this value is null (by default), the timer uses the
         /// <see cref="DefaultAnimationTimerInterval"/>.
         /// Setting this property allows you to customize the frequency of animation updates,
         /// which can affect the smoothness and performance of the indeterminate animation.
         /// </summary>
         /// <remarks>Setting a lower interval value increases the frequency of animation updates, which
-        /// may impact performance. Higher values may result in less smooth animations. Choose an interval that balances
-        /// responsiveness and resource usage for your application's needs. It is not recommended to set this value below 30.</remarks>
+        /// may impact performance. Higher values may result in less smooth animations.
+        /// Choose an interval that balances
+        /// responsiveness and resource usage for your application's needs.
+        /// It is not recommended to set this value below 30.</remarks>
         public virtual int? AnimationTimerInterval { get; set; }
 
         /// <summary>
@@ -758,13 +762,14 @@ namespace Alternet.UI
         }
 
         /// <summary>
-        /// Gets or sets the increment factor applied to animation values, which determines the rate of change during animations.
+        /// Gets or sets the increment factor applied to animation values,
+        /// which determines the rate of change during animations.
         /// </summary>
         /// <remarks>Adjusting this property allows fine-tuning of animation speed. Higher values result
-        /// in faster transitions, while lower values slow down the animation. Set this value according to the desired
+        /// in faster transitions, while lower values slow down the animation.
+        /// Set this value according to the desired
         /// animation effect for optimal user experience.</remarks>
         public virtual float? AnimationValueIncrementFactor { get; set; }
-
 
         [Browsable(false)]
         internal new string Title
@@ -825,12 +830,13 @@ namespace Alternet.UI
         }
 
         /// <summary>
-        /// Gets the effective interval, in milliseconds, used for the animation timer. This value is determined by the
+        /// Gets the effective interval, in milliseconds, used for the animation timer.
+        /// This value is determined by the
         /// specified animation timer interval or defaults to the standard interval if not set.
         /// </summary>
         /// <remarks>This property ensures that a valid timer interval is always available for animation
-        /// operations. If the animation timer interval has not been explicitly set, the default interval will be used
-        /// as a fallback.</remarks>
+        /// operations. If the animation timer interval has not been explicitly set,
+        /// the default interval will be used as a fallback.</remarks>
         protected virtual int EffectiveAnimationTimerInterval
         {
             get
@@ -861,7 +867,8 @@ namespace Alternet.UI
 
         /// <summary>
         /// Gets or sets the animated chunk size. It is used when <see cref="IsIndeterminate"/>
-        /// is set to <see langword="true"/> and represents the size of animated part of progress bar in indeterminate mode.
+        /// is set to <see langword="true"/> and represents the size
+        /// of animated part of progress bar in indeterminate mode.
         /// The actual size of animated part will be determined by this property and the current orientation.
         /// </summary>
         public virtual SizeD GetAnimatedChunkSize(float width, float height)
@@ -894,11 +901,14 @@ namespace Alternet.UI
         }
 
         /// <summary>
-        /// Calculates and returns an array of three rectangles representing the animated chunks of the progress bar.
+        /// Calculates and returns an array of three rectangles representing
+        /// the animated chunks of the progress bar.
         /// </summary>
-        /// <param name="r">The rectangle that defines the area to be animated. The dimensions and position of this rectangle determine
+        /// <param name="r">The rectangle that defines the area to be animated.
+        /// The dimensions and position of this rectangle determine
         /// the scope and placement of the animated segments.</param>
-        /// <returns>An array of <see cref="RectD"/> objects representing the animated rectangles. The contents and arrangement of the array
+        /// <returns>An array of <see cref="RectD"/> objects representing the animated rectangles.
+        /// The contents and arrangement of the array
         /// depend on the current animation direction (horizontal or vertical).</returns>
         public virtual RectD[] GetAnimatedChunks(RectD r)
         {
@@ -1339,11 +1349,13 @@ namespace Alternet.UI
         }
 
         /// <summary>
-        /// Gets the effective increment factor used for animation values, determined by either a user-specified value
+        /// Gets the effective increment factor used for animation values,
+        /// determined by either a user-specified value
         /// or a default value if none is set.
         /// </summary>
         /// <remarks>This property ensures that a valid increment factor is always available for
-        /// animations, providing a fallback to the default value when a custom value is not specified.</remarks>
+        /// animations, providing a fallback to the default value
+        /// when a custom value is not specified.</remarks>
         protected virtual float EffectiveAnimationValueIncrementFactor
         {
             get
@@ -1354,13 +1366,17 @@ namespace Alternet.UI
         }
 
         /// <summary>
-        /// Calculates the increment value used for animating progress changes based on the current range between the
+        /// Calculates the increment value used for animating progress
+        /// changes based on the current range between the
         /// minimum and maximum values.
         /// </summary>
-        /// <remarks>The increment is determined by multiplying the difference between the maximum and
-        /// minimum values by a predefined factor. This ensures smooth and consistent animation transitions regardless
+        /// <remarks>The increment is determined by multiplying
+        /// the difference between the maximum and
+        /// minimum values by a predefined factor. This ensures smooth
+        /// and consistent animation transitions regardless
         /// of the progress bar's range.</remarks>
-        /// <returns>An integer representing the calculated increment for animation. The value is always at least 1.</returns>
+        /// <returns>An integer representing the calculated increment for animation.
+        /// The value is always at least 1.</returns>
         protected virtual int GetAnimationValueIncrement()
         {
             var increment = (int)((Maximum - Minimum) * EffectiveAnimationValueIncrementFactor);
