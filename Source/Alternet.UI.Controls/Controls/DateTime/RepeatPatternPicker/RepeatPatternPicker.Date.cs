@@ -13,7 +13,7 @@ namespace Alternet.UI
         /// </summary>
         /// <typeparam name="TValue">The type of the repeat pattern rule.</typeparam>
         [ControlCategory(KnownControlCategory.DateTime)]
-        public abstract partial class DateRepeatPatternRulePicker<TValue> : HiddenBorder
+        public abstract partial class DateRepeatPatternRulePicker<TValue> : TransparentPanel
             where TValue : BaseRepeatPatternRule
         {
             /// <summary>
