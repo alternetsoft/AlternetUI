@@ -341,6 +341,18 @@ namespace Alternet.UI
     }
 
     /// <summary>
+    /// Represents a <see cref="ScrollViewer{T}"/> descendant that
+    /// contains a <see cref="TransparentPanel"/> instance.
+    /// <see cref="TransparentPanel"/> is added as a child and can be accessed using
+    /// <see cref="ScrollViewer{TransparentPanel}.ScrolledControl"/> property.
+    /// Do not add any child controls to this class, use
+    /// <see cref="ScrollViewer{TransparentPanel}.ScrolledControl"/> instead.
+    /// </summary>
+    public partial class ScrollableTransparentPanel : ScrollViewer<TransparentPanel>
+    {
+    }
+
+    /// <summary>
     /// Implements a generic panel with square corners, a border, and a title.
     /// </summary>
     public partial class GenericSquareBorderWithTitle : GenericSectionPanel
