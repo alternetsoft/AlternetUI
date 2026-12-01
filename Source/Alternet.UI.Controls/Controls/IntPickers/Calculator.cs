@@ -15,7 +15,7 @@ namespace Alternet.UI
     /// Calculator control with buttons and display.
     /// </summary>
     [ControlCategory(KnownControlCategory.Other)]
-    public partial class Calculator : HiddenGenericBorder
+    public partial class Calculator : TransparentPanel
     {
         /// <summary>
         /// Gets or sets whether the text on the calculator buttons is bold.
@@ -110,6 +110,8 @@ namespace Alternet.UI
         /// </summary>
         public Calculator()
         {
+            ForceBorder = true;
+
             FormulaEngine.Init();
 
             this.RoundCorners();
