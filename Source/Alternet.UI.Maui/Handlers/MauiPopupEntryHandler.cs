@@ -186,7 +186,10 @@ namespace Alternet.Maui
 
             entry.ResetEventActions();
             entry.WantTab = true;
-            entry.SetFont(prm.Font);
+
+            // This is commented out because sometimes raises exceptions
+            /* entry.SetFont(prm.Font); */
+
             entry.WantEscape = true;
             entry.SizeChangedAction = OnEntrySizeChanged;
             entry.TextChangedAction = OnEntryTextChanged;

@@ -384,7 +384,7 @@ namespace Alternet.UI
         /// Gets the control for selecting "no repeat" pattern.
         /// </summary>
         [Browsable(false)]
-        public HiddenBorder OncePicker => oncePicker;
+        public OncePatternPicker OncePicker => oncePicker;
 
         /// <summary>
         /// Provides access to the <see cref="RepeatPatternRule"/> representing the selected repeat
