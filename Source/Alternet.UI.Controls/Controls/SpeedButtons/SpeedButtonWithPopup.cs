@@ -190,7 +190,7 @@ namespace Alternet.UI
 
             set
             {
-                if (data == value && skipOldValueCheckCounter == 0)
+                if (Equals(data, value) && skipOldValueCheckCounter == 0)
                     return;
                 PerformLayoutAndInvalidate(() =>
                 {

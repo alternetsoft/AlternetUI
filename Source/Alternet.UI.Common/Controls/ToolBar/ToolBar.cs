@@ -4113,7 +4113,7 @@ namespace Alternet.UI
                     {
                         Post(() =>
                         {
-                            Parent?.PerformLayoutAndInvalidate(() =>
+                            Parent?.DoInsideUpdateAndLayout(() =>
                             {
                                 foreach (var child in Siblings.ToArray())
                                 {

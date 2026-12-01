@@ -463,7 +463,8 @@ namespace Alternet.UI
         /// Draws the border and background for the control using the specified paint event arguments.
         /// </summary>
         /// <remarks>If the border margin is positive, the method draws the background and border
-        /// separately, adjusting the client rectangle as needed. Otherwise, it draws only the background. This method
+        /// separately, adjusting the client rectangle as needed.
+        /// Otherwise, it draws only the background. This method
         /// is typically called during the control's paint cycle and can be overridden to customize border and
         /// background rendering.</remarks>
         /// <param name="flags">Flags that specify what to draw. Optional. If not specified,
