@@ -111,6 +111,7 @@ namespace Alternet.UI
         public static void SelectFile(Action<string> onSelectFile, string? filter = null)
         {
             var dialog = OpenFileDialog.Default;
+            dialog.Reset();
             dialog.FileMustExist = true;
             dialog.AllowMultipleSelection = false;
             dialog.Filter = FileMaskUtils.FileDialogFilterAllFiles;
