@@ -337,7 +337,7 @@ namespace Alternet.UI
         /// <summary>
         /// Repaints the control.
         /// </summary>
-        public virtual void Invalidate()
+        public virtual void Invalidate(RectD? rect = null)
         {
             try
             {

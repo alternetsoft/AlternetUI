@@ -471,7 +471,16 @@ namespace Alternet.UI
 
         public virtual void InvalidateContainer(RectD? rect = null)
         {
-            ThisOrRootContainer?.Invalidate();
+            var c = Control;
+
+            while (c is not null)
+            {
+                if (c.InUpdates)
+                    return;
+                c = c.Parent as Control;
+            }
+
+            ThisOrRootContainer?.Invalidate(rect);
         }
 
         public virtual void OnRemovedFromParent(AbstractControl parentControl)
