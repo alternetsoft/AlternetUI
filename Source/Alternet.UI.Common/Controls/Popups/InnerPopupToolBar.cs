@@ -28,6 +28,7 @@ namespace Alternet.UI
         private readonly ControlSubscriber notification = new();
 
         private WeakReferenceValue<AbstractControl> relatedControl = new();
+        private int setBoundsCounter;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="InnerPopupToolBar"/> class.
@@ -421,8 +422,19 @@ namespace Alternet.UI
             PointD? position = null,
             HVDropDownAlignment? align = null)
         {
-            UpdateMinimumSize();
-            UpdateMaxPopupSize();
+            if (setBoundsCounter > 0)
+                return;
+            setBoundsCounter++;
+            try
+            {
+                UpdateMinimumSize();
+                UpdateMaxPopupSize();
+            }
+            finally
+            {
+                setBoundsCounter--;
+            }
+
             SetLocationInContainer(container, position, align);
         }
 
@@ -440,34 +452,44 @@ namespace Alternet.UI
             PointD? position = null,
             HVDropDownAlignment? align = null)
         {
-            var pos = Mouse.CoercePosition(position, container);
-
-            var containerRect = GetContainerRect();
-
-            if (containerRect is null)
+            if (setBoundsCounter > 0)
                 return;
-
-            bool isValid = RectD.IsValid(containerRect);
-
-            if (isValid)
+            setBoundsCounter++;
+            try
             {
-                var popupRect = new RectD(pos, Size);
+                var pos = Mouse.CoercePosition(position, container);
 
-                popupRect.Right = Math.Min(popupRect.Right, containerRect.Value.Width);
-                popupRect.Bottom = Math.Min(popupRect.Bottom, containerRect.Value.Height);
+                var containerRect = GetContainerRect();
 
-                pos = popupRect.Location;
+                if (containerRect is null)
+                    return;
+
+                bool isValid = RectD.IsValid(containerRect);
+
+                if (isValid)
+                {
+                    var popupRect = new RectD(pos, Size);
+
+                    popupRect.Right = Math.Min(popupRect.Right, containerRect.Value.Width);
+                    popupRect.Bottom = Math.Min(popupRect.Bottom, containerRect.Value.Height);
+
+                    pos = popupRect.Location;
+                }
+
+                if (align is not null && isValid)
+                {
+                    pos = AlignUtils.GetDropDownPosition(
+                            containerRect.Value.Size,
+                            Size,
+                            align);
+                }
+
+                Location = pos.ClampToZero();
             }
-
-            if (align is not null && isValid)
+            finally
             {
-                pos = AlignUtils.GetDropDownPosition(
-                        containerRect.Value.Size,
-                        Size,
-                        align);
+                setBoundsCounter--;
             }
-
-            Location = pos.ClampToZero();
         }
 
         /// <summary>
