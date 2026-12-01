@@ -145,7 +145,7 @@ namespace Alternet.UI
                     OnSizeChanged(this, EventArgs.Empty);
                 }
 
-                InvalidateSurface();
+                Invalidate();
             }
         }
 
@@ -341,6 +341,9 @@ namespace Alternet.UI
         {
             try
             {
+                if (Control?.InUpdates ?? false)
+                    return;
+
                 var platformView = GetPlatformView();
 
                 if (platformView is null)
@@ -355,7 +358,6 @@ namespace Alternet.UI
                 if (invalidateCounter > 0)
                 {
                     numberOfInvalidates++;
-                    return;
                 }
 #endif
                 InvalidateSurface();
@@ -793,34 +795,34 @@ namespace Alternet.UI
                 graphics.UseUnscaledDrawImage = false;
 
 #if ANDROID
-            DebugUtils.DebugCallIf(false, () =>
-            {
-                var platformView = GetPlatformView();
-                if (platformView != null)
+                DebugUtils.DebugCallIf(false, () =>
                 {
-                    var visibleRect = AndroidUtils.GetWindowVisibleDisplayFrame(platformView);
+                    var platformView = GetPlatformView();
+                    if (platformView != null)
+                    {
+                        var visibleRect = AndroidUtils.GetWindowVisibleDisplayFrame(platformView);
 
-                    var visibleHeightDips = Alternet.Drawing.GraphicsFactory.PixelToDip(
-                        visibleRect.Height,
-                        control.ScaleFactor);
+                        var visibleHeightDips = Alternet.Drawing.GraphicsFactory.PixelToDip(
+                            visibleRect.Height,
+                            control.ScaleFactor);
 
-                    visibleHeightDips = Math.Min(visibleHeightDips, control.Height);
+                        visibleHeightDips = Math.Min(visibleHeightDips, control.Height);
 
-                    graphics.DrawHorzLine(
-                        Alternet.Drawing.Color.Red.AsBrush,
-                        (0, visibleHeightDips),
-                        control.Width,
-                        1);
+                        graphics.DrawHorzLine(
+                            Alternet.Drawing.Color.Red.AsBrush,
+                            (0, visibleHeightDips),
+                            control.Width,
+                            1);
 
-                    Log($"==============");
-                    Log($"DrawingRect: {AndroidUtils.GetDrawingRect(platformView)}");
-                    Log($"VisibleRect: {AndroidUtils.GetWindowVisibleDisplayFrame(platformView)}");
-                    Log($"LocationInWindow: {AndroidUtils.GetLocationInWindow(platformView)}");
-                    Log($"LocationOnScreen: {AndroidUtils.GetLocationOnScreen(platformView)}");
-                    Log($"Window.Top: {AndroidUtils.GetDecorView(platformView)?.Top}");
-                    Log($"Decor.VisibleRect: {AndroidUtils.GetDecorViewVisibleDisplayFrame(platformView)}");
-                }
-            });
+                        Log($"==============");
+                        Log($"DrawingRect: {AndroidUtils.GetDrawingRect(platformView)}");
+                        Log($"VisibleRect: {AndroidUtils.GetWindowVisibleDisplayFrame(platformView)}");
+                        Log($"LocationInWindow: {AndroidUtils.GetLocationInWindow(platformView)}");
+                        Log($"LocationOnScreen: {AndroidUtils.GetLocationOnScreen(platformView)}");
+                        Log($"Window.Top: {AndroidUtils.GetDecorView(platformView)?.Top}");
+                        Log($"Decor.VisibleRect: {AndroidUtils.GetDecorViewVisibleDisplayFrame(platformView)}");
+                    }
+                });
 #endif
             }
             catch (Exception ex)
@@ -861,7 +863,7 @@ namespace Alternet.UI
 
             RectD newBounds = (0, 0, (Coord)newWidth, (Coord)newHeight);
 
-            SetControlBounds(newBounds);            
+            SetControlBounds(newBounds);
 
             void SetControlBounds(RectD newBounds)
             {
