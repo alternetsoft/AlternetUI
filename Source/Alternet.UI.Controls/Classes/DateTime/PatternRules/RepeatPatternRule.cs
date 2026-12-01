@@ -38,11 +38,11 @@ namespace Alternet.UI
 
             Assign(null);
 
-            dailyRule.PropertyChanged += OnChildRulePropertyChanged;
-            weeklyRule.PropertyChanged += OnChildRulePropertyChanged;
-            monthlyRule.PropertyChanged += OnChildRulePropertyChanged;
-            yearlyRule.PropertyChanged += OnChildRulePropertyChanged;
-            onceRule.PropertyChanged += OnChildRulePropertyChanged;
+            dailyRule.TransactionEnded += OnChildRulePropertyChanged;
+            weeklyRule.TransactionEnded += OnChildRulePropertyChanged;
+            monthlyRule.TransactionEnded += OnChildRulePropertyChanged;
+            yearlyRule.TransactionEnded += OnChildRulePropertyChanged;
+            onceRule.TransactionEnded += OnChildRulePropertyChanged;
         }
 
         /// <summary>
@@ -598,9 +598,10 @@ namespace Alternet.UI
         /// </summary>
         /// <param name="sender">The child rule that raised the event.</param>
         /// <param name="e">The event data.</param>
-        protected virtual void OnChildRulePropertyChanged(object? sender, PropertyChangedEventArgs e)
+        protected virtual void OnChildRulePropertyChanged(object? sender, EventArgs e)
         {
-            RaiseNullPropertyChanged();
+            StartTransaction();
+            EndTransaction();
         }
 
         /// <inheritdoc/>

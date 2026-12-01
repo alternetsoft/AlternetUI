@@ -176,8 +176,9 @@ namespace Alternet.UI
 
             ValueToControls();
 
+            data.TransactionEnded += OnValuePropertyChanged;
+
             intervalPicker.ValueChanged += OnIntervalPickerValueChanged;
-            data.PropertyChanged += OnValuePropertyChanged;
             startPicker.MainControl.ValueChanged += OnStartPickerChanged;
             untilDatePicker.MainControl.ValueChanged += OnEndDatePickerChanged;
             occurrencePicker.ValueChanged += OnOccurrencePickerValueChanged;
@@ -468,36 +469,39 @@ namespace Alternet.UI
             if (valueToControlsSuspendCounter > 0)
                 return;
 
+            valueToControlsSuspendCounter++;
+
             try
             {
-                valueToControlsSuspendCounter++;
+                DoInsideUpdateAndLayout(() =>
+                {
+                    var tabIndex = (int)SelectedPattern;
+                    tabControl.SelectedIndex = tabIndex;
 
-                var tabIndex = (int)SelectedPattern;
-                tabControl.SelectedIndex = tabIndex;
+                    startPicker.MainControl.AsDateOnly = data.ValidFromDate;
+                    untilDatePicker.MainControl.AsDateOnly = data.ValidToDate;
 
-                startPicker.MainControl.AsDateOnly = data.ValidFromDate;
-                untilDatePicker.MainControl.AsDateOnly = data.ValidToDate;
+                    untilRadioButton.IsChecked = data.EndCondition == RepeatPatternEndCondition.OnDate;
+                    endsAfterOccurrenceRadioButton.IsChecked
+                        = data.EndCondition == RepeatPatternEndCondition.AfterOccurrence;
+                    endsNeverRadioButton.IsChecked = data.EndCondition == RepeatPatternEndCondition.Never;
 
-                untilRadioButton.IsChecked = data.EndCondition == RepeatPatternEndCondition.OnDate;
-                endsAfterOccurrenceRadioButton.IsChecked
-                    = data.EndCondition == RepeatPatternEndCondition.AfterOccurrence;
-                endsNeverRadioButton.IsChecked = data.EndCondition == RepeatPatternEndCondition.Never;
+                    occurrencePicker.Value = data.OccurrenceCount;
+                    UpdateOccurrenceText();
 
-                occurrencePicker.Value = data.OccurrenceCount;
-                UpdateOccurrenceText();
+                    dailyPicker.ValueToControls();
+                    weeklyPicker.ValueToControls();
+                    monthlyPicker.ValueToControls();
+                    yearlyPicker.ValueToControls();
+                    oncePicker.ValueToControls();
 
-                dailyPicker.ValueToControls();
-                weeklyPicker.ValueToControls();
-                monthlyPicker.ValueToControls();
-                yearlyPicker.ValueToControls();
-                oncePicker.ValueToControls();
+                    var pickerKind = GetKind(Value.IsAllDay, Value.IsRepeated);
 
-                var pickerKind = GetKind(Value.IsAllDay, Value.IsRepeated);
-
-                intervalPicker.Kind = pickerKind ?? DateTimePickerKind.DateTime;
-                intervalPicker.Value = Value.Once.Interval;
-                intervalPanel.Visible = pickerKind.HasValue;
-                intervalPanel.Title = DateUtils.GetIntervalHeaderText(pickerKind);
+                    intervalPicker.Kind = pickerKind ?? DateTimePickerKind.DateTime;
+                    intervalPicker.Value = Value.Once.Interval;
+                    intervalPanel.Visible = pickerKind.HasValue;
+                    intervalPanel.Title = DateUtils.GetIntervalHeaderText(pickerKind);
+                });
             }
             finally
             {
@@ -576,7 +580,7 @@ namespace Alternet.UI
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">The <see cref="PropertyChangedEventArgs"/> instance containing the event data.</param>
-        protected virtual void OnValuePropertyChanged(object? sender, PropertyChangedEventArgs e)
+        protected virtual void OnValuePropertyChanged(object? sender, EventArgs e)
         {
             ValueToControls();
             ValueChanged?.Invoke(this, EventArgs.Empty);

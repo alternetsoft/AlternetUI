@@ -547,22 +547,24 @@ namespace Alternet.UI
         /// with this calendar item changes.
         /// </summary>
         /// <param name="sender">The source of the event.</param>
-        /// <param name="e">A <see cref="PropertyChangedEventArgs"/> that contains the event data.</param>
-        protected virtual void OnRuleChanged(object? sender, PropertyChangedEventArgs e)
+        /// <param name="e">A <see cref="EventArgs"/> that contains the event data.</param>
+        protected virtual void OnRuleChanged(object? sender, EventArgs e)
         {
             RenewChangeToken();
-            RaisePropertyChanged(nameof(Rule));
+            StartTransaction();
+            EndTransaction();
         }
 
         /// <summary>
         /// Called when a property of the <see cref="CalendarAlarmInfo"/> associated with this calendar item changes.
         /// </summary>
         /// <param name="sender">The source of the event.</param>
-        /// <param name="e">A <see cref="PropertyChangedEventArgs"/> that contains the event data.</param>
-        protected virtual void OnAlarmInfoChanged(object? sender, PropertyChangedEventArgs e)
+        /// <param name="e">A <see cref="EventArgs"/> that contains the event data.</param>
+        protected virtual void OnAlarmInfoChanged(object? sender, EventArgs e)
         {
             RenewChangeToken();
-            RaisePropertyChanged(nameof(AlarmInfo));
+            StartTransaction();
+            EndTransaction();
         }
 
         /// <summary>
@@ -619,8 +621,8 @@ namespace Alternet.UI
             status = KnownCalendarItemMarkers.StatusUnknown;
             rule = CreateRule(ruleContainer);
             alarmInfo = CreateAlarmInfo();
-            rule.PropertyChanged += OnRuleChanged;
-            alarmInfo.PropertyChanged += OnAlarmInfoChanged;
+            rule.TransactionEnded += OnRuleChanged;
+            alarmInfo.TransactionEnded += OnAlarmInfoChanged;
         }
 
         /// <inheritdoc/>

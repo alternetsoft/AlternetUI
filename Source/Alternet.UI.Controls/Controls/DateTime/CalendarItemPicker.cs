@@ -208,13 +208,16 @@ namespace Alternet.UI
                     return;
                 valuesTransparent = value;
 
-                descriptionPicker.MainControl.TextTransparent = value;
-                locationPicker.MainControl.TextTransparent = value;
-                titlePicker.MainControl.TextTransparent = value;
-                rulePicker.ValuesTransparent = value;
-                alarmPicker.ValuesTransparent = value;
-                categoryPicker.MainControl.TextTransparent = value;
-                statusPicker.MainControl.TextTransparent = value;
+                DoInsideUpdate(() =>
+                {
+                    descriptionPicker.MainControl.TextTransparent = value;
+                    locationPicker.MainControl.TextTransparent = value;
+                    titlePicker.MainControl.TextTransparent = value;
+                    rulePicker.ValuesTransparent = value;
+                    alarmPicker.ValuesTransparent = value;
+                    categoryPicker.MainControl.TextTransparent = value;
+                    statusPicker.MainControl.TextTransparent = value;
+                });
             }
         }
 
@@ -285,11 +288,11 @@ namespace Alternet.UI
 
                 if (calendarItem != null)
                 {
-                    calendarItem.PropertyChanged -= OnCalendarItemChanged;
+                    calendarItem.TransactionEnded -= OnCalendarItemChanged;
                 }
 
                 calendarItem = value;
-                calendarItem.PropertyChanged += OnCalendarItemChanged;
+                calendarItem.TransactionEnded += OnCalendarItemChanged;
                 ValueToControls();
             }
         }
@@ -300,7 +303,7 @@ namespace Alternet.UI
         /// </summary>
         public virtual void ValueToControls()
         {
-            DoInsideUpdate(() =>
+            DoInsideUpdateAndLayout(() =>
             {
                 fullDayDurationSwitch.IsChecked = Value.IsAllDay;
                 titlePicker.MainControl.Text = Value.Text ?? string.Empty;
@@ -313,7 +316,8 @@ namespace Alternet.UI
 
                 UpdateAlarmPanelTitle();
 
-                rulePicker.SeriesPatternPanel.TitleFormatArgs = new object[] {
+                rulePicker.SeriesPatternPanel.TitleFormatArgs = new object[]
+                {
                     Localized.SeriesPattern,
                     rulePicker.GetLocalizedText(Value.Rule.Kind),
                 };
@@ -350,8 +354,8 @@ namespace Alternet.UI
         /// This method can be overridden in derived classes to provide custom behavior when a property changes.
         /// </summary>
         /// <param name="sender">The source of the event.</param>
-        /// <param name="e">A <see cref="PropertyChangedEventArgs"/> that contains the event data.</param>
-        protected virtual void OnCalendarItemChanged(object? sender, PropertyChangedEventArgs e)
+        /// <param name="e">A <see cref="EventArgs"/> that contains the event data.</param>
+        protected virtual void OnCalendarItemChanged(object? sender, EventArgs e)
         {
             if (DisposingOrDisposed)
                 return;
@@ -363,7 +367,7 @@ namespace Alternet.UI
         protected override void DisposeManaged()
         {
             if (calendarItem != null)
-                calendarItem.PropertyChanged -= OnCalendarItemChanged;
+                calendarItem.TransactionEnded -= OnCalendarItemChanged;
 
             base.DisposeManaged();
         }
