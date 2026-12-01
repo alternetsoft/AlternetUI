@@ -16,10 +16,6 @@ namespace Alternet.UI
     /// This control is useful to display a (small) animation while doing
     /// a long task (e.g. a "throbber"). It supports gif and webp animations.
     /// </summary>
-    /// <remarks>
-    /// <see cref="AnimationPlayer"/> API is as simple as possible and won't give you full
-    /// control on the animation; if you need it then use other controls.
-    /// </remarks>
     [ControlCategory(KnownControlCategory.Other)]
     public partial class AnimationPlayer : HiddenGenericBorder
     {
@@ -288,7 +284,9 @@ namespace Alternet.UI
                     currentFrame = 0;
                 }
 
-                timer.Interval = animation.GetDuration(currentFrame);
+                var interval = animation.GetDuration(currentFrame);
+
+                timer.Interval = Math.Max(30, interval);
                 Refresh();
                 timer.StartOnce();
             };
