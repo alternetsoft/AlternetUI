@@ -480,31 +480,5 @@ namespace Alternet.UI
             if (ShowMenuOnClick && DropDownTrigger == triggerKind)
                 ShowDropDownMenu();
         }
-
-        /// <summary>
-        /// Shows attached drop down menu.
-        /// </summary>
-        protected virtual void ShowDropDownMenu(Action? afterShow = null)
-        {
-            if (!Enabled || DropDownMenu is null)
-                return;
-
-            if (DropDownMenuShowing is not null)
-            {
-                var args = new BaseCancelEventArgs();
-                DropDownMenuShowing(this, args);
-                if (args.Cancel)
-                    return;
-            }
-
-            if (UseInternalDropDownMenu ?? DefaultUseInternalDropDownMenu)
-            {
-                LastUsedDropDownMenuPopup = DropDownMenu.ShowInPopup(this, afterShow, DropDownMenuPosition);
-            }
-            else
-            {
-                DropDownMenu.ShowAsDropDown(this, afterShow, DropDownMenuPosition);
-            }
-        }
     }
 }

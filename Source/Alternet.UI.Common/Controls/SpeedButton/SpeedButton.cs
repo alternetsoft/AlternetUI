@@ -2340,7 +2340,7 @@ namespace Alternet.UI
         }
 
         /// <inheritdoc/>
-        protected override void ShowDropDownMenu(Action? afterShow = null)
+        public override void ShowDropDownMenu(Action? afterShow = null)
         {
             if (!Enabled || DropDownMenu is null)
                 return;

@@ -700,6 +700,35 @@ namespace Alternet.UI
         }
 
         /// <summary>
+        /// Shows attached drop down menu.
+        /// </summary>
+        public virtual void ShowDropDownMenu(Action? afterShow = null)
+        {
+            if (!Enabled || DropDownMenu is null)
+                return;
+
+            App.AddIdleTask(() =>
+            {
+                if (DropDownMenuShowing is not null)
+                {
+                    var args = new BaseCancelEventArgs();
+                    DropDownMenuShowing(this, args);
+                    if (args.Cancel)
+                        return;
+                }
+
+                if (UseInternalDropDownMenu ?? DefaultUseInternalDropDownMenu)
+                {
+                    LastUsedDropDownMenuPopup = DropDownMenu.ShowInPopup(this, afterShow, DropDownMenuPosition);
+                }
+                else
+                {
+                    DropDownMenu.ShowAsDropDown(this, afterShow, DropDownMenuPosition);
+                }
+            });
+        }
+
+        /// <summary>
         /// Shows the context menu for the control if it has one.
         /// </summary>
         public virtual void ShowContextMenu(HVDropDownAlignment? contextMenuPosition = null)
