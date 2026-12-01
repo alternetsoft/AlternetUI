@@ -1794,4 +1794,21 @@ namespace Alternet.UI
     public partial class ScrollablePanelSettings : ScrollViewer<PanelSettings>
     {
     }
+
+    /// <summary>
+    /// Represents a separator line control, which is a specialized
+    /// version of the <see cref="HorizontalLine"/> control.
+    /// Default margin and line height are set using settings from <see cref="PanelSettings"/>.
+    /// </summary>
+    public partial class SeparatorLine : HorizontalLine
+    {
+        /// <summary>
+        /// Initializes a new instance of the <see cref="SeparatorLine"/> class.
+        /// </summary>
+        public SeparatorLine()
+        {
+            Margin = PanelSettings.DefaultHorizontalLineMargin;
+            LineHeight = PanelSettings.DefaultSeparatorLineHeight;
+        }
+    }
 }
