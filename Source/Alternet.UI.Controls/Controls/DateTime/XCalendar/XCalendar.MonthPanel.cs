@@ -12,7 +12,7 @@ namespace Alternet.UI
         /// Represents a panel used as the month picker in the calendar control,
         /// allowing users to select a month.
         /// </summary>
-        public partial class MonthPickerPanel : HiddenGenericBorder
+        public partial class MonthPickerPanel : TransparentPanel
         {
             private readonly TransparentPanel[] rows;
             private readonly List<SpeedTextButton> buttons = new(12);
@@ -25,7 +25,8 @@ namespace Alternet.UI
             /// </summary>
             public MonthPickerPanel()
             {
-                this.RoundCorners();
+                ForceBorder = true;
+                RoundCorners();
                 Padding = 10;
                 HasBorder = true;
 

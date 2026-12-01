@@ -10,7 +10,7 @@ namespace ControlsSample
 {
     public class DateTimeOther : Panel
     {
-        private readonly ScrollablePanelSettings panel = new()
+        private readonly ScrollablePanel panel = new()
         {
         };
 
@@ -18,89 +18,97 @@ namespace ControlsSample
 
         public DateTimeOther()
         {
-            panel.Parent = this;
-
             var propGrid = panel.ScrolledControl;
+            propGrid.Layout = LayoutStyle.Vertical;
 
             propGrid.Padding = 10;
+            propGrid.MinChildMargin = 5;
 
-            propGrid.Add<BoldLabel>("DateTimePicker");
-            propGrid.Add<DateTimePicker>((c) =>
+            DoInsideLayout(() =>
             {
-                c.Kind = DateTimePickerKind.DateTime;
-            });
-            propGrid.AddSeparatorLine();
-
-            propGrid.Add<BoldLabel>("MonthPicker");
-            propGrid.Add<MonthPicker>();
-            propGrid.AddSeparatorLine();
-
-            propGrid.Add<BoldLabel>("YearPicker");
-            propGrid.Add<YearPicker>();
-            propGrid.AddSeparatorLine();
-
-            propGrid.Horizontal(c =>
-            {
-                c.Add<BoldLabel>("PopupCalendar").WithAlignment(VerticalAlignment.Center);
-
-                var showPopupItem = propGrid.AddButton("Show");
-
-                void ShowPopupCalendar()
+                propGrid.Add<BoldLabel>("DateTimePicker");
+                propGrid.Add<DateTimePicker>((c) =>
                 {
-                    popupCalendar.ShowPopup(showPopupItem.Editor);
-                }
+                    c.Kind = DateTimePickerKind.DateTime;
+                });
+                propGrid.Add<SeparatorLine>();
 
-                showPopupItem.SetEditorClick(ShowPopupCalendar);
+                propGrid.Add<BoldLabel>("MonthPicker");
+                propGrid.Add<MonthPicker>();
+                propGrid.Add<SeparatorLine>();
+
+                propGrid.Add<BoldLabel>("YearPicker");
+                propGrid.Add<YearPicker>();
+                propGrid.Add<SeparatorLine>();
+
+                var horizontalPanel = propGrid.Add<HorizontalTransparentPanel>(p =>
+                {
+                    p.MinChildMargin = 5;
+                    p.Add<BoldLabel>("PopupCalendar").WithAlignment(VerticalAlignment.Center);
+
+                    var showPopupItem = p.Add<XButton>("Show");
+                    showPopupItem.ClickAction = ShowPopupCalendar;
+
+                    void ShowPopupCalendar()
+                    {
+                        popupCalendar.ShowPopup(showPopupItem);
+                    }
+                });
+
+                propGrid.Add<SeparatorLine>();
+
+                propGrid.Add<BoldLabel>("DayOfWeekPicker");
+                propGrid.Add<DayOfWeekPicker>();
+                propGrid.Add<SeparatorLine>();
+
+                propGrid.Add<BoldLabel>("DateTimeIntervalPicker");
+                propGrid.Add<DateTimeIntervalPicker>();
+                propGrid.Add<SeparatorLine>();
+
+                propGrid.Add<BoldLabel>("RelativeWeekdayOfMonthPicker");
+                propGrid.Add<RelativeWeekdayOfMonthPicker>();
+                propGrid.Add<SeparatorLine>();
+
+                propGrid.Add<BoldLabel>("MonthAndDayPicker");
+                propGrid.Add<MonthAndDayPicker>();
+                propGrid.Add<SeparatorLine>();
+
+                propGrid.Add<BoldLabel>("RelativeWeekdayPicker");
+                propGrid.Add<RelativeWeekdayPicker>();
+                propGrid.Add<SeparatorLine>();
+
+                propGrid.Add<BoldLabel>("XCalendar.MonthPickerPanel");
+                propGrid.Add<XCalendar.MonthPickerPanel>((c) =>
+                {
+                });
+                propGrid.Add<SeparatorLine>();
+
+                propGrid.Add<BoldLabel>("SpeedDateButton");
+                propGrid.Add<SpeedDateButton>();
+                propGrid.Add<SeparatorLine>();
+
+                propGrid.Add<BoldLabel>("MonthSpeedButton");
+                propGrid.Add<MonthSpeedButton>();
+                propGrid.Add<SeparatorLine>();
+
+                propGrid.Add<BoldLabel>("XCalendar.CalendarHeader");
+                propGrid.Add<XCalendar.CalendarHeader>(c =>
+                {
+                    c.ForceBorder = true;
+                });
+
+                /*
+                propGrid.Add<HorizontalLine>();
+
+                propGrid.Add<BoldLabel>("RepeatPatternPicker");
+                propGrid.Add<RepeatPatternPicker>();
+                */
+                propGrid.Add<SeparatorLine>();
             });
-
-            propGrid.AddSeparatorLine();
-
-            propGrid.Add<BoldLabel>("DayOfWeekPicker");
-            propGrid.Add<DayOfWeekPicker>();
-            propGrid.AddSeparatorLine();
-
-            propGrid.Add<BoldLabel>("DateTimeIntervalPicker");
-            propGrid.Add<DateTimeIntervalPicker>();
-            propGrid.AddSeparatorLine();
-
-            propGrid.Add<BoldLabel>("RelativeWeekdayOfMonthPicker");
-            propGrid.Add<RelativeWeekdayOfMonthPicker>();
-            propGrid.AddSeparatorLine();
-
-            propGrid.Add<BoldLabel>("MonthAndDayPicker");
-            propGrid.Add<MonthAndDayPicker>();
-            propGrid.AddSeparatorLine();
-
-            propGrid.Add<BoldLabel>("RelativeWeekdayPicker");
-            propGrid.Add<RelativeWeekdayPicker>();
-            propGrid.AddSeparatorLine();
-
-            propGrid.Add<BoldLabel>("XCalendar.MonthPickerPanel");
-            propGrid.Add<XCalendar.MonthPickerPanel>((c) =>
-            {
-            });
-            propGrid.AddSeparatorLine();
-
-            propGrid.Add<BoldLabel>("SpeedDateButton");
-            propGrid.Add<SpeedDateButton>();
-            propGrid.AddSeparatorLine();
-
-            propGrid.Add<BoldLabel>("MonthSpeedButton");
-            propGrid.Add<MonthSpeedButton>();
-            propGrid.AddSeparatorLine();
-
-            propGrid.Add<BoldLabel>("XCalendar.CalendarHeader");
-            propGrid.Add<XCalendar.CalendarHeader>(c =>
-            {
-                c.IgnoreTransparency = true;
-            });
-            propGrid.AddSeparatorLine();
-
-            propGrid.Add<BoldLabel>("RepeatPatternPicker");
-            propGrid.Add<RepeatPatternPicker>();
-            propGrid.AddSeparatorLine();
 
             popupCalendar.AfterHide += PopupListBox_AfterHide;
+
+            panel.Parent = this;
         }
 
         private void PopupListBox_AfterHide(object? sender, EventArgs e)
