@@ -11,17 +11,19 @@ namespace AllQuickStarts
     public partial class SplittedContentViewExamplePage : ContentPage
     {
         private readonly SplittedContentView sampleView;
-        private readonly BoxView firstBoxView = new ();
+        private readonly Alternet.UI.ControlView<Alternet.UI.ScrollableCalendarItemPicker> firstBoxView = new ();
         private readonly BoxView secondBoxView = new ();
 
         public SplittedContentViewExamplePage()
         {
+            /*
             var firstLabel = new Label
             {
                 Text = "First",
                 TextColor = Microsoft.Maui.Graphics.Colors.Black,
                 Margin = new Thickness(10, 10, 10, 10),
             };
+            */
 
             var secondLabel = new Label
             {
@@ -30,16 +32,16 @@ namespace AllQuickStarts
                 Margin = new Thickness(10, 10, 10, 10),
             };
 
-            var firstGrid = new Grid();
+            //var firstGrid = new Grid();
             var secondGrid = new Grid();
 
-            firstGrid.Children.Add(firstBoxView);
-            firstGrid.Children.Add(firstLabel);
+            //firstGrid.Children.Add(firstBoxView);
+            /*firstGrid.Children.Add(firstLabel);*/
             secondGrid.Children.Add(secondBoxView);
             secondGrid.Children.Add(secondLabel);
 
             sampleView = new SplittedContentView();
-            sampleView.FirstContent = firstGrid;
+            sampleView.FirstContent = firstBoxView;
             sampleView.SecondContent = secondGrid;            
 
             var isDark = Alternet.UI.App.IsDark;
@@ -47,7 +49,6 @@ namespace AllQuickStarts
             var firstColor = Alternet.Drawing.ThemedColors.Blue.GetColor(isDark).ToMaui();
             var secondColor = Alternet.Drawing.ThemedColors.Green.GetColor(isDark).ToMaui();
 
-            firstBoxView.Color = firstColor;
             secondBoxView.Color = secondColor;
 
             var toolbar = new SimpleToolBarView();
