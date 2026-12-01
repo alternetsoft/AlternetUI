@@ -1254,13 +1254,6 @@ namespace Alternet.UI
             return new();
         }
 
-        /// <inheritdoc/>
-        protected override void OnMouseDoubleClick(MouseEventArgs e)
-        {
-            base.OnMouseDoubleClick(e);
-            ToggleCheckedOnMouseClick(e);
-        }
-
         /// <summary>
         /// Toggles the checked state of the control when a mouse click event occurs.
         /// </summary>
@@ -1290,6 +1283,13 @@ namespace Alternet.UI
         protected override void OnMouseLeftButtonDown(MouseEventArgs e)
         {
             base.OnMouseLeftButtonDown(e);
+            ToggleCheckedOnMouseClick(e);
+        }
+
+        /// <inheritdoc/>
+        protected override void OnMouseDoubleClick(MouseEventArgs e)
+        {
+            base.OnMouseDoubleClick(e);
             ToggleCheckedOnMouseClick(e);
         }
 

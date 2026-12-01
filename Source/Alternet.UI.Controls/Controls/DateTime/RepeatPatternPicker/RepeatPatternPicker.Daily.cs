@@ -125,12 +125,10 @@ namespace Alternet.UI
 
                 radioButtons.ForEach(c =>
                 {
-                    var kind = c.Tag as DailyRepeatPatternRule.RepeatKind?;
-
-                    c.RadioSiblings = radioButtons.Items;
-
                     c.CheckedChanged += (s, e) =>
                     {
+                        var kind = (s as FrameworkElement)?.Tag as DailyRepeatPatternRule.RepeatKind?;
+
                         if (c.IsChecked)
                             Value.Kind = kind ?? DailyRepeatPatternRule.RepeatKind.EveryDay;
                     };
@@ -220,13 +218,16 @@ namespace Alternet.UI
             /// </summary>
             public virtual void ValueToControls()
             {
-                intervalDayPicker.Value = Value.IntervalDays;
-                UpdateSuffixLabelText();
-
-                radioButtons.ForEach(c =>
+                DoInsideUpdateAndLayout(() =>
                 {
-                    var kind = c.Tag as DailyRepeatPatternRule.RepeatKind?;
-                    c.IsChecked = Value.Kind == kind;
+                    intervalDayPicker.Value = Value.IntervalDays;
+                    UpdateSuffixLabelText();
+
+                    radioButtons.ForEach(c =>
+                    {
+                        var kind = c.Tag as DailyRepeatPatternRule.RepeatKind?;
+                        c.IsChecked = Value.Kind == kind;
+                    });
                 });
             }
 

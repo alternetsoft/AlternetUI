@@ -69,9 +69,6 @@ namespace Alternet.UI
                     relativeWeekdayRadioButton.MainControl,
                 };
 
-                dayOfMonthRadioButton.MainControl.RadioSiblings = radioGroup;
-                relativeWeekdayRadioButton.MainControl.RadioSiblings = radioGroup;
-
                 intervalMonthPicker.Parent = this;
                 dayOfMonthRadioButton.Parent = this;
                 relativeWeekdayRadioButton.Parent = this;
@@ -183,15 +180,18 @@ namespace Alternet.UI
             /// </summary>
             public virtual void ValueToControls()
             {
-                intervalMonthPicker.Value = Value.IntervalMonths;
-                UpdateSuffixLabelText();
+                DoInsideUpdateAndLayout(() =>
+                {
+                    intervalMonthPicker.Value = Value.IntervalMonths;
+                    UpdateSuffixLabelText();
 
-                relativeWeekdayOfMonthPicker.Value
-                    = new RelativeWeekdayOfMonth(Value.DayOfWeekIndex, Value.DayOfWeek, CalendarMonth.January);
-                dayOfMonthPicker.Value = Value.DayOfMonth;
+                    relativeWeekdayOfMonthPicker.Value
+                        = new RelativeWeekdayOfMonth(Value.DayOfWeekIndex, Value.DayOfWeek, CalendarMonth.January);
+                    dayOfMonthPicker.Value = Value.DayOfMonth;
 
-                dayOfMonthRadioButton.IsChecked = Value.Kind == MonthlyRepeatPatternRule.RepeatKind.DayOfMonth;
-                relativeWeekdayRadioButton.IsChecked = Value.Kind == MonthlyRepeatPatternRule.RepeatKind.RelativeWeekday;
+                    dayOfMonthRadioButton.IsChecked = Value.Kind == MonthlyRepeatPatternRule.RepeatKind.DayOfMonth;
+                    relativeWeekdayRadioButton.IsChecked = Value.Kind == MonthlyRepeatPatternRule.RepeatKind.RelativeWeekday;
+                });
             }
 
             /// <summary>

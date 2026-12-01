@@ -32,6 +32,7 @@ namespace Alternet.UI
             label.Visible = false;
             label.VerticalAlignment = VerticalAlignment.Center;
             label.MarginRight = DefaultLabelAndPickerMargin;
+            label.InputTransparent = true;
             label.Parent = this;
 
             monthPicker.Parent = this;
