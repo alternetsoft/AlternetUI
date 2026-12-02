@@ -331,7 +331,7 @@ namespace Alternet.UI
 
         public virtual void OnChildInserted(AbstractControl childControl)
         {
-            if (childControl.Visible)
+            if (childControl.Visible && VisibleOnScreen)
             {
                 InvalidateContainer();
             }
@@ -339,7 +339,7 @@ namespace Alternet.UI
 
         public virtual void OnChildRemoved(AbstractControl childControl)
         {
-            if (childControl.Visible)
+            if (childControl.Visible && VisibleOnScreen)
             {
                 InvalidateContainer();
             }
