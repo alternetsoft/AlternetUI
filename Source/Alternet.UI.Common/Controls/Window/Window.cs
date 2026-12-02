@@ -1575,8 +1575,9 @@ namespace Alternet.UI
         /// <summary>
         /// Gets a display object on which this window is located.
         /// </summary>
-        /// <returns>A <see cref="Display"/> object representing the display for this instance. Returns <see
-        /// cref="Display.Primary"/> if the instance is disposing or has been disposed.</returns>
+        /// <returns>A <see cref="Display"/> object representing the display for this instance.
+        /// Returns <see cref="Display.Primary"/> if the instance
+        /// is disposing or has been disposed.</returns>
         public virtual Display GetDisplay()
         {
             if (DisposingOrDisposed)

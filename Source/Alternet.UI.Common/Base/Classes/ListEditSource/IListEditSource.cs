@@ -10,6 +10,18 @@ using Alternet.Drawing;
 namespace Alternet.UI
 {
     /// <summary>
+    /// Provides access to the <see cref="IListEditSource"/>
+    /// which contains properties and methods for use in the collection editor.
+    /// </summary>
+    public interface IListEditSourceReference
+    {
+        /// <summary>
+        /// Gets <see cref="IListEditSource"/> which contains properties and methods for use in the collection editor.
+        /// </summary>
+        IListEditSource Source { get; }
+    }
+
+    /// <summary>
     /// Defines properties and methods for use in the collection editor.
     /// </summary>
     public interface IListEditSource

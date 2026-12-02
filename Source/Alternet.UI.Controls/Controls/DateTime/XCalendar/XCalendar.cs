@@ -16,6 +16,10 @@ namespace Alternet.UI
     /// You can use <see cref="MinDate"/>, <see cref="MaxDate"/>, <see cref="UseMinDate"/> and <see cref="UseMaxDate"/>
     /// to restrict the selectable date range.
     /// </summary>
+    [DefaultProperty("Value")]
+    [DefaultEvent("ValueChanged")]
+    [DefaultBindingProperty("Value")]
+    [ControlCategory(KnownControlCategory.DateTime)]
     public partial class XCalendar : ScrollViewer, IWeekFormatProvider
     {
         /// <summary>

@@ -42,6 +42,10 @@ namespace Alternet.UI.Localization
 
         public string ButtonWeekdays { get; set; } = "Weekdays";
 
+        public string MoveToBottomPanel { get; set; } = "Move to Bottom Panel";
+
+        public string MoveToRightPanel { get; set; } = "Move to Right Panel";
+
         public string TransparentColorDisplayName { get; set; } = "Transparent";
 
         public string EmptyColorDisplayName { get; set; } = "Empty";

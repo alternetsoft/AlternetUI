@@ -126,6 +126,7 @@ namespace PropertyGridSample
                 ToolBoxAdd<Panel>(ObjectInit.InitPanel);
                 ToolBoxAdd<PanelOkCancelButtons>(ObjectInit.InitPanelOkCancelButtons);
                 ToolBoxAdd<PanelSettings>(ObjectInit.InitPanelSettings);
+                ToolBoxAdd<PanelDateCollectionEditor>();
                 ToolBoxAdd<PictureBox>(ObjectInit.InitPictureBox);
                 ToolBoxAdd<PinCodePicker>();
                 ToolBoxAdd<RelativeWeekdayOfMonthPicker>();
@@ -184,6 +185,7 @@ namespace PropertyGridSample
                 ToolBoxAdd<VerticalStackPanel>(ObjectInit.InitStackPanel);
                 ToolBoxAdd<VirtualListBox>(DemoUtils.InitVirtualListBox);
                 ToolBoxAdd<XButton>(ObjectInit.InitStdButton);
+                ToolBoxAdd<XCalendar>();
                 ToolBoxAdd<XCheckBox>(ObjectInit.InitXCheckBox);
                 ToolBoxAdd<XCheckListBox>(ObjectInit.InitCheckListBox);
                 ToolBoxAdd<XComboBox>(ObjectInit.InitStdComboBox);
