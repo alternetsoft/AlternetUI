@@ -17,6 +17,89 @@ namespace Alternet.UI
         where TKey : notnull
     {
         /// <summary>
+        /// Initializes a new instance of the <see cref="BaseDictionary{TKey, TValue}"/>
+        /// class that is empty, has the default concurrency level, has the default initial capacity,
+        /// and uses the default equality comparer for the key type.
+        /// </summary>
+        public BaseDictionary()
+            : base()
+        {
+        }
+
+        /// <summary>
+        /// Initializes a new instance of the <see cref="BaseDictionary{TKey, TValue}"/>
+        /// class that contains elements copied from the specified collection
+        /// and uses the default equality comparer for the key type.
+        /// </summary>
+        /// <param name="collection">The collection whose elements are copied to the new dictionary.</param>
+        public BaseDictionary(IEnumerable<KeyValuePair<TKey, TValue>> collection)
+            : base(collection)
+        {
+        }
+
+        /// <summary>
+        /// Initializes a new instance of the <see cref="BaseDictionary{TKey, TValue}"/>
+        /// class that is empty, has the default concurrency level, has the default initial capacity,
+        /// and uses the specified equality comparer for the key type.
+        /// </summary>
+        /// <param name="comparer">The equality comparer to use for the key type.</param>
+        public BaseDictionary(IEqualityComparer<TKey>? comparer)
+            : base(comparer)
+        {
+        }
+
+        /// <summary>
+        /// Initializes a new instance of the <see cref="BaseDictionary{TKey, TValue}"/>
+        /// class that contains elements copied from the specified collection and uses
+        /// the specified equality comparer for the key type.
+        /// </summary>
+        /// <param name="collection">The collection whose elements are copied to the new dictionary.</param>
+        /// <param name="comparer">The equality comparer to use for the key type.</param>
+        public BaseDictionary(IEnumerable<KeyValuePair<TKey, TValue>> collection, IEqualityComparer<TKey>? comparer)
+            : base(collection, comparer)
+        {
+        }
+
+        /// <summary>
+        /// Initializes a new instance of the <see cref="BaseDictionary{TKey, TValue}"/>
+        /// class that is empty, has the specified concurrency level, and has the specified initial capacity.
+        /// </summary>
+        /// <param name="concurrencyLevel">The concurrency level.</param>
+        /// <param name="capacity">The initial capacity.</param>
+        public BaseDictionary(int concurrencyLevel, int capacity)
+            : base(concurrencyLevel, capacity)
+        {
+        }
+
+        /// <summary>
+        /// Initializes a new instance of the <see cref="BaseDictionary{TKey, TValue}"/>
+        /// class that contains elements copied from the specified collection and uses
+        /// the specified equality comparer for the key type.
+        /// </summary>
+        /// <param name="concurrencyLevel">The concurrency level.</param>
+        /// <param name="collection">The collection whose elements are copied to the new dictionary.</param>
+        /// <param name="comparer">The equality comparer to use for the key type.</param>
+        public BaseDictionary(
+            int concurrencyLevel,
+            IEnumerable<KeyValuePair<TKey, TValue>> collection,
+            IEqualityComparer<TKey>? comparer)
+            : base(concurrencyLevel, collection, comparer)
+        {
+        }
+
+        /// <summary>
+        /// Initializes a new instance of the <see cref="BaseDictionary{TKey, TValue}"/>
+        /// class that is empty, has the specified concurrency level, and has the specified initial capacity.
+        /// </summary>
+        /// <param name="concurrencyLevel">The concurrency level.</param>
+        /// <param name="capacity">The initial capacity.</param>
+        /// <param name="comparer">The equality comparer to use for the key type.</param>
+        public BaseDictionary(int concurrencyLevel, int capacity, IEqualityComparer<TKey>? comparer)
+            : base(concurrencyLevel, capacity, comparer)
+        {
+        }
+
+        /// <summary>
         /// Gets the value associated with the specified key.
         /// If the <paramref name="key"/> is not found in the dictionary,
         /// it is added there with the value provided by <paramref name="func"/>.
