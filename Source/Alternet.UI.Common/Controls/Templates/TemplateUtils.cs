@@ -19,11 +19,6 @@ namespace Alternet.UI
         /// </summary>
         public static bool ShowDebugCorners = false;
 
-        /// <summary>
-        /// Gets or sets whether SkiaSharp engine is used when painting generic child controls.
-        /// </summary>
-        internal static bool UseSkiaForPaintGenericChildren = false;
-
         static TemplateUtils()
         {
         }
@@ -95,7 +90,7 @@ namespace Alternet.UI
 
             foreach (var child in children)
             {
-                if (!child.Visible)
+                if (!child.Visible || !control.ClientRectangle.IntersectsWith(child.Bounds))
                     continue;
 
                 RaisePaintClipped(child, dc, child.Location);
@@ -195,14 +190,7 @@ namespace Alternet.UI
                     clippedRect,
                     () =>
                     {
-                        if (UseSkiaForPaintGenericChildren)
-                        {
-                            RaisePaintRecursiveSkia(child, () => graphics, child.Location);
-                        }
-                        else
-                        {
-                            RaisePaintClipped(child, graphics, child.Location, isClipped);
-                        }
+                        RaisePaintClipped(child, graphics, child.Location, isClipped);
                     },
                     isClipped);
             }
