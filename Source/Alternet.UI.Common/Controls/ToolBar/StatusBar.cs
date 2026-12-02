@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
+
 using Alternet.Base.Collections;
 using Alternet.Drawing;
 
@@ -33,19 +34,20 @@ namespace Alternet.UI
         /// Gets or sets the default background color of the status bar.
         /// </summary>
         public static ThemedColor DefaultBackgroundColor { get; set; }
-            = new ThemedColor(light: Color.FromArgb(218, 218, 218), dark:Color.FromArgb(41, 41, 41));
+            = new ThemedColor(light: Color.FromArgb(218, 218, 218), dark: Color.FromArgb(41, 41, 41));
 
         /// <summary>
         /// Gets or sets the default foreground color of the status bar.
         /// </summary>
         public static ThemedColor DefaultForegroundColor { get; set; }
-            = new ThemedColor(light: Color.Black, dark: Color.White);        
+            = new ThemedColor(light: Color.Black, dark: Color.White);
 
         /// <summary>
         /// Initializes a new instance of the <see cref="StatusBar"/> class.
         /// </summary>
         public StatusBar()
         {
+            ForceBackground = true;
             MinHeight = DefaultMinHeight;
             MaxHeight = DefaultMinHeight;
             ItemSize = DefaultMinHeight;
@@ -72,6 +74,16 @@ namespace Alternet.UI
             set
             {
                 SetStatusText(value);
+            }
+        }
+
+        /// <inheritdoc/>
+        public override ThemedColor? BackgroundColor
+        {
+            get => base.BackgroundColor;
+            set
+            {
+                base.BackgroundColor = value;
             }
         }
 
@@ -359,7 +371,7 @@ namespace Alternet.UI
         {
             if (!IsOk || styles.Length == 0)
                 return false;
-            for(int i = 0; i < styles.Length; i++)
+            for (int i = 0; i < styles.Length; i++)
             {
                 var field = GetField(i);
                 if (field == null)
@@ -381,7 +393,7 @@ namespace Alternet.UI
             if (!IsOk)
                 return null;
             var field = GetField(index);
-            if(field == null)
+            if (field == null)
                 return null;
             return field.GetRect();
         }
@@ -426,6 +438,9 @@ namespace Alternet.UI
         /// </summary>
         public virtual void SetColorThemeToDark()
         {
+            if (BackgroundColor == DefaultBackgroundColor && ForegroundColor == DefaultForegroundColor)
+                return;
+
             DoInsideUpdate(() =>
             {
                 BackgroundColor = DefaultBackgroundColor;
@@ -438,11 +453,22 @@ namespace Alternet.UI
         /// </summary>
         public virtual void SetColorThemeToLight()
         {
+            if (BackgroundColor == DefaultBackgroundColor && ForegroundColor == DefaultForegroundColor)
+                return;
+
             DoInsideUpdate(() =>
             {
                 BackgroundColor = DefaultBackgroundColor;
                 ForegroundColor = DefaultForegroundColor;
             });
+        }
+
+        /// <inheritdoc/>
+        public override void DrawBorderAndBackground(
+            PaintEventArgs e,
+            DrawDefaultBackgroundFlags flags = DrawDefaultBackgroundFlags.DrawBorderAndBackground)
+        {
+            base.DrawBorderAndBackground(e, flags);
         }
 
         /// <summary>
@@ -464,8 +490,6 @@ namespace Alternet.UI
                 else
                     SetColorThemeToLight();
             }
-
-            base.OnSystemColorsChanged(e);
         }
     }
 }
