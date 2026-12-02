@@ -222,8 +222,11 @@ namespace Alternet.UI
         /// Shows the collection editor window for the specified list edit source.
         /// </summary>
         /// <param name="source">The list edit source to be edited.</param>
-        /// <param name="callback">The callback action to be invoked with the created WindowCollectionEditor.</param>
-        public static void ShowCollectionEditor(IListEditSource? source, Action<WindowCollectionEditor>? callback = null)
+        /// <param name="callback">The callback action to be
+        /// invoked with the created WindowCollectionEditor.</param>
+        public static void ShowCollectionEditor(
+            IListEditSource? source,
+            Action<WindowCollectionEditor>? callback = null)
         {
             ShowCollectionEditor<WindowCollectionEditor>(source, callback);
         }
@@ -609,6 +612,12 @@ namespace Alternet.UI
     public partial class WindowCollectionEditor<TItemEditor> : WindowCollectionEditor
         where TItemEditor : AbstractControl, new()
     {
+        /// <summary>
+        /// Gets or sets a value indicating whether to show the item editor control at the right
+        /// panel of the collection editor window.
+        /// </summary>
+        public static bool ShowItemEditorAtRight;
+
         private readonly TItemEditor itemEditor = new()
         {
             VerticalAlignment = VerticalAlignment.Fill,
@@ -624,20 +633,49 @@ namespace Alternet.UI
             Visible = true,
         };
 
+        static WindowCollectionEditor()
+        {
+            ShowItemEditorAtRight = !App.IsPhoneDevice;
+        }
+
         /// <summary>
         /// Initializes a new instance of the <see cref="WindowCollectionEditor{TItemEditor}"/> class.
         /// </summary>
         /// <param name="source">The list edit source.</param>
         public WindowCollectionEditor(IListEditSource source) : base(source)
         {
-            MainPanel.RightVisible = true;
-            itemEditor.Parent = MainPanel.RightPanel;
-            noPreviewLabel.Parent = MainPanel.RightPanel;
             MainView.RootItem.ItemSource.ItemInserted += OnItemInserted;
             MainView.RootItem.ItemSource.ItemRemoved += OnItemRemoved;
 
             noPreviewLabel.ParentForeColor = false;
             noPreviewLabel.ForegroundColor = MainView.ListBox.EffectiveEmptyTextForeColor();
+
+            if (ShowItemEditorAtRight)
+                MoveItemEditorToRightPanel();
+            else
+                MoveItemEditorToBottomPanel();
+        }
+
+        /// <summary>
+        /// Moves the item editor control to the bottom panel of the collection editor window.
+        /// </summary>
+        public virtual void MoveItemEditorToBottomPanel()
+        {
+            MainPanel.BottomVisible = true;
+            MainPanel.RightVisible = false;
+            itemEditor.Parent = MainPanel.BottomPanel;
+            noPreviewLabel.Parent = MainPanel.BottomPanel;
+        }
+
+        /// <summary>
+        /// Moves the item editor control to the right panel of the collection editor window.
+        /// </summary>
+        public virtual void MoveItemEditorToRightPanel()
+        {
+            MainPanel.BottomVisible = false;
+            MainPanel.RightVisible = true;
+            itemEditor.Parent = MainPanel.RightPanel;
+            noPreviewLabel.Parent = MainPanel.RightPanel;
         }
 
         /// <summary>
