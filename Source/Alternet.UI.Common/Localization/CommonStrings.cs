@@ -94,6 +94,8 @@ namespace Alternet.UI.Localization
 
         public string ButtonSave { get; set; } = "Save";
 
+        public string ButtonExit { get; set; } = "Exit";
+
         public string ButtonForward { get; set; } = "Forward";
 
         public string ButtonGo { get; set; } = "Go";

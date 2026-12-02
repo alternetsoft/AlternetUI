@@ -253,11 +253,11 @@ namespace Alternet.UI
         /// <param name="e">Paint arguments.</param>
         protected virtual bool PaintCaret(PaintEventArgs e)
         {
+            if (caretInfo is null)
+                return false;
             if (!UserPaint)
                 return false;
             if (!Focused)
-                return false;
-            if (caretInfo is null)
                 return false;
 
             if (caretInfo.IsDisposed)
