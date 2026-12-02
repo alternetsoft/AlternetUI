@@ -27,6 +27,7 @@ namespace Alternet.UI
     /// </summary>
     public partial class ControlView : SKCanvasView, IRaiseSystemColorsChanged
     {
+        private PaintEventArgs? paintEventArgs;
         private TapGestureRecognizer? doubleTabGesture;
         private SwipeGestureRecognizer? swipeGesture;
         private PanGestureRecognizer? panGesture;
@@ -103,6 +104,16 @@ namespace Alternet.UI
                 return Alternet.UI.MauiUtils.GetPage(this);
             }
         }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether the canvas should be cleared before painting.
+        /// If set to <c>true</c>, the canvas will be cleared with the control's background color before painting.
+        /// If <see cref="AbstractControl.BackgroundColor"/> is not set, the canvas will be cleared
+        /// with a transparent color.
+        /// If set to <c>false</c>, the inner control will handle the whole painting.
+        /// Default is <c>true</c>.
+        /// </summary>
+        public virtual bool ClearCanvass { get; set; } = true;
 
         /// <summary>
         /// Gets or sets attached <see cref="Alternet.UI.AbstractControl"/>.
@@ -370,7 +381,7 @@ namespace Alternet.UI
                 */
 
                 if (invalidateCalled)
-                {                    
+                {
                 }
                 else
                 {
@@ -758,13 +769,6 @@ namespace Alternet.UI
 
             invalidateCalled = false;
 
-            /*
-            if (this.GetType().ToString().Contains("ScrollableCalendarItemPicker"))
-            {
-                Debug.WriteLineIf(true, $"OnPaintSurface {this.GetType()}, Bounds: {control.Bounds}");
-            }
-            */
-
             var dc = e.Surface.Canvas;
 
             control.ResetScaleFactor();
@@ -789,7 +793,11 @@ namespace Alternet.UI
 
                 UpdateInnerControlBounds(dc.LocalClipBounds);
 
-                dc.Clear(control.BackColor);
+                if (ClearCanvass)
+                {
+                    var color = control.BackgroundColor?.GetColor(control) ?? Drawing.Color.Transparent;
+                    dc.Clear(color);
+                }
 
                 var saved2 = dc.Save();
 
@@ -802,15 +810,25 @@ namespace Alternet.UI
 
                     dc.Translate(bounds.X, bounds.Y);
 
-                    var paintArgs = new PaintEventArgs(graphics, r, r);
+                    if (paintEventArgs is null)
+                        paintEventArgs = new PaintEventArgs(graphics, clipRect: r, clientRect: r);
+                    else
+                    {
+                        paintEventArgs.Graphics = graphics;
+                        paintEventArgs.ClipRectangle = r;
+                        paintEventArgs.ClientRectangle = r;
+                    }
 
-                    control.RaisePaint(paintArgs);
+                    control.RaisePaint(paintEventArgs, PaintAction);
 
-                    /*
-                    var s1 = $"Info size: {e.Info.Width}x{e.Info.Height}";
-                    var s2 = $"Control size: {this.Width}x{this.Height}";
-                    dc.DrawHelloLines([s1, s2], PointD.Empty);
-                    */
+                    void PaintAction(PaintEventArgs e)
+                    {
+                        TemplateUtils.RaisePaintForMatchingChildren(
+                            control,
+                            () => e.Graphics,
+                            c => true,
+                            isClipped: true);
+                    }
                 }
                 finally
                 {
@@ -819,36 +837,7 @@ namespace Alternet.UI
 
                 graphics.UseUnscaledDrawImage = false;
 
-#if ANDROID
-                DebugUtils.DebugCallIf(false, () =>
-                {
-                    var platformView = GetPlatformView();
-                    if (platformView != null)
-                    {
-                        var visibleRect = AndroidUtils.GetWindowVisibleDisplayFrame(platformView);
-
-                        var visibleHeightDips = Alternet.Drawing.GraphicsFactory.PixelToDip(
-                            visibleRect.Height,
-                            control.ScaleFactor);
-
-                        visibleHeightDips = Math.Min(visibleHeightDips, control.Height);
-
-                        graphics.DrawHorzLine(
-                            Alternet.Drawing.Color.Red.AsBrush,
-                            (0, visibleHeightDips),
-                            control.Width,
-                            1);
-
-                        Log($"==============");
-                        Log($"DrawingRect: {AndroidUtils.GetDrawingRect(platformView)}");
-                        Log($"VisibleRect: {AndroidUtils.GetWindowVisibleDisplayFrame(platformView)}");
-                        Log($"LocationInWindow: {AndroidUtils.GetLocationInWindow(platformView)}");
-                        Log($"LocationOnScreen: {AndroidUtils.GetLocationOnScreen(platformView)}");
-                        Log($"Window.Top: {AndroidUtils.GetDecorView(platformView)?.Top}");
-                        Log($"Decor.VisibleRect: {AndroidUtils.GetDecorViewVisibleDisplayFrame(platformView)}");
-                    }
-                });
-#endif
+                OnDebugPaintSurface(sender, e, graphics);
             }
             catch (Exception ex)
             {
@@ -858,6 +847,50 @@ namespace Alternet.UI
             {
                 dc.RestoreToCount(saved1);
             }
+        }
+
+        [Conditional("DEBUG")]
+        private void OnDebugPaintSurface(object? sender, SKPaintSurfaceEventArgs e, Graphics dc)
+        {
+            if (control is null)
+                return;
+
+            /*
+            var s1 = $"Info size: {e.Info.Width}x{e.Info.Height}";
+            var s2 = $"Control size: {this.Width}x{this.Height}";
+            dc.DrawHelloLines([s1, s2], PointD.Empty);
+            */
+
+#if ANDROID
+            DebugUtils.DebugCallIf(false, () =>
+            {
+                var platformView = GetPlatformView();
+                if (platformView != null)
+                {
+                    var visibleRect = AndroidUtils.GetWindowVisibleDisplayFrame(platformView);
+
+                    var visibleHeightDips = Alternet.Drawing.GraphicsFactory.PixelToDip(
+                        visibleRect.Height,
+                        control.ScaleFactor);
+
+                    visibleHeightDips = Math.Min(visibleHeightDips, control.Height);
+
+                    dc.DrawHorzLine(
+                        Alternet.Drawing.Color.Red.AsBrush,
+                        (0, visibleHeightDips),
+                        control.Width,
+                        1);
+
+                    Log($"==============");
+                    Log($"DrawingRect: {AndroidUtils.GetDrawingRect(platformView)}");
+                    Log($"VisibleRect: {AndroidUtils.GetWindowVisibleDisplayFrame(platformView)}");
+                    Log($"LocationInWindow: {AndroidUtils.GetLocationInWindow(platformView)}");
+                    Log($"LocationOnScreen: {AndroidUtils.GetLocationOnScreen(platformView)}");
+                    Log($"Window.Top: {AndroidUtils.GetDecorView(platformView)?.Top}");
+                    Log($"Decor.VisibleRect: {AndroidUtils.GetDecorViewVisibleDisplayFrame(platformView)}");
+                }
+            });
+#endif
         }
 
         /// <summary>
