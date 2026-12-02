@@ -128,6 +128,12 @@ namespace ControlsSample
                 tabControl.HasCloseButton = true;
                 tabControl.HasTabListButton = true;
 
+                var tabListMenu = new ContextMenuStrip();
+                tabControl.TabListButton.DropDownMenu = tabListMenu;
+
+                tabListMenu.Add("Tab List Command 1", () => App.Log("Tab List Command 1 clicked"));
+                tabListMenu.Add("Tab List Command 2", () => App.Log("Tab List Command 2 clicked"));
+
                 tabControl.TabListButtonClick += (s, e) =>
                 {
                     App.Log("Tab List button clicked");
