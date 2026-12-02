@@ -114,6 +114,12 @@ namespace Alternet.UI
             {
                 SelectionMode = ListBoxSelectionMode.None;
             }
+
+            /// <inheritdoc/>
+            public override bool RequiresMouseWheel()
+            {
+                return false;
+            }
         }
 
         /// <summary>

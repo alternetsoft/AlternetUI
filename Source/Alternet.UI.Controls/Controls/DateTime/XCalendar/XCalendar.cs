@@ -1185,10 +1185,17 @@ namespace Alternet.UI
         /// <returns>The effective calendar week rule.</returns>
         public virtual CalendarWeekRule EffectiveWeekRule() => DateUtils.GetCalendarWeekRule(FormatProvider);
 
+        /// <inheritdoc/>
+        public override bool RequiresMouseWheel()
+        {
+            return false;
+        }
+
         /// <summary>
         /// Clears the attributes of all cells in the calendar control, removing any custom date attributes.
         /// </summary>
-        /// <param name="invalidate">Indicates whether the control should be invalidated after clearing the attributes.</param>
+        /// <param name="invalidate">Indicates whether the control
+        /// should be invalidated after clearing the attributes.</param>
         public virtual void ClearAttrAll(InvalidateMethod invalidate = InvalidateMethod.Invalidate)
         {
             var needInvalidate = false;
