@@ -1152,9 +1152,9 @@ namespace Alternet.UI
         /// <returns>
         /// Created page index.
         /// </returns>
-        public virtual int Add(NameValue<AbstractControl> page)
+        public virtual void Add(NameValue<AbstractControl> page)
         {
-            return Add(page.Name, page.Value);
+            Add(page.Name, page.Value);
         }
 
         /// <summary>
@@ -1164,9 +1164,9 @@ namespace Alternet.UI
         /// <returns>
         /// Created page index.
         /// </returns>
-        public virtual int Add(NameValue<Func<AbstractControl>> page)
+        public virtual void Add(NameValue<Func<AbstractControl>> page)
         {
-            return Add(page.Name, page.Value);
+            Add(page.Name, page.Value);
         }
 
         /// <summary>
@@ -1222,9 +1222,9 @@ namespace Alternet.UI
         /// <returns>
         /// Created page index.
         /// </returns>
-        public virtual int Add(AbstractControl control)
+        public virtual void Add(AbstractControl control)
         {
-            return Add(control.Title, control);
+            Add(control.Title, control);
         }
 
         /// <summary>
@@ -1235,10 +1235,10 @@ namespace Alternet.UI
         /// <returns>
         /// Created page index.
         /// </returns>
-        public virtual int Add<TSpeedButton>(AbstractControl control)
+        public virtual void Add<TSpeedButton>(AbstractControl control)
             where TSpeedButton : SpeedButton, new()
         {
-            return Add<TSpeedButton>(control.Title, control);
+            Add<TSpeedButton>(control.Title, control);
         }
 
         /// <summary>
@@ -1249,9 +1249,9 @@ namespace Alternet.UI
         /// <returns>
         /// Created page index.
         /// </returns>
-        public virtual int Insert(int? index, AbstractControl control)
+        public virtual void Insert(int? index, AbstractControl control)
         {
-            return Insert(index, control.Title, control);
+            Insert(index, control.Title, control);
         }
 
         /// <summary>
@@ -1263,10 +1263,10 @@ namespace Alternet.UI
         /// <returns>
         /// Created page index.
         /// </returns>
-        public virtual int Insert<TSpeedButton>(int? index, AbstractControl control)
+        public virtual void Insert<TSpeedButton>(int? index, AbstractControl control)
             where TSpeedButton : SpeedButton, new()
         {
-            return Insert<TSpeedButton>(index, control.Title, control);
+            Insert<TSpeedButton>(index, control.Title, control);
         }
 
         /// <summary>
@@ -1278,9 +1278,9 @@ namespace Alternet.UI
         /// <returns>
         /// Created page index.
         /// </returns>
-        public virtual int Insert(int? index, string? title, AbstractControl? control = null)
+        public virtual void Insert(int? index, string? title, AbstractControl? control = null)
         {
-            return Insert<SpeedButton>(index, title, control);
+            Insert<SpeedButton>(index, title, control);
         }
 
         /// <summary>
@@ -1292,7 +1292,7 @@ namespace Alternet.UI
         /// <returns>
         /// Created page index.
         /// </returns>
-        public virtual int Insert<TSpeedButton>(int? index, string? title, AbstractControl? control = null)
+        public virtual void Insert<TSpeedButton>(int? index, string? title, AbstractControl? control = null)
             where TSpeedButton : SpeedButton, new()
         {
             addSuspended++;
@@ -1311,7 +1311,6 @@ namespace Alternet.UI
                 }
 
                 Invalidate();
-                return cardIndex;
             }
             finally
             {
@@ -1327,7 +1326,7 @@ namespace Alternet.UI
         /// <returns>
         /// Created page index.
         /// </returns>
-        public virtual int Add<TSpeedButton>(string title, Func<AbstractControl> fnCreate)
+        public virtual void Add<TSpeedButton>(string title, Func<AbstractControl> fnCreate)
             where TSpeedButton : SpeedButton, new()
         {
             addSuspended++;
@@ -1339,7 +1338,6 @@ namespace Alternet.UI
                 if (headerTabIndex == 0)
                     SelectFirstTab();
                 Invalidate();
-                return cardIndex;
             }
             finally
             {
@@ -1355,9 +1353,9 @@ namespace Alternet.UI
         /// <returns>
         /// Created page index.
         /// </returns>
-        public virtual int Add(string title, Func<AbstractControl> fnCreate)
+        public virtual void Add(string title, Func<AbstractControl> fnCreate)
         {
-            return Add<SpeedButton>(title, fnCreate);
+            Add<SpeedButton>(title, fnCreate);
         }
 
         /// <summary>
@@ -1368,9 +1366,9 @@ namespace Alternet.UI
         /// <returns>
         /// Created page index.
         /// </returns>
-        public virtual int Add(string? title, AbstractControl? control = null)
+        public virtual void Add(string? title, AbstractControl? control = null)
         {
-            return Insert(Header.Tabs.Count, title, control);
+            Insert(Header.Tabs.Count, title, control);
         }
 
         /// <summary>
@@ -1382,10 +1380,10 @@ namespace Alternet.UI
         /// <returns>
         /// Created page index.
         /// </returns>
-        public virtual int Add<TSpeedButton>(string? title, AbstractControl? control = null)
+        public virtual void Add<TSpeedButton>(string? title, AbstractControl? control = null)
             where TSpeedButton : SpeedButton, new()
         {
-            return Insert<TSpeedButton>(Header.Tabs.Count, title, control);
+            Insert<TSpeedButton>(Header.Tabs.Count, title, control);
         }
 
         /// <summary>
