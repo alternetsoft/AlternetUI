@@ -1003,7 +1003,7 @@ namespace Alternet.UI
         /// is updated based on the command's state. If no command is assigned,
         /// the tool is not updated.
         /// </summary>
-        public virtual void UpdateCommandState()
+        public override void UpdateCommandState()
         {
             foreach (var item in ToolsAsButton)
             {

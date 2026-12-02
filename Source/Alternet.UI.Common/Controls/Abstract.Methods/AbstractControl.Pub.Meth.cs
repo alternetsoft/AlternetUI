@@ -371,6 +371,15 @@ namespace Alternet.UI
         }
 
         /// <summary>
+        /// Updates the enabled state of the control based on the associated command.
+        /// If there is no command associated, the method exits without making any changes.
+        /// Override this method in derived classes to implement custom command state update logic.
+        /// </summary>
+        public virtual void UpdateCommandState()
+        {
+        }
+
+        /// <summary>
         /// Gets the background paint action for specified state of the control.
         /// </summary>
         public virtual PaintEventHandler? GetBackgroundAction(VisualControlState state)
