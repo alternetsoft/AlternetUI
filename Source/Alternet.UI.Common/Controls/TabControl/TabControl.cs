@@ -34,7 +34,8 @@ namespace Alternet.UI
     public partial class TabControl : HiddenBorder, IReadOnlyProperty
     {
         /// <summary>
-        /// Represents a delegate that determines the visible border sides of a header button based on its position.
+        /// Represents a delegate that determines the visible border
+        /// sides of a header button based on its position.
         /// </summary>
         /// <param name="position">The position of the tab header button.</param>
         /// <returns>True if the border sides are visible; otherwise, false.</returns>
@@ -157,6 +158,18 @@ namespace Alternet.UI
             add => Header.CloseButtonClick += value;
 
             remove => Header.CloseButtonClick -= value;
+        }
+
+        /// <summary>
+        /// Occurs when the "Tab List" button is clicked.
+        /// </summary>
+        /// <remarks>This event is triggered when the user clicks the "Tab List" button in the header.
+        /// </remarks>
+        public event EventHandler? TabListButtonClick
+        {
+            add => Header.TabListButtonClick += value;
+
+            remove => Header.TabListButtonClick -= value;
         }
 
         /// <summary>
@@ -286,6 +299,7 @@ namespace Alternet.UI
         /// <summary>
         /// Gets or sets the visible sides of the interior border of the tab control.
         /// </summary>
+        [Category(KnownMemberCategory.Appearance)]
         public virtual BorderSides VisibleInteriorSides
         {
             get => visibleInteriorSides;
@@ -308,6 +322,7 @@ namespace Alternet.UI
         /// Gets or sets a value indicating whether the control is read-only.
         /// When control is read-only, user cannot change selected tab page by clicking on tab header buttons.
         /// </summary>
+        [Category(KnownMemberCategory.Behavior)]
         public virtual bool ReadOnly
         {
             get => cardPanelHeader.ReadOnly;
@@ -350,6 +365,12 @@ namespace Alternet.UI
         public AbstractControl? FirstPage => Pages.FirstOrDefault();
 
         /// <summary>
+        /// Gets the last page in the <see cref="Pages"/> collection or null if the collection is empty.
+        /// </summary>
+        [Browsable(false)]
+        public AbstractControl? LastPage => Pages.LastOrDefault();
+
+        /// <summary>
         /// Gets the collection of the loaded pages.
         /// </summary>
         [Browsable(false)]
@@ -364,6 +385,7 @@ namespace Alternet.UI
         /// <summary>
         /// Gets or sets colors and styles theme of the tabs.
         /// </summary>
+        [Category(KnownMemberCategory.Appearance)]
         public virtual SpeedButton.KnownTheme TabTheme
         {
             get
@@ -387,6 +409,7 @@ namespace Alternet.UI
         /// <summary>
         /// Gets or sets a value indicating whether to draw tab separator lines.
         /// </summary>
+        [Category(KnownMemberCategory.Appearance)]
         public virtual bool DrawTabSeparatorLines
         {
             get => HeaderControl.DrawTabSeparatorLines;
@@ -432,6 +455,7 @@ namespace Alternet.UI
         /// Gets or sets the layout relationship between the image and text content
         /// within the tab (vertical or horizontal align).
         /// </summary>
+        [Category(KnownMemberCategory.Appearance)]
         public virtual ImageToText ImageToText
         {
             get => Header.ImageToText;
@@ -453,6 +477,7 @@ namespace Alternet.UI
         /// <remarks>
         /// When this property is set, the layout is refreshed to reflect the vertical text orientation.
         /// </remarks>
+        [Category(KnownMemberCategory.Appearance)]
         public virtual bool IsVerticalText
         {
             get => Header.IsVerticalText;
@@ -475,6 +500,7 @@ namespace Alternet.UI
         /// (specified in <see cref="Graphics.DefaultVertTextDirection"/>).
         /// This property is relevant only when <see cref="IsVerticalText"/> is set to <see langword="true"/>.
         /// </summary>
+        [Category(KnownMemberCategory.Appearance)]
         public virtual VerticalTextDirection? VertDirection
         {
             get => Header.VertDirection;
@@ -494,6 +520,7 @@ namespace Alternet.UI
         /// If contents is hidden only tab headers are shown.
         /// </summary>
         [Browsable(true)]
+        [Category(KnownMemberCategory.Appearance)]
         public virtual bool ContentVisible
         {
             get
@@ -514,6 +541,7 @@ namespace Alternet.UI
         /// <summary>
         /// Gets or sets whether tab titles are visible.
         /// </summary>
+        [Category(KnownMemberCategory.Appearance)]
         public virtual bool TabsVisible
         {
             get
@@ -533,6 +561,8 @@ namespace Alternet.UI
         /// Gets selected tab page.
         /// </summary>
         [Browsable(false)]
+        [Category(KnownMemberCategory.Appearance)]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public virtual AbstractControl? SelectedControl
         {
             get
@@ -643,6 +673,7 @@ namespace Alternet.UI
         /// <summary>
         /// Gets or sets padding of contents.
         /// </summary>
+        [Category(KnownMemberCategory.Appearance)]
         public virtual Thickness ContentPadding
         {
             get
@@ -659,6 +690,7 @@ namespace Alternet.UI
         /// <summary>
         /// Gets or sets whether tab interior border is visible.
         /// </summary>
+        [Category(KnownMemberCategory.Appearance)]
         public virtual bool HasInteriorBorder
         {
             get => hasInteriorBorder;
@@ -674,7 +706,10 @@ namespace Alternet.UI
 
         /// <summary>
         /// Gets or sets a value indicating whether interior has a border with rounded corners.
+        /// Currently not implemented and has no effect.
         /// </summary>
+        [Category(KnownMemberCategory.Appearance)]
+        [Browsable(false)]
         public virtual bool UseRoundedCorners
         {
             get => HeaderControl.UseRoundedCorners;
@@ -691,7 +726,6 @@ namespace Alternet.UI
         /// Gets the number of tabs in the tab strip.
         /// </summary>
         /// <returns>The number of tabs in the tab strip.</returns>
-        [Category(KnownMemberCategory.Appearance)]
         [Browsable(false)]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public virtual int TabCount
@@ -705,6 +739,7 @@ namespace Alternet.UI
         /// <summary>
         /// Gets or sets alignment override used when tabs are painted.
         /// </summary>
+        [Category(KnownMemberCategory.Appearance)]
         public virtual TabAlignment? TabPaintAlignment
         {
             get
@@ -724,6 +759,7 @@ namespace Alternet.UI
         /// <summary>
         /// Gets or sets colors and styles theme of the active tab.
         /// </summary>
+        [Category(KnownMemberCategory.Appearance)]
         public virtual SpeedButton.KnownTheme ActiveTabTheme
         {
             get => Header.ActiveTabTheme;
@@ -736,6 +772,7 @@ namespace Alternet.UI
         /// <summary>
         /// Gets or sets whether tab buttons have border.
         /// </summary>
+        [Category(KnownMemberCategory.Appearance)]
         public virtual bool TabHasBorder
         {
             get
@@ -752,6 +789,7 @@ namespace Alternet.UI
         /// <summary>
         /// Gets or sets whether active tab button has border.
         /// </summary>
+        [Category(KnownMemberCategory.Appearance)]
         public virtual bool ActiveTabHasBorder
         {
             get
@@ -767,9 +805,12 @@ namespace Alternet.UI
 
         /// <summary>
         /// Gets the button with X image that is shown in the header and can be configured
-        /// to close (or hide) tab page (or tab control itself). If <see cref="HasCloseButton"/> is set to <c>true</c>,
-        /// this button is shown in the header; otherwise, it is hidden. Close button is automatically created when
-        /// <see cref="HasCloseButton"/> is set to <c>true</c> for the first time or when <see cref="CloseButton"/>
+        /// to close (or hide) tab page (or tab control itself).
+        /// If <see cref="HasCloseButton"/> is set to <c>true</c>,
+        /// this button is shown in the header; otherwise, it is hidden.
+        /// Close button is automatically created when
+        /// <see cref="HasCloseButton"/> is set to <c>true</c> for the
+        /// first time or when <see cref="CloseButton"/>
         /// property is accessed for the first time.
         /// </summary>
         [Browsable(false)]
@@ -784,6 +825,7 @@ namespace Alternet.UI
         /// <summary>
         /// Gets or sets a value indicating whether the header includes a close button.
         /// </summary>
+        [Category(KnownMemberCategory.Appearance)]
         public virtual bool HasCloseButton
         {
             get
@@ -798,11 +840,48 @@ namespace Alternet.UI
         }
 
         /// <summary>
+        /// Gets the "Tab List" button that is shown in the header and can be configured
+        /// to show list of tab pages.
+        /// If <see cref="HasTabListButton"/> is set to <c>true</c>,
+        /// this button is shown in the header; otherwise, it is hidden.
+        /// Tab List button is automatically created when
+        /// <see cref="HasTabListButton"/> is set to <c>true</c> for the
+        /// first time or when <see cref="TabListButton"/>
+        /// property is accessed for the first time.
+        /// </summary>
+        [Browsable(false)]
+        public SpeedButton TabListButton
+        {
+            get
+            {
+                return Header.TabListButton;
+            }
+        }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether the header includes a "Tab List" button.
+        /// </summary>
+        [Category(KnownMemberCategory.Appearance)]
+        public virtual bool HasTabListButton
+        {
+            get
+            {
+                return Header.HasTabListButton;
+            }
+
+            set
+            {
+                Header.HasTabListButton = value;
+            }
+        }
+
+        /// <summary>
         /// Gets or sets the area of the control (for example, along the top) where
         /// the tabs are aligned.
         /// </summary>
         /// <value>One of the <see cref="TabAlignment"/> values. The default is
         /// <see cref="TabAlignment.Top"/>.</value>
+        [Category(KnownMemberCategory.Appearance)]
         public virtual TabAlignment TabAlignment
         {
             get

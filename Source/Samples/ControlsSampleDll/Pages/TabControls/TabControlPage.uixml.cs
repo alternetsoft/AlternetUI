@@ -119,8 +119,20 @@ namespace ControlsSample
                     tabControl.ContentVisible = !tabControl.ContentVisible;
                 });
 
+                this.ContextMenuStrip.Add("Toggle Tab List button", () =>
+                {
+                    tabControl.HasTabListButton = !tabControl.HasTabListButton;
+                });
+
                 tabControl.MinHeight = 300;
                 tabControl.HasCloseButton = true;
+                tabControl.HasTabListButton = true;
+
+                tabControl.TabListButtonClick += (s, e) =>
+                {
+                    App.Log("Tab List button clicked");
+                };
+
                 tabControl.CloseButtonClick += (s, e) =>
                 {
                     App.Log("Close button clicked");
