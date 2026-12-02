@@ -1269,11 +1269,41 @@ namespace Alternet.UI
             {
                 if (SvgSize == value)
                     return;
-                PerformLayoutAndInvalidate(() =>
+                if (SvgImage is not null)
                 {
-                    drawable.SvgSize = value;
-                    PictureSizeChanged();
-                });
+                    PerformLayoutAndInvalidate(() =>
+                    {
+                        drawable.SvgSize = value;
+                        PictureSizeChanged();
+                    });
+                }
+            }
+        }
+
+        /// <summary>
+        /// Gets or sets the svg image relative size.
+        /// </summary>
+        [DefaultValue(null)]
+        [Browsable(false)]
+        public virtual RelativeSize? SvgRelativeSize
+        {
+            get
+            {
+                return drawable.SvgRelativeSize;
+            }
+
+            set
+            {
+                if (SvgRelativeSize == value)
+                    return;
+                if (SvgImage is not null)
+                {
+                    PerformLayoutAndInvalidate(() =>
+                    {
+                        drawable.SvgRelativeSize = value;
+                        PictureSizeChanged();
+                    });
+                }
             }
         }
 
@@ -2769,12 +2799,12 @@ namespace Alternet.UI
         {
             get
             {
-                if(player is null)
+                if (player is null)
                 {
                     player = CreatePlayer();
                     InitPlayer(player);
                 }
-                
+
                 return player;
             }
         }
