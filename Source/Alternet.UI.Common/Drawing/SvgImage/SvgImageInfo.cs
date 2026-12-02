@@ -28,6 +28,8 @@ namespace Alternet.Drawing
 
         private int? svgSize;
 
+        private RelativeSize? svgRelativeSize;
+
         /// <summary>
         /// Initializes a new instance of the <see cref="SvgImageInfo"/> struct.
         /// </summary>
@@ -44,6 +46,18 @@ namespace Alternet.Drawing
         {
             SvgImage = image;
             SvgColor = color;
+        }
+
+        /// <summary>
+        /// Gets or sets svg relative size.
+        /// </summary>
+        public RelativeSize? SvgRelativeSize
+        {
+            readonly get => svgRelativeSize;
+            set
+            {
+                svgRelativeSize = value;
+            }
         }
 
         /// <summary>
