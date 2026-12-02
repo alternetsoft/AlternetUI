@@ -748,5 +748,170 @@ namespace Alternet.UI
 
             return result;
         }
+
+        /// <summary>
+        /// Contains static methods that return common system folder paths and environment variables.
+        /// </summary>
+        public static class PathVariables
+        {
+            /// <summary>
+            /// Gets the path to the user's profile directory.
+            /// </summary>
+            /// <param name="context">An optional context object.</param>
+            /// <returns>The path to the user's profile directory.</returns>
+            public static string UserProfile(object? context = null) =>
+                Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+
+            /// <summary>
+            /// Gets the path to the user's desktop directory.
+            /// </summary>
+            /// <param name="context">An optional context object.</param>
+            /// <returns>The path to the user's desktop directory.</returns>
+            public static string Desktop(object? context = null) =>
+                Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
+
+            /// <summary>
+            /// Gets the path to the user's documents directory.
+            /// </summary>
+            /// <param name="context">An optional context object.</param>
+            /// <returns>The path to the user's documents directory.</returns>
+            public static string Documents(object? context = null) =>
+                Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+
+            /// <summary>
+            /// Gets the path to the user's application data directory.
+            /// </summary>
+            /// <param name="context">An optional context object.</param>
+            /// <returns>The path to the user's application data directory.</returns>
+            public static string ApplicationData(object? context = null) =>
+                Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+
+            /// <summary>
+            /// Gets the path to the user's local application data directory.
+            /// </summary>
+            /// <param name="context">An optional context object.</param>
+            /// <returns>The path to the user's local application data directory.</returns>
+            public static string LocalApplicationData(object? context = null) =>
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+
+            /// <summary>
+            /// Gets the path to the user's common application data directory.
+            /// </summary>
+            /// <param name="context">An optional context object.</param>
+            /// <returns>The path to the user's common application data directory.</returns>
+            public static string ProgramData(object? context = null) =>
+                Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData);
+
+            /// <summary>
+            /// Gets the path to the temporary directory.
+            /// </summary>
+            /// <param name="context">An optional context object.</param>
+            /// <returns>The path to the temporary directory.</returns>
+            public static string Temp(object? context = null) =>
+                Path.GetTempPath();
+
+            /// <summary>
+            /// Gets the path to the Windows directory.
+            /// </summary>
+            /// <param name="context">An optional context object.</param>
+            /// <returns>The path to the Windows directory.</returns>
+            public static string Windows(object? context = null) =>
+                Environment.GetFolderPath(Environment.SpecialFolder.Windows);
+
+            /// <summary>
+            /// Gets the path to the Program Files directory.
+            /// </summary>
+            /// <param name="context">An optional context object.</param>
+            /// <returns>The path to the Program Files directory.</returns>
+            public static string ProgramFiles(object? context = null) =>
+                Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
+
+            /// <summary>
+            /// Gets the path to the Program Files (x86) directory.
+            /// </summary>
+            /// <param name="context">An optional context object.</param>
+            /// <returns>The path to the Program Files (x86) directory.</returns>
+            public static string ProgramFilesX86(object? context = null) =>
+                Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86);
+
+            /// <summary>
+            /// Gets the path to the Common Program Files directory.
+            /// </summary>
+            /// <param name="context">An optional context object.</param>
+            /// <returns>The path to the Common Program Files directory.</returns>
+            public static string CommonProgramFiles(object? context = null) =>
+                Environment.GetFolderPath(Environment.SpecialFolder.CommonProgramFiles);
+
+            /// <summary>
+            /// Gets the path to the Common Program Files (x86) directory.
+            /// </summary>
+            /// <param name="context">An optional context object.</param>
+            /// <returns>The path to the Common Program Files (x86) directory.</returns>
+            public static string CommonProgramFilesX86(object? context = null) =>
+                Environment.GetFolderPath(Environment.SpecialFolder.CommonProgramFilesX86);
+
+            /// <summary>
+            /// Gets the path to the Public directory.
+            /// </summary>
+            /// <param name="context">An optional context object.</param>
+            /// <returns>The path to the Public directory.</returns>
+            public static string Public(object? context = null) =>
+                Environment.GetEnvironmentVariable("PUBLIC") ?? string.Empty;
+
+            /// <summary>
+            /// Gets the user name of the current user.
+            /// </summary>
+            /// <param name="context">An optional context object.</param>
+            /// <returns>The user name of the current user.</returns>
+            public static string UserName(object? context = null) =>
+                Environment.UserName;
+
+            /// <summary>
+            /// Gets the computer name of the current machine.
+            /// </summary>
+            /// <param name="context">An optional context object.</param>
+            /// <returns>The computer name of the current machine.</returns>
+            public static string ComputerName(object? context = null) =>
+                Environment.MachineName;
+
+            /// <summary>
+            /// Replaces variables in the specified path with their corresponding values
+            /// from the <see cref="Variables"/> dictionary.
+            /// </summary>
+            /// <param name="path">The path containing variables to be replaced.</param>
+            /// <param name="context">An optional context object.</param>
+            /// <returns>The path with variables replaced by their corresponding values.</returns>
+            public static string? Replace(string? path, object? context = null)
+            {
+                var result = StringUtils.MakeReplacements<object?>(path, Variables, context);
+                return result;
+            }
+
+            /// <summary>
+            /// Contains a dictionary of common path variables and their corresponding
+            /// functions to retrieve their values.
+            /// </summary>
+            public static readonly BaseDictionary<string, Func<object?, string>?> Variables =
+                new(StringComparer.OrdinalIgnoreCase)
+                {
+                    ["USERPROFILE"] = UserProfile,
+                    ["DESKTOP"] = Desktop,
+                    ["DOCUMENTS"] = Documents,
+                    ["APPDATA"] = ApplicationData,
+                    ["LOCALAPPDATA"] = LocalApplicationData,
+                    ["PROGRAMDATA"] = ProgramData,
+                    ["TEMP"] = Temp,
+                    ["TMP"] = Temp,
+                    ["WINDIR"] = Windows,
+                    ["SYSTEMROOT"] = Windows,
+                    ["PROGRAMFILES"] = ProgramFiles,
+                    ["PROGRAMFILES(X86)"] = ProgramFilesX86,
+                    ["COMMONPROGRAMFILES"] = CommonProgramFiles,
+                    ["COMMONPROGRAMFILES(X86)"] = CommonProgramFilesX86,
+                    ["PUBLIC"] = Public,
+                    ["USERNAME"] = UserName,
+                    ["COMPUTERNAME"] = ComputerName,
+                };
+        }
     }
 }
