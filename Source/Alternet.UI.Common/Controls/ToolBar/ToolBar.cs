@@ -3983,6 +3983,7 @@ namespace Alternet.UI
 
             appTitleLabel = AddTextCore();
             appTitleLabel.RelativeFontSize = RelativeSize.XLarge;
+            appTitleLabel.IsBold = true;
             appTitleLabel.MarginLeft = 5;
 
             Margin = DefaulMargin;
