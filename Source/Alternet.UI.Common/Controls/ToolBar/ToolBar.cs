@@ -17,7 +17,7 @@ namespace Alternet.UI
     /// Implements generic toolbar control.
     /// </summary>
     [ControlCategory(KnownControlCategory.MenusAndToolbars)]
-    public partial class ToolBar : HiddenGenericBorder
+    public partial class ToolBar : TransparentPanel
     {
         /// <summary>
         /// Gets or sets the default size, in dips, of the progress bar panels.
@@ -48,8 +48,6 @@ namespace Alternet.UI
         private Type? customButtonType;
         private MenuChangeRouter? menuChangeRouter;
         private bool isButtonToolTipsEnabled = true;
-        private bool isTransparent = false;
-
         static ToolBar()
         {
         }
@@ -69,6 +67,7 @@ namespace Alternet.UI
         /// </summary>
         public ToolBar()
         {
+            ForceBorder = true;
             Panels.ItemInserted += OnPanelInserted;
             Panels.ItemRemoved += OnPanelRemoved;
             barPanelIdPropName = AttributesFactory.GenUniqueAttributeName("BarPanelId");
@@ -545,14 +544,13 @@ namespace Alternet.UI
         /// <summary>
         /// Gets or sets whether the toolbar is transparent. Default is false.
         /// </summary>
+        [Browsable(false)]
         public virtual bool IsTransparent
         {
-            get => isTransparent;
+            get => !base.IgnoreTransparency;
             set
             {
-                if (isTransparent == value) return;
-                isTransparent = value;
-                Invalidate();
+                base.IgnoreTransparency = !value;
             }
         }
 
@@ -3725,12 +3723,6 @@ namespace Alternet.UI
         {
         }
 
-        /// <inheritdoc/>
-        public override void DefaultPaint(PaintEventArgs e)
-        {
-            base.DefaultPaint(e);
-        }
-
         /// <summary>
         /// Gets item's suggested size.
         /// </summary>
@@ -3962,6 +3954,80 @@ namespace Alternet.UI
 
                 owner.SetItems(menuProperties);
             }
+        }
+    }
+
+    /// <summary>
+    /// Represents an app header toolbar designed for mobile applications.
+    /// It contains a title label and a set of buttons, and is typically used at the top of a mobile app interface.
+    /// </summary>
+    public partial class MobileAppHeaderBar : TransparentToolBar
+    {
+        /// <summary>
+        /// Gets or sets the default margin for the <see cref="MobileAppHeaderBar"/> control.
+        /// </summary>
+        public static Thickness DefaulMargin = new(5, 0, 5, 0);
+
+        private readonly SpeedButton appButton;
+        private readonly Label appTitleLabel;
+
+        /// <summary>
+        /// Initializes a new instance of the <see cref="MobileAppHeaderBar"/> class.
+        /// </summary>
+        public MobileAppHeaderBar()
+        {
+            ParentBackColor = false;
+            BackgroundColor = null;
+
+            appButton = AddSpeedBtnCore(null, KnownSvgImages.ImgBars, null, OnAppButtonClick);
+            appButton.VerticalAlignment = VerticalAlignment.Center;
+
+            appTitleLabel = AddTextCore();
+            appTitleLabel.RelativeFontSize = RelativeSize.XLarge;
+            appTitleLabel.MarginLeft = 5;
+
+            Margin = DefaulMargin;
+        }
+
+        /// <summary>
+        /// Gets the app button of the <see cref="MobileAppHeaderBar"/> control.
+        /// </summary>
+        [Browsable(false)]
+        public SpeedButton AppButton => appButton;
+
+        /// <summary>
+        /// Gets the app title label of the <see cref="MobileAppHeaderBar"/> control.
+        /// </summary>
+        [Browsable(false)]
+        public Label AppTitleLabel => appTitleLabel;
+
+        /// <summary>
+        /// Gets or sets the title text displayed in the app title label
+        /// of the <see cref="MobileAppHeaderBar"/> control.
+        /// </summary>
+        public string AppTitle
+        {
+            get => appTitleLabel.Text;
+            set => appTitleLabel.Text = value;
+        }
+
+        /// <summary>
+        /// Occurs when the app button is clicked,
+        /// allowing subscribers to handle the event and perform custom actions.
+        /// </summary>
+        public event EventHandler? AppButtonClick;
+
+        /// <summary>
+        /// This method is called when the app button is clicked.
+        /// It raises the <see cref="AppButtonClick"/> event,
+        /// allowing subscribers to respond to the click action.
+        /// Derived classes can override this method to provide custom behavior when the app button is clicked.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
+        protected virtual void OnAppButtonClick(object? sender, EventArgs e)
+        {
+            AppButtonClick?.Invoke(this, e);
         }
     }
 
