@@ -80,6 +80,15 @@ namespace Alternet.Drawing
         }
 
         /// <summary>
+        /// Gets or sets the relative size of the SVG image.
+        /// </summary>
+        public RelativeSize? SvgRelativeSize
+        {
+            get => svgImageInfo.SvgRelativeSize;
+            set => svgImageInfo.SvgRelativeSize = value;
+        }
+
+        /// <summary>
         /// Gets or sets the horizontal corner radius for rounded corners.
         /// </summary>
         public float CornerRadiusX { get; set; } = 5.0f;
@@ -269,6 +278,20 @@ namespace Alternet.Drawing
 
                 var sz = SvgSize ?? ToolBarUtils.GetDefaultImageSize(control).Width;
 
+                if (SvgRelativeSize is not null)
+                {
+                    sz = SvgRelativeSize.Value.GetSize(sz);
+                }
+
+                if (Enabled)
+                {
+                    return GetImage();
+                }
+                else
+                {
+                    return GetDisabledImage();
+                }
+
                 Image? GetImage(VisualControlState? state = null)
                 {
                     state ??= VisualState;
@@ -311,15 +334,6 @@ namespace Alternet.Drawing
                     image ??= DisabledImage ?? DisabledImageSet?.AsImage(DisabledImageSet.DefaultSize);
                     image ??= GetImage(VisualControlState.Normal)?.ToGrayScaleCached();
                     return image;
-                }
-
-                if (Enabled)
-                {
-                    return GetImage();
-                }
-                else
-                {
-                    return GetDisabledImage();
                 }
             }
         }
