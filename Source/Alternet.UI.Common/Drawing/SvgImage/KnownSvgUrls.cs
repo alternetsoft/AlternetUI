@@ -215,6 +215,16 @@ namespace Alternet.UI
         public static string UrlImageRotate { get; set; } = GetImageUrl("alternet-rotate");
 
         /// <summary>
+        /// Gets or sets url used to load "Apps" svg image.
+        /// </summary>
+        public static string UrlImageApps { get; set; } = GetImageUrl("alternet-apps");
+
+        /// <summary>
+        /// Gets or sets url used to load "Grid Dots" svg image.
+        /// </summary>
+        public static string UrlImageGridDots { get; set; } = GetImageUrl("alternet-grid-dots");
+
+        /// <summary>
         /// Gets or sets url used to load "Folder Ellipsis" svg image.
         /// </summary>
         public static string UrlImageFolderEllipsis { get; set; } = GetImageUrl("alternet-folder-ellipsis");

@@ -165,6 +165,8 @@ namespace Alternet.UI
         private static SvgImage? imgDismiss;
         private static SvgImage? imgPanelBottomFilled;
         private static SvgImage? imgPanelLeftFilled;
+        private static SvgImage? imgGridDots;
+        private static SvgImage? imgApps;
 
         static KnownSvgImages()
         {
@@ -220,6 +222,38 @@ namespace Alternet.UI
             set
             {
                 imgToggleIntermediate = value;
+            }
+        }
+
+        /// <summary>
+        /// Gets or sets "Apps" svg image which includes an apps icon.
+        /// </summary>
+        public static SvgImage ImgApps        
+        {
+            get
+            {
+                return imgApps ??= CreateMonoSvgImage(KnownSvgUrls.UrlImageApps);
+            }
+
+            set
+            {
+                imgApps = value;
+            }
+        }
+
+        /// <summary>
+        /// Gets or sets "Grid Dots" svg image which includes a grid dots icon.
+        /// </summary>
+        public static SvgImage ImgGridDots
+        {
+            get
+            {
+                return imgGridDots ??= CreateMonoSvgImage(KnownSvgUrls.UrlImageGridDots);
+            }
+
+            set
+            {
+                imgGridDots = value;
             }
         }
 
