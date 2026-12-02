@@ -81,6 +81,11 @@ namespace Alternet.UI
         public IReadOnlyList<T> Items => items;
 
         /// <summary>
+        /// Gets the number of controls in the set.
+        /// </summary>
+        public int Count => items.Count;
+
+        /// <summary>
         /// Gets the maximum width among all controls in the set.
         /// </summary>
         public virtual Coord MaxWidth
@@ -545,6 +550,20 @@ namespace Alternet.UI
             {
                 foreach (var item in items)
                     item.HorizontalAlignment = value;
+            });
+        }
+
+        /// <summary>
+        /// Sets alignment for all the controls in the set.
+        /// </summary>
+        /// <param name="value">An alignment setting.</param>
+        /// <returns>Returns this object instance for use in the call sequences.</returns>
+        public virtual ControlSet<T> Alignment(HVAlignment value)
+        {
+            return DoInsideLayout(() =>
+            {
+                foreach (var item in items)
+                    item.Alignment = value;
             });
         }
 
