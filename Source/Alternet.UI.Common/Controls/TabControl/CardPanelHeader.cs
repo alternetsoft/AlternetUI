@@ -55,10 +55,11 @@ namespace Alternet.UI
             IsClipped = true,
         };
 
-        private readonly HiddenGenericBorder rightPanel = new()
+        private readonly TransparentPanel rightPanel = new()
         {
             ParentBackColor = true,
             ParentForeColor = true,
+            ForceBorder = true,
             ParentFont = true,
             IsClipped = true,
         };
@@ -66,6 +67,7 @@ namespace Alternet.UI
         private CardPanelHeaderItem? selectedTab;
         private CardPanel? cardPanel;
         private SpeedButton? closeButton;
+        private SpeedButton? tabListButton;
         private Thickness? tabMargin;
         private Thickness? tabPadding;
         private bool useTabBold;
@@ -105,20 +107,18 @@ namespace Alternet.UI
         public CardPanelHeader()
         {
             IsClipped = true;
-            
+
             Layout = LayoutStyle.Horizontal;
-            
+
             fillPanel.HorizontalAlignment = HorizontalAlignment.Fill;
             fillPanel.VerticalAlignment = VerticalAlignment.Fill;
             fillPanel.Layout = LayoutStyle.Horizontal;
-            fillPanel.UserPaint = true;
             fillPanel.Parent = this;
 
             rightPanel.HorizontalAlignment = HorizontalAlignment.Right;
             rightPanel.VerticalAlignment = VerticalAlignment.Fill;
             rightPanel.Padding = 1;
             rightPanel.Parent = this;
-            rightPanel.UserPaint = true;
 
             fillPanel.Paint += OnFillPanelPaint;
             rightPanel.Paint += OnRightPanelPaint;
@@ -153,6 +153,11 @@ namespace Alternet.UI
         /// This event allows subscribers to handle the close button click action.
         /// </remarks>
         public event EventHandler? CloseButtonClick;
+
+        /// <summary>
+        /// Occurs when the tab list button is clicked.
+        /// </summary>
+        public event EventHandler? TabListButtonClick;
 
         /// <summary>
         /// Enumerates known themes for the control.
@@ -242,23 +247,27 @@ namespace Alternet.UI
                 {
                     tabAlignment = value;
 
-                    switch(tabAlignment)
+                    switch (tabAlignment)
                     {
                         case TabAlignment.Top:
                             rightPanel.HorizontalAlignment = HorizontalAlignment.Right;
                             rightPanel.VerticalAlignment = VerticalAlignment.Fill;
+                            UpdateRightPanelButtons();
                             break;
                         case TabAlignment.Bottom:
                             rightPanel.HorizontalAlignment = HorizontalAlignment.Right;
                             rightPanel.VerticalAlignment = VerticalAlignment.Fill;
+                            UpdateRightPanelButtons();
                             break;
                         case TabAlignment.Left:
                             rightPanel.HorizontalAlignment = HorizontalAlignment.Right;
                             rightPanel.VerticalAlignment = VerticalAlignment.Bottom;
+                            UpdateRightPanelButtons();
                             break;
                         case TabAlignment.Right:
                             rightPanel.HorizontalAlignment = HorizontalAlignment.Left;
                             rightPanel.VerticalAlignment = VerticalAlignment.Bottom;
+                            UpdateRightPanelButtons();
                             break;
                     }
 
@@ -283,8 +292,8 @@ namespace Alternet.UI
                 if (closeButton is null)
                 {
                     closeButton = CreateCloseButton();
-                    closeButton.HorizontalAlignment = HorizontalAlignment.Center;
-                    closeButton.VerticalAlignment = VerticalAlignment.Center;
+                    closeButton.Alignment = HVAlignment.Center;
+                    UpdateRightPanelButtons();
                     closeButton.Click += OnCloseButtonClick;
                     closeButton.Parent = rightPanel;
                 }
@@ -294,9 +303,33 @@ namespace Alternet.UI
         }
 
         /// <summary>
+        /// Gets the "Tab List" button.
+        /// <remarks>The <see cref="TabListButton"/> is automatically created and configured with default
+        /// alignment settings. It raises the <see cref="TabListButtonClick"/> event when clicked.</remarks>
+        /// </summary>
+        [Browsable(false)]
+        public virtual SpeedButton TabListButton
+        {
+            get
+            {
+                if (tabListButton is null)
+                {
+                    tabListButton = CreateTabListButton();
+                    tabListButton.Alignment = HVAlignment.Center;
+                    UpdateRightPanelButtons();
+                    tabListButton.Click += OnTabListButtonClick;
+                    rightPanel.Children.Prepend(tabListButton);
+                }
+
+                return tabListButton;
+            }
+        }
+
+        /// <summary>
         /// Gets or sets a value indicating whether the control is read-only.
         /// When set to <c>true</c>, the user cannot change the selected card.
         /// </summary>
+        [Category(KnownMemberCategory.Behavior)]
         public virtual bool ReadOnly { get; set; }
 
         /// <summary>
@@ -335,6 +368,37 @@ namespace Alternet.UI
                     if (closeButton is not null)
                     {
                         closeButton.Visible = false;
+                    }
+                }
+            }
+        }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether the "Tab List" button is visible.
+        /// Default value is <c>false</c>.
+        /// </summary>
+        public virtual bool HasTabListButton
+        {
+            get
+            {
+                if (tabListButton is null || !tabListButton.Visible)
+                    return false;
+                return tabListButton.Visible;
+            }
+
+            set
+            {
+                if (HasTabListButton == value)
+                    return;
+                if (value)
+                {
+                    TabListButton.Visible = true;
+                }
+                else
+                {
+                    if (tabListButton is not null)
+                    {
+                        tabListButton.Visible = false;
                     }
                 }
             }
@@ -736,7 +800,7 @@ namespace Alternet.UI
         public override LayoutStyle? Layout
         {
             get => base.Layout;
-            
+
             set
             {
                 base.Layout = value;
@@ -1740,6 +1804,18 @@ namespace Alternet.UI
         }
 
         /// <summary>
+        /// Called when the tab list button is clicked. Raises the <see cref="TabListButtonClick"/> event.
+        /// </summary>
+        /// <param name="sender">The event source.</param>
+        /// <param name="e">The event arguments.</param>
+        protected virtual void OnTabListButtonClick(object? sender, EventArgs e)
+        {
+            if (ReadOnly)
+                return;
+            TabListButtonClick?.Invoke(this, EventArgs.Empty);
+        }
+
+        /// <summary>
         /// Called when tab is inserted.
         /// </summary>
         /// <param name="sender">The sender of the event.</param>
@@ -1760,6 +1836,70 @@ namespace Alternet.UI
             SpeedButton result = new();
             result.SetSvgImage(null, KnownButton.Close);
             return result;
+        }
+
+        /// <summary>
+        /// Creates a new instance of a tab list button with default settings.
+        /// </summary>
+        /// <remarks>This method initializes a <see cref="SpeedButton"/> configured as a tab list button.
+        /// Subclasses can override this method to customize the creation of the tab list button.</remarks>
+        /// <returns>A <see cref="SpeedButton"/> instance representing a tab list button.</returns>
+        protected virtual SpeedButton CreateTabListButton()
+        {
+            SpeedButton result = new();
+            result.SetSvgImage(KnownSvgImages.ImgAngleDown, null);
+            return result;
+        }
+
+        /// <summary>
+        /// Gets the count of buttons in the right panel (close button and tab list button).
+        /// </summary>
+        /// <returns>The count of buttons in the right panel.</returns>
+        protected virtual int GetRightPanelButtonsCount()
+        {
+            int count = 0;
+            if (closeButton is not null)
+                count++;
+            if (tabListButton is not null)
+                count++;
+            return count;
+        }
+
+        /// <summary>
+        /// Gets an array of buttons that are present in the right panel,
+        /// including the close button and tab list button if they exist.
+        /// </summary>
+        /// <returns>An array of <see cref="SpeedButton"/> instances
+        /// representing the buttons in the right panel.</returns>
+        protected virtual SpeedButton[] GetRightPanelButtons()
+        {
+            int count = GetRightPanelButtonsCount();
+            SpeedButton[] buttons = new SpeedButton[count];
+            int index = 0;
+            if (closeButton is not null)
+                buttons[index++] = closeButton;
+            if (tabListButton is not null)
+                buttons[index++] = tabListButton;
+            return buttons;
+        }
+
+        /// <summary>
+        /// Updates the layout and properties of the buttons in the right panel
+        /// based on the current state of the control.
+        /// </summary>
+        protected virtual void UpdateRightPanelButtons()
+        {
+            switch (tabAlignment)
+            {
+                case TabAlignment.Top:
+                case TabAlignment.Bottom:
+                    rightPanel.Layout = LayoutStyle.Horizontal;
+                    break;
+                case TabAlignment.Left:
+                case TabAlignment.Right:
+                    rightPanel.Layout = LayoutStyle.Vertical;
+                    break;
+            }
         }
 
         /// <summary>
