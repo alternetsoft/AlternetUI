@@ -1005,33 +1005,31 @@ namespace Alternet.UI
             if (tabs.Count == 0)
                 return;
 
-            foreach (var tab in tabs)
+            DoInsideUpdateAndLayout(() =>
             {
-                if (SelectedTab == tab)
-                    continue;
-                tab.CardControl?.Hide();
-            }
-
-            var id = SelectedTab?.CardUniqueId;
-
-            cardPanel?.SuspendLayout();
-            try
-            {
-                if (id is null)
-                    cardPanel?.Hide();
-
-                SelectedTab?.CardControl?.Show();
-
-                if (id is not null)
+                cardPanel?.DoInsideUpdateAndLayout(() =>
                 {
-                    cardPanel?.Show();
-                    cardPanel?.SelectCard(id);
-                }
-            }
-            finally
-            {
-                cardPanel?.ResumeLayout();
-            }
+                    foreach (var tab in tabs)
+                    {
+                        if (SelectedTab == tab)
+                            continue;
+                        tab.CardControl?.Hide();
+                    }
+
+                    var id = SelectedTab?.CardUniqueId;
+
+                    if (id is null)
+                        cardPanel?.Hide();
+
+                    SelectedTab?.CardControl?.Show();
+
+                    if (id is not null)
+                    {
+                        cardPanel?.Show();
+                        cardPanel?.SelectCard(id);
+                    }
+                });
+            });
         }
 
         /// <summary>
