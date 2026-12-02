@@ -70,7 +70,8 @@ namespace Alternet.UI
         public static bool DefaultShowSurroundWeeks = true;
 
         /// <summary>
-        /// Gets or sets the default color used for surrounding days (days not in the current month) in the calendar control,
+        /// Gets or sets the default color used for surrounding
+        /// days (days not in the current month) in the calendar control,
         /// </summary>
         public static ThemedColor DefaultSurroundDayColor = new(Color.Gray);
 
@@ -123,8 +124,7 @@ namespace Alternet.UI
         /// </summary>
         public XCalendar()
         {
-            SetScrollBarVisible(isVert: true, isVisible: false);
-            SetScrollBarVisible(isVert: false, isVisible: false);
+            Interior.SetThinScrollBars(true);
 
             restrictedDate = new(
                 () => date,
