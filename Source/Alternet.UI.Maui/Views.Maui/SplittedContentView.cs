@@ -57,6 +57,7 @@ namespace Alternet.Maui
         private double lastTotalY;
         private bool isSplitterVisible = true;
         private int layoutSuspendCounter;
+        private bool ignoreBackColorChanges;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="SplittedContentView"/> class.
@@ -77,8 +78,20 @@ namespace Alternet.Maui
 
             var pointer = new PointerGestureRecognizer();
 
+            splitter.Control?.BackColorChanged += (s, e) =>
+            {
+                if (ignoreBackColorChanges)
+                    return;
+                savedSplitterColor = splitter.Control?.RealBackgroundColor;
+            };
+
+            savedSplitterColor = splitter.Control?.RealBackgroundColor;
+
             pointer.PointerEntered += (s, e) =>
             {
+                if (!AllowSplitterMoving)
+                    return;
+
                 if (IsVertical)
                     splitter.Control?.Cursor = UI.Cursors.SizeWE;
                 else
@@ -94,7 +107,9 @@ namespace Alternet.Maui
                     return;
 
                 if (savedSplitterColor != null)
+                {
                     splitter.Control?.BackgroundColor = savedSplitterColor;
+                }
                 else
                     ResetSplitterColor();
             };
@@ -119,6 +134,11 @@ namespace Alternet.Maui
         /// for the splitter when the pointer is over it.
         /// </summary>
         public virtual bool UseHoverSplitterColor { get; set; } = DefaultUseHoverSplitterColor;
+
+        /// <summary>
+        /// Gets or sets a value indicating whether the splitter can be moved by the user.
+        /// </summary>
+        public virtual bool AllowSplitterMoving { get; set; } = true;
 
         /// <summary>
         /// Creates the splitter control that separates the two panes.
@@ -552,7 +572,7 @@ namespace Alternet.Maui
         /// <param name="e">The <see cref="PanUpdatedEventArgs"/> instance containing the event data.</param>
         protected virtual void OnPanUpdated(object? sender, PanUpdatedEventArgs e)
         {
-            if (!IsFixedPaneVisible)
+            if (!IsFixedPaneVisible || !AllowSplitterMoving)
                 return;
 
             switch (e.StatusType)
@@ -626,10 +646,10 @@ namespace Alternet.Maui
             if (!UseHoverSplitterColor)
                 return;
 
-            savedSplitterColor = splitter.Control?.RealBackgroundColor;
-
             var hoverColor = DefaultHoverSplitterColor ?? Drawing.DefaultColors.AccentColor;
+            ignoreBackColorChanges = true;
             splitter.Control?.BackgroundColor = hoverColor;
+            ignoreBackColorChanges = false;
         }
     }
 }
