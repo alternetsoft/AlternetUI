@@ -119,7 +119,7 @@ namespace Alternet.UI
         /// layout state  and content adjustments. It ensures that the
         /// control's size constraints are updated to reflect
         /// any changes in its content or layout preferences.</remarks>
-        public virtual void UpdateMinimumSize()
+        public override void UpdateMinimumSize()
         {
             if (!AllowUpdateMinimumSize)
                 return;
@@ -156,69 +156,6 @@ namespace Alternet.UI
                 preferredSize.Width = Math.Max(preferredSize.Width, DefaultMinPopupWidth);
 
             return preferredSize;
-        }
-
-        /// <summary>
-        /// Sets the size and location of the control within the specified container,
-        /// optionally using a given position
-        /// and alignment.
-        /// </summary>
-        /// <param name="container">The container in which to position and size the control. Cannot be null.</param>
-        /// <param name="position">The position, relative to the container, where the control should be placed.
-        /// If null, a default position is used.</param>
-        /// <param name="align">The alignment to use when positioning the control within the container.
-        /// If null, the default alignment is applied.</param>
-        public virtual void SetSizeAndLocationInContainer(AbstractControl container,
-            PointD? position = null,
-            HVDropDownAlignment? align = null)
-        {
-            UpdateMinimumSize();
-            UpdateMaxPopupSize();
-            SetLocationInContainer(container, position, align);
-        }
-
-        /// <summary>
-        /// Sets the location of the control within the specified container,
-        /// optionally using a given position and alignment.
-        /// </summary>
-        /// <param name="container">The container in which to position the control. Cannot be null.</param>
-        /// <param name="position">The position, relative to the container, where the control should be placed.
-        /// If null, a default position is used.</param>
-        /// <param name="align">The alignment to use when positioning the control within the container.
-        /// If null, the default alignment is applied.</param>
-        public virtual void SetLocationInContainer(
-            AbstractControl container,
-            PointD? position = null,
-            HVDropDownAlignment? align = null)
-        {
-            var pos = Mouse.CoercePosition(position, container);
-
-            var containerRect = GetContainerRect();
-
-            if (containerRect is null)
-                return;
-
-            bool isValid = RectD.IsValid(containerRect);
-
-            if (isValid)
-            {
-                var popupRect = new RectD(pos, Size);
-
-                popupRect.Right = Math.Min(popupRect.Right, containerRect.Value.Width);
-                popupRect.Bottom = Math.Min(popupRect.Bottom, containerRect.Value.Height);
-
-                pos = popupRect.Location;
-            }
-
-            Location = pos.ClampToZero();
-
-            if (align is not null && isValid)
-            {
-                Location = AlignUtils.GetDropDownPosition(
-                        containerRect.Value.Size,
-                        Size,
-                        align);
-            }
         }
 
         /// <summary>

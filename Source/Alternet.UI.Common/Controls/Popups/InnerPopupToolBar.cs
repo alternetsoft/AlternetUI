@@ -28,7 +28,6 @@ namespace Alternet.UI
         private readonly ControlSubscriber notification = new();
 
         private WeakReferenceValue<AbstractControl> relatedControl = new();
-        private int setBoundsCounter;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="InnerPopupToolBar"/> class.
@@ -317,11 +316,6 @@ namespace Alternet.UI
         public virtual bool AllowUpdateMinimumSize { get; set; } = true;
 
         /// <summary>
-        /// Gets or sets the last used alignment when showing the popup in a container.
-        /// </summary>
-        public virtual HVDropDownAlignment? LastUsedAlignment { get; set; }
-
-        /// <summary>
         /// Gets or sets a value indicating whether the popup's position should be updated
         /// when the container is resized.
         /// </summary>
@@ -370,129 +364,6 @@ namespace Alternet.UI
         }
 
         /// <summary>
-        /// Displays the control as a popup within the specified container at the given position and alignment.
-        /// </summary>
-        /// <remarks>If the popup is already displayed in another container, it will be removed from that
-        /// container before being shown in the new one. The popup's position and size are adjusted to ensure it remains
-        /// within the bounds of the specified container.</remarks>
-        /// <param name="container">The container control in which to display the popup. Cannot be null.</param>
-        /// <param name="position">The position, in container coordinates, where the popup should appear.
-        /// If null, the current mouse position is used.</param>
-        /// <param name="align">The alignment of the popup relative to the container.
-        /// If null, the default alignment is used.</param>
-        /// <param name="showMethod">The method to use for showing the popup.</param>
-        public virtual void ShowInContainer(
-            AbstractControl container,
-            PointD? position = null,
-            HVDropDownAlignment? align = null,
-            ShowMethod showMethod = ShowMethod.Default)
-        {
-            LastUsedAlignment = align;
-
-            Parent = container;
-            Container = container;
-
-            container.DoInsideUpdateAndLayout(() =>
-            {
-                SetSizeAndLocationInContainer(container, position, align);
-
-                ClosedAction = () =>
-                {
-                    Parent = null;
-                    Container = null;
-                };
-
-                Content.UpdateCommandState();
-                ControlUtils.ResetIsMouseLeftButtonDown(this);
-                Show(showMethod);
-            });
-        }
-
-        /// <summary>
-        /// Sets the size and location of the control within the specified container,
-        /// optionally using a given position
-        /// and alignment.
-        /// </summary>
-        /// <param name="container">The container in which to position and size the control. Cannot be null.</param>
-        /// <param name="position">The position, relative to the container, where the control should be placed.
-        /// If null, a default position is used.</param>
-        /// <param name="align">The alignment to use when positioning the control within the container.
-        /// If null, the default alignment is applied.</param>
-        public virtual void SetSizeAndLocationInContainer(AbstractControl container,
-            PointD? position = null,
-            HVDropDownAlignment? align = null)
-        {
-            if (setBoundsCounter > 0)
-                return;
-            setBoundsCounter++;
-            try
-            {
-                UpdateMinimumSize();
-                UpdateMaxPopupSize();
-            }
-            finally
-            {
-                setBoundsCounter--;
-            }
-
-            SetLocationInContainer(container, position, align);
-        }
-
-        /// <summary>
-        /// Sets the location of the control within the specified container,
-        /// optionally using a given position and alignment.
-        /// </summary>
-        /// <param name="container">The container in which to position the control. Cannot be null.</param>
-        /// <param name="position">The position, relative to the container, where the control should be placed.
-        /// If null, a default position is used.</param>
-        /// <param name="align">The alignment to use when positioning the control within the container.
-        /// If null, the default alignment is applied.</param>
-        public virtual void SetLocationInContainer(
-            AbstractControl container,
-            PointD? position = null,
-            HVDropDownAlignment? align = null)
-        {
-            if (setBoundsCounter > 0)
-                return;
-            setBoundsCounter++;
-            try
-            {
-                var pos = Mouse.CoercePosition(position, container);
-
-                var containerRect = GetContainerRect();
-
-                if (containerRect is null)
-                    return;
-
-                bool isValid = RectD.IsValid(containerRect);
-
-                if (isValid)
-                {
-                    var popupRect = new RectD(pos, Size);
-
-                    popupRect.Right = Math.Min(popupRect.Right, containerRect.Value.Width);
-                    popupRect.Bottom = Math.Min(popupRect.Bottom, containerRect.Value.Height);
-
-                    pos = popupRect.Location;
-                }
-
-                if (align is not null && isValid)
-                {
-                    pos = AlignUtils.GetDropDownPosition(
-                            containerRect.Value.Size,
-                            Size,
-                            align);
-                }
-
-                Location = pos.ClampToZero();
-            }
-            finally
-            {
-                setBoundsCounter--;
-            }
-        }
-
-        /// <summary>
         /// Closes sibling toolbars that are configured to close when a sibling is closed.
         /// </summary>
         /// <remarks>This method iterates through the visible siblings of the current object
@@ -517,15 +388,8 @@ namespace Alternet.UI
             base.Close(reason);
         }
 
-        /// <summary>
-        /// Updates the minimum size of the control based on its content and layout requirements.
-        /// </summary>
-        /// <remarks>This method recalculates the minimum size of the control by
-        /// considering the current
-        /// layout state  and content adjustments. It ensures that the
-        /// control's size constraints are updated to reflect
-        /// any changes in its content or layout preferences.</remarks>
-        public virtual void UpdateMinimumSize()
+        /// <inheritdoc/>
+        public override void UpdateMinimumSize()
         {
             if (!AllowUpdateMinimumSize)
                 return;
