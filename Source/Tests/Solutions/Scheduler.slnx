@@ -40,5 +40,7 @@
       <Platform Solution="*|x86" Project="x86" />
     </Project>
     <Project Path="../../Samples/ControlsSampleDll/ControlsSampleDll.csproj" />
+    <Project Path="../../Tools/Alternet.UI.RunCmd/Alternet.UI.RunCmd.csproj" />
+    <Project Path="../../Tools/Alternet.UI.RunCmdAdv/Alternet.UI.RunCmdAdv.csproj" />
   </Folder>
 </Solution>
