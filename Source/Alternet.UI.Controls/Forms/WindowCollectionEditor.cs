@@ -654,6 +654,28 @@ namespace Alternet.UI
                 MoveItemEditorToRightPanel();
             else
                 MoveItemEditorToBottomPanel();
+
+            var moveToBottomPanelMenuItem
+                = itemEditor.ContextMenu.Add(Localized.MoveToBottomPanel, MoveItemEditorToBottomPanel);
+            var moveToRightPanelMenuItem
+                = itemEditor.ContextMenu.Add(Localized.MoveToRightPanel, MoveItemEditorToRightPanel);
+
+            itemEditor.ContextMenu.Opening += (s, e) =>
+            {
+                moveToBottomPanelMenuItem.Enabled = !MainPanel.BottomVisible;
+                moveToRightPanelMenuItem.Enabled = !MainPanel.RightVisible;
+            };
+        }
+
+        /// <summary>
+        /// Hides the item editor control.
+        /// </summary>
+        public virtual void HideItemEditor()
+        {
+            MainPanel.BottomVisible = false;
+            MainPanel.RightVisible = false;
+            itemEditor.Parent = null;
+            noPreviewLabel.Parent = null;
         }
 
         /// <summary>
@@ -665,6 +687,7 @@ namespace Alternet.UI
             MainPanel.RightVisible = false;
             itemEditor.Parent = MainPanel.BottomPanel;
             noPreviewLabel.Parent = MainPanel.BottomPanel;
+            MainPanel.BottomPanelHeight = Size.Height / 2;
         }
 
         /// <summary>
@@ -676,6 +699,7 @@ namespace Alternet.UI
             MainPanel.RightVisible = true;
             itemEditor.Parent = MainPanel.RightPanel;
             noPreviewLabel.Parent = MainPanel.RightPanel;
+            MainPanel.RightPanelWidth = Size.Width / 2;
         }
 
         /// <summary>
@@ -839,6 +863,37 @@ namespace Alternet.UI
         private bool suspendValueChanged;
 
         /// <summary>
+        /// Initializes a new instance of the <see cref="WindowDateCollectionEditor"/> class
+        /// with an internal list edit source that manages a collection of <see cref="DateOnly"/> values.
+        /// </summary>
+        public WindowDateCollectionEditor() : this(new DatesListEditSourceContainer().Source)
+        {
+        }
+
+        private class DatesListEditSourceContainer : IListEditSourceReference
+        {
+            public List<DateOnly> Dates { get; set; } = new();
+            public IListEditSource Source { get; }
+
+            public DatesListEditSourceContainer()
+            {
+                Source = CreateSource();
+            }
+
+            protected virtual IListEditSource CreateSource()
+            {
+                return new DatesListEditSource(
+                    this,
+                    () => Dates,
+                    applyItems: items =>
+                    {
+                        Dates.Clear();
+                        Dates.AddRange(items);
+                    });
+            }
+        }
+
+        /// <summary>
         /// Initializes a new instance of the <see cref="WindowDateCollectionEditor"/>
         /// class with the specified list edit source.
         /// </summary>
@@ -893,6 +948,53 @@ namespace Alternet.UI
             }
 
             UpdateItemEditorState(item is not null);
+        }
+    }
+
+    /// <summary>
+    /// Represents a specialized collection editor panel for editing collections of <see cref="DateOnly"/>
+    /// </summary>
+    [ControlCategory(KnownControlCategory.DateTime)]
+    public partial class PanelDateCollectionEditor : WindowDateCollectionEditor
+    {
+        /// <summary>
+        /// Initializes a new instance of the <see cref="PanelDateCollectionEditor"/> class.
+        /// </summary>
+        public PanelDateCollectionEditor()
+            : base()
+        {
+            MoveItemEditorToBottomPanel();
+            MinimumSize = 350;
+        }
+
+        /// <summary>
+        /// Initializes a new instance of the <see cref="PanelDateCollectionEditor"/> class
+        /// with the specified list edit source.
+        /// </summary>
+        /// <param name="source">The list edit source.</param>
+        public PanelDateCollectionEditor(IListEditSource source) : base(source)
+        {
+            MoveItemEditorToBottomPanel();
+        }
+
+        /// <inheritdoc/>
+        protected override void OnSizeChanged(EventArgs e)
+        {
+            base.OnSizeChanged(e);
+
+            Post(() =>
+            {
+                if (MainPanel.BottomVisible)
+                    MainPanel.BottomPanelHeight = Size.Height / 2;
+                else if (MainPanel.RightVisible)
+                    MainPanel.RightPanelWidth = Size.Width / 2;
+            });
+        }
+
+        /// <inheritdoc/>
+        public override WindowKind GetWindowKind()
+        {
+            return WindowKind.Control;
         }
     }
 }
