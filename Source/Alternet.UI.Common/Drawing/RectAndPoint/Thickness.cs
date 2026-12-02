@@ -566,6 +566,17 @@ namespace Alternet.UI
         }
 
         /// <summary>
+        /// Gets a copy of this object with changed <see cref="Left"/> and <see cref="Right"/> properties.
+        /// </summary>
+        /// <param name="value">Property value.</param>
+        /// <returns></returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public readonly Thickness WithLeftRight(Coord value)
+        {
+            return new(value, top, value, bottom);
+        }
+
+        /// <summary>
         /// Gets a copy of this object with changed <see cref="Left"/> property.
         /// </summary>
         /// <param name="value">Property value.</param>
