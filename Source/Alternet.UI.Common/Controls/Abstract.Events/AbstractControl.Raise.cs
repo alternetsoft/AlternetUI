@@ -967,10 +967,12 @@ namespace Alternet.UI
         }
 
         /// <summary>
-        /// Raises the <see cref="Paint" /> event
-        /// and <see cref="OnPaint"/> method.
+        /// Raises the <see cref="Paint" /> event, <paramref name="paintAction"/>,
+        /// <see cref="OnPaint"/> and other paint related methods in the correct order.
         /// </summary>
-        public void RaisePaint(PaintEventArgs e)
+        /// <param name="e">The <see cref="PaintEventArgs"/> instance containing the event data.</param>
+        /// <param name="paintAction">The action to perform during the paint operation.</param>
+        public void RaisePaint(PaintEventArgs e, Action<PaintEventArgs> paintAction)
         {
             if (DisposingOrDisposed)
                 return;
@@ -989,14 +991,8 @@ namespace Alternet.UI
                 Paint?.Invoke(this, e);
 
                 PaintCaret(e);
-
-                if (this is Control)
-                {
-                    TemplateUtils.RaisePaintForNonPlatformChildren(this, () => e.Graphics, true);
-                }
-                else
-                {
-                }
+                
+                paintAction(e);
 
                 OnAfterPaintChildren(e);
 
@@ -1007,6 +1003,26 @@ namespace Alternet.UI
             finally
             {
                 EndPaint();
+            }
+        }
+
+        /// <summary>
+        /// Raises the <see cref="Paint" /> event
+        /// and <see cref="OnPaint"/> method.
+        /// </summary>
+        public void RaisePaint(PaintEventArgs e)
+        {
+            RaisePaint(e, PaintAction);
+
+            void PaintAction(PaintEventArgs e)
+            {
+                if (this is Control)
+                {
+                    TemplateUtils.RaisePaintForNonPlatformChildren(this, () => e.Graphics, isClipped: true);
+                }
+                else
+                {
+                }
             }
         }
 
