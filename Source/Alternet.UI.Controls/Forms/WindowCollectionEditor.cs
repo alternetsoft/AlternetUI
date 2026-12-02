@@ -72,18 +72,46 @@ namespace Alternet.UI
             treeView.SelectionChanged += OnTreeViewSelectionChanged;
             treeView.Parent = panel.FillPanel;
 
+            StartLocation = WindowStartLocation.CenterScreen;
+
+            buttonAdd = toolbar.AddSpeedBtnCore(KnownButton.Add, OnAddButtonClick);
+            buttonAddChild = toolbar.AddSpeedBtnCore(KnownButton.AddChild, OnAddChildButtonClick);
+            buttonRemove = toolbar.AddSpeedBtnCore(KnownButton.Remove, OnRemoveButtonClick);
+            buttonRemoveAll = toolbar.AddSpeedBtnCore(KnownButton.Clear, OnRemoveAllButtonClick);
+
+            buttonSave = toolbar.AddSpeedBtnCore(KnownButton.Save);
+            buttonSave.HorizontalAlignment = HorizontalAlignment.Right;
+            buttonClose = toolbar.AddSpeedBtnCore(KnownButton.Close);
+            buttonClose.HorizontalAlignment = HorizontalAlignment.Right;
+
+            DataSource = source;
+
+            Reset();
+
+            toolbar.SetVisibleBorders(false, false, false, true);
+        }
+
+        /// <summary>
+        /// Resets the collection editor window to its default state, including button actions and visibility.
+        /// </summary>
+        public virtual void Reset()
+        {
+            ResetAfterHide();
+            buttonAdd.Visible = DataSource?.AllowAdd ?? false;
+            buttonAddChild.Visible = DataSource?.AllowSubItems == true && DataSource?.AllowAdd == true;
+
             var s = CommonStrings.Default.WindowTitleCollectionEditor;
 
             string? elementName = null;
 
-            if (source.Instance is FrameworkElement element)
+            if (DataSource?.Instance is FrameworkElement element)
             {
                 elementName = element.Name ?? element.GetType().FullName;
             }
             else
-                elementName = source.Instance?.GetType().FullName;
+                elementName = DataSource?.Instance?.GetType().FullName;
 
-            var propName = source.PropInfo?.Name;
+            var propName = DataSource?.PropInfo?.Name;
 
             if (propName is not null && elementName is not null)
             {
@@ -91,36 +119,17 @@ namespace Alternet.UI
             }
 
             Title = s;
-            StartLocation = WindowStartLocation.CenterScreen;
 
-            buttonAdd = toolbar.AddSpeedBtnCore(KnownButton.Add, OnAddButtonClick);
-            buttonAdd.Visible = source.AllowAdd;
-
-            buttonAddChild = toolbar.AddSpeedBtnCore(KnownButton.AddChild, OnAddChildButtonClick);
-            buttonAddChild.Visible = source.AllowSubItems && source.AllowAdd;
-
-            buttonRemove = toolbar.AddSpeedBtnCore(KnownButton.Remove, OnRemoveButtonClick);
-            buttonRemoveAll = toolbar.AddSpeedBtnCore(KnownButton.Clear, OnRemoveAllButtonClick);
-            buttonRemove.Visible = source.AllowDelete;
-            buttonRemoveAll.Visible = source.AllowDelete;
-
-            var addSeparator = source.AllowApplyData || source.AllowAdd || source.AllowDelete || source.AllowSubItems;
-
-            if (addSeparator)
-                toolbar.AddSeparator();
-
-            buttonSave = toolbar.AddSpeedBtnCore(KnownButton.Save, OnSaveButtonClick);
-            buttonSave.Visible = source.AllowApplyData;
+            buttonRemove.Visible = DataSource?.AllowDelete ?? false;
+            buttonRemoveAll.Visible = DataSource?.AllowDelete ?? false;
+            buttonSave.ClickAction = () => OnSaveButtonClick(null, EventArgs.Empty);
+            buttonSave.Visible = DataSource?.AllowApplyData ?? false;
             buttonSave.TextVisible = true;
             buttonSave.Text = CommonStrings.Default.ButtonSave;
 
-            buttonClose = toolbar.AddSpeedBtnCore(KnownButton.Close, OnCloseButtonClick);
+            buttonClose.ClickAction = () => OnCloseButtonClick(null, EventArgs.Empty);
             buttonClose.TextVisible = true;
             buttonClose.Text = CommonStrings.Default.ButtonClose;
-
-            toolbar.SetVisibleBorders(false, false, false, true);
-
-            DataSource = source;
         }
 
         /// <summary>
@@ -157,7 +166,7 @@ namespace Alternet.UI
         /// Gets the "Add Child" button.
         /// </summary>
         public SpeedButton ButtonAddChild => buttonAddChild;
-        
+
         /// <summary>
         /// Gets the "Save" button.
         /// </summary>
@@ -372,7 +381,7 @@ namespace Alternet.UI
             treeView.RemoveItemAndSelectSibling(treeView.SelectedItem);
             UpdateButtons();
         }
-        
+
         /// <summary>
         /// Updates the enabled state of the toolbar buttons in the collection editor window.
         /// </summary>
@@ -425,7 +434,7 @@ namespace Alternet.UI
                 return;
             AddItems(treeView.RootItem, dataSource.RootItems);
         }
-        
+
         /// <summary>
         /// Gets the title and image index for the specified item.
         /// </summary>
@@ -660,6 +669,36 @@ namespace Alternet.UI
             var moveToRightPanelMenuItem
                 = itemEditor.ContextMenu.Add(Localized.MoveToRightPanel, MoveItemEditorToRightPanel);
 
+            itemEditor.BackColorChanged += (s, e) =>
+            {
+                UpdateBackColor();
+            };
+
+            MainPanel.BottomPanel.ParentForeColor = false;
+            MainPanel.RightPanel.ParentForeColor = false;
+            MainPanel.BottomPanel.ParentBackColor = false;
+            MainPanel.RightPanel.ParentBackColor = false;
+
+            UpdateForeColor();
+            UpdateBackColor();
+
+            void UpdateBackColor()
+            {
+                MainPanel.BottomPanel.BackgroundColor = itemEditor.BackgroundColor;
+                MainPanel.RightPanel.BackgroundColor = itemEditor.BackgroundColor;
+            }
+
+            void UpdateForeColor()
+            {
+                MainPanel.BottomPanel.ForegroundColor = itemEditor.ForegroundColor;
+                MainPanel.RightPanel.ForegroundColor = itemEditor.ForegroundColor;
+            }
+
+            itemEditor.ForeColorChanged += (s, e) =>
+            {
+                UpdateForeColor();
+            };
+
             itemEditor.ContextMenu.Opening += (s, e) =>
             {
                 moveToBottomPanelMenuItem.Enabled = !MainPanel.BottomVisible;
@@ -862,12 +901,37 @@ namespace Alternet.UI
     {
         private bool suspendValueChanged;
 
+        private readonly DatesListEditSourceContainer? container;
+
         /// <summary>
         /// Initializes a new instance of the <see cref="WindowDateCollectionEditor"/> class
         /// with an internal list edit source that manages a collection of <see cref="DateOnly"/> values.
         /// </summary>
         public WindowDateCollectionEditor() : this(new DatesListEditSourceContainer().Source)
         {
+            if (DataSource?.Instance is DatesListEditSourceContainer container)
+            {
+                this.container = container;
+            }
+        }
+
+        /// <summary>
+        /// Gets or sets the internal collection of <see cref="DateOnly"/>
+        /// values managed by the collection editor. If the internal list edit source is not used,
+        /// this property will return null.
+        /// </summary>
+        public IEnumerable<DateOnly>? InternalDates
+        {
+            get
+            {
+                return container?.Dates;
+            }
+
+            set
+            {
+                container?.Dates.Clear();
+                container?.Dates.AddRange(value ?? Array.Empty<DateOnly>());
+            }
         }
 
         private class DatesListEditSourceContainer : IListEditSourceReference
@@ -957,6 +1021,32 @@ namespace Alternet.UI
     [ControlCategory(KnownControlCategory.DateTime)]
     public partial class PanelDateCollectionEditor : WindowDateCollectionEditor
     {
+        private static ResizablePopupControl<PanelDateCollectionEditor>? popup;
+        private static PopupWindow<PanelDateCollectionEditor>? popupWindow;
+
+        /// <summary>
+        /// Gets a popup control that hosts the <see cref="PanelDateCollectionEditor"/> instance.
+        /// </summary>
+        public static ResizablePopupControl<PanelDateCollectionEditor> InnerPopup
+        {
+            get
+            {
+                return popup ??= new ResizablePopupControl<PanelDateCollectionEditor>(
+                    ResizablePopupControl.CreateFlags.None);
+            }
+        }
+
+        /// <summary>
+        /// Gets a popup window that hosts the <see cref="PanelDateCollectionEditor"/> instance.
+        /// </summary>
+        public static PopupWindow<PanelDateCollectionEditor> Popup
+        {
+            get
+            {
+                return popupWindow ??= new PopupWindow<PanelDateCollectionEditor>();
+            }
+        }
+
         /// <summary>
         /// Initializes a new instance of the <see cref="PanelDateCollectionEditor"/> class.
         /// </summary>
@@ -965,6 +1055,7 @@ namespace Alternet.UI
         {
             MoveItemEditorToBottomPanel();
             MinimumSize = 350;
+            Visible = true;
         }
 
         /// <summary>

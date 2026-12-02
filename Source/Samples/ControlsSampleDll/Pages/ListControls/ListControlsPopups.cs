@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+
 using Alternet.UI;
 using Alternet.Drawing;
 
@@ -70,7 +71,7 @@ namespace ControlsSample
             popupListBox.AfterHide += PopupListBox_AfterHide;
             popupCheckListBox.AfterHide += PopupCheckListBox_AfterHide;
             popupVListBox.AfterHide += PopupVListBox_AfterHide;
-            popupColors.AfterHide+= PopupColorListBox_AfterHide;
+            popupColors.AfterHide += PopupColorListBox_AfterHide;
 
             // These events are handled only for logging purposes.
             // They are normally not needed in order to work with popup windows
@@ -124,7 +125,7 @@ namespace ControlsSample
 
         private void PopupListBox_MouseDoubleClick(object sender, MouseEventArgs e)
         {
-            if(logMouseEvents)
+            if (logMouseEvents)
                 LogPopupListBoxEvent("DoubleClick");
         }
 
@@ -182,7 +183,7 @@ namespace ControlsSample
 
         private void ShowPopupColorListBoxButton_Click(object? sender, EventArgs e)
         {
-            if(popupColors.MainControl.SelectedItem is null)
+            if (popupColors.MainControl.SelectedItem is null)
                 popupColors.MainControl.SelectFirstItem();
             popupColors.ShowPopup(showPopupColorListBoxButton);
         }

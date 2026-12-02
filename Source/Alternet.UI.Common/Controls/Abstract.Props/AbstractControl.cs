@@ -181,6 +181,7 @@ namespace Alternet.UI
         private ImeMode imeMode = ImeMode.Off;
         private PreferredSizeMode preferredSizeMode = PreferredSizeMode.Content;
         private bool parentContextMenu = DefaultParentContextMenu;
+        private AbstractControl? innerPopupContainer;
 
         static AbstractControl()
         {
@@ -444,6 +445,20 @@ namespace Alternet.UI
 
                 return scaleFactor.Value;
             }
+        }
+
+        /// <summary>
+        /// Gets or sets the container control for the inner popup controls.
+        /// </summary>
+        [Browsable(false)]
+        public virtual AbstractControl? InnerPopupContainer
+        {
+            get
+            {
+                return innerPopupContainer ?? Parent?.InnerPopupContainer;
+            }
+
+            set => innerPopupContainer = value;
         }
 
         /// <summary>

@@ -104,6 +104,8 @@ namespace Alternet.UI
         /// </summary>
         public CalendarItemPicker()
         {
+            InnerPopupContainer = this;
+
             titlePicker.MainControl.UseSingleBottomBorder();
             locationPicker.MainControl.UseSingleBottomBorder();
             categoryPicker.MainControl.UseSingleBottomBorder();

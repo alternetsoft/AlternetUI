@@ -442,7 +442,8 @@ namespace Alternet.UI
         /// This method opens a collection editor window allowing users to add or remove excluded dates
         /// from the repeat pattern.
         /// </summary>
-        public virtual void ShowExcludedDatesEditor()
+        public virtual void ShowExcludedDatesEditor(
+            AbstractControl? control = null, HVDropDownAlignment? position = null)
         {
             IListEditSource source = new DatesListEditSource(
                 Value,
@@ -452,7 +453,47 @@ namespace Alternet.UI
                     Value.ExcludedDates = items;
                 });
 
-            WindowCollectionEditor.ShowCollectionEditor<WindowDateCollectionEditor>(source, OnCreate);
+            bool showAsWindow = false;
+
+            if (showAsWindow)
+                ShowAsWindow();
+            else
+                ShowAsInnerPopup();
+
+            void ShowAsInnerPopup()
+            {
+                if (InnerPopupContainer is null)
+                    ShowAsWindow();
+
+                var popup = PanelDateCollectionEditor.Popup;
+                popup.MainControl.DataSource = source;
+                popup.MainControl.Reset();
+                popup.AfterHide -= OnPopupAfterHide;
+                popup.AfterHide += OnPopupAfterHide;
+
+                popup.MinimumSize = (350, 450);
+                popup.MainControl.MinimumSize = 0;
+
+                popup.BottomToolBarPanel.Visible = false;
+                popup.MainControl.ButtonClose.ClickAction = () =>
+                {
+                    popup.HidePopup(ModalResult.Accepted);
+                };
+
+                popup.Title = CommonStrings.Default.WindowTitleExcludedDatesEditor;
+
+                popup.ShowPopup(control ?? editExcludedDatesLinkLabel, position);
+
+                void OnPopupAfterHide(object? sender, EventArgs e)
+                {
+                    popup.AfterHide -= OnPopupAfterHide;
+                }
+            }
+
+            void ShowAsWindow()
+            {
+                WindowCollectionEditor.ShowCollectionEditor<WindowDateCollectionEditor>(source, OnCreate);
+            }
 
             void OnCreate(WindowDateCollectionEditor e)
             {

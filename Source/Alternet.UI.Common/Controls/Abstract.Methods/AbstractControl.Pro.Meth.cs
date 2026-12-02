@@ -274,6 +274,14 @@ namespace Alternet.UI
         }
 
         /// <summary>
+        /// Resets <see cref="AfterHide"/> event.
+        /// </summary>
+        protected virtual void ResetAfterHide()
+        {
+            AfterHide = null;
+        }
+
+        /// <summary>
         /// Sets internal color.
         /// </summary>
         protected virtual void InternalSetColor(bool isBackground, ThemedColor? color)

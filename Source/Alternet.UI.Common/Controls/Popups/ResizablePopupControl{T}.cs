@@ -2,6 +2,8 @@
 using System.Collections.Generic;
 using System.Text;
 
+using Alternet.Drawing;
+
 namespace Alternet.UI
 {
     /// <summary>
@@ -57,6 +59,53 @@ namespace Alternet.UI
         /// Gets the content control of the popup, cast to the specified type.
         /// </summary>
         public T Content => (T)content;
+
+        /// <summary>
+        /// Gets or sets the last used alignment when showing the popup in a container.
+        /// </summary>
+        public virtual HVDropDownAlignment? LastUsedAlignment { get; set; }
+
+        /// <summary>
+        /// Displays the control as a popup within the specified
+        /// container at the given position and alignment.
+        /// </summary>
+        /// <remarks>If the popup is already displayed in another container, it will be removed from that
+        /// container before being shown in the new one.
+        /// The popup's position and size are adjusted to ensure it remains
+        /// within the bounds of the specified container.</remarks>
+        /// <param name="container">The container control
+        /// in which to display the popup. Cannot be null.</param>
+        /// <param name="position">The position, in container coordinates, where the popup should appear.
+        /// If null, the current mouse position is used.</param>
+        /// <param name="align">The alignment of the popup relative to the container.
+        /// If null, the default alignment is used.</param>
+        /// <param name="showMethod">The method to use for showing the popup.</param>
+        public virtual void ShowInContainer(
+            AbstractControl container,
+            PointD? position = null,
+            HVDropDownAlignment? align = null,
+            ShowMethod showMethod = ShowMethod.Default)
+        {
+            LastUsedAlignment = align;
+
+            Parent = container;
+            Container = container;
+
+            container.DoInsideUpdateAndLayout(() =>
+            {
+                SetSizeAndLocationInContainer(container, position, align);
+
+                ClosedAction = () =>
+                {
+                    Parent = null;
+                    Container = null;
+                };
+
+                Content.UpdateCommandState();
+                ControlUtils.ResetIsMouseLeftButtonDown(this);
+                Show(showMethod);
+            });
+        }
 
         /// <summary>
         /// Creates and returns a new instance of the control represented
