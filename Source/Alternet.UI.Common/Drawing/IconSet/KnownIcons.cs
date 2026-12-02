@@ -131,16 +131,90 @@ namespace Alternet.UI
         /// <param name="backColor">The background color of the icon.</param>
         /// <param name="foreColor">The foreground color of the icon.</param>
         /// <param name="txt">An optional text to display on the icon.</param>
+        /// <param name="font">An optional font to use for the text.</param>
         /// <returns>The created <see cref="SKBitmap"/>.</returns>
         public static SKBitmap CreateBitmapWithText(
             int size,
             SKColor? backColor = null,
             SKColor? foreColor = null,
-            string txt = "")
+            string txt = "",
+            Font? font = null)
         {
             var bitmap = new SKBitmap(size, size);
-
             using var canvas = new SKCanvas(bitmap);
+            DrawIconTextOnCanvas(canvas, size, backColor, foreColor, txt, font);
+            return bitmap;
+        }
+
+        /// <summary>
+        /// Creates a stream containing an SVG image with the specified size,
+        /// background and foreground colors,
+        /// and an optional text to display on the icon.
+        /// </summary>
+        /// <param name="stream">The stream to which the SVG image will be written.</param>
+        /// <param name="size">The size of the icon.</param>
+        /// <param name="backColor">The background color of the icon.</param>
+        /// <param name="foreColor">The foreground color of the icon.</param>
+        /// <param name="txt">An optional text to display on the icon.</param>
+        /// <param name="font">An optional font to use for the text.</param>
+        public static void WriteSvgStreamWithText(
+            Stream stream,
+            int size,
+            SKColor? backColor = null,
+            SKColor? foreColor = null,
+            string txt = "",
+            Font? font = null)
+        {
+            var bounds = new SKRect(0, 0, size, size);
+            using var canvas = SKSvgCanvas.Create(bounds, stream);
+            DrawIconTextOnCanvas(canvas, size, backColor, foreColor, txt, font);
+            canvas.Flush();
+        }
+
+        /// <summary>
+        /// Creates an SVG file with the specified size, background and foreground colors,
+        /// and an optional text to display on the icon.
+        /// </summary>
+        /// <param name="filePath">The path to the file to create.</param>
+        /// <param name="size">The size of the icon.</param>
+        /// <param name="backColor">The background color of the icon.</param>
+        /// <param name="foreColor">The foreground color of the icon.</param>
+        /// <param name="txt">An optional text to display on the icon.</param>
+        /// <param name="font">An optional font to use for the text.</param>
+        public static bool CreateSvgFileWithText(
+            string? filePath,
+            int size,
+            SKColor? backColor = null,
+            SKColor? foreColor = null,
+            string txt = "",
+            Font? font = null)
+        {
+            if (string.IsNullOrEmpty(filePath))
+                return false;
+
+            using var stream = File.Create(filePath);
+            WriteSvgStreamWithText(stream, size, backColor, foreColor, txt, font);
+            return true;
+        }
+
+        /// <summary>
+        /// Draws an icon with the specified background and foreground colors,
+        /// and an optional text to display on the icon, on the provided canvas.
+        /// </summary>
+        /// <param name="canvas">The canvas on which to draw the icon.</param>
+        /// <param name="size">The size of the icon.</param>
+        /// <param name="backColor">The background color of the icon.</param>
+        /// <param name="foreColor">The foreground color of the icon.</param>
+        /// <param name="font">An optional font to use for the text.</param>
+        /// <param name="txt">An optional text to display on the icon.</param>
+        public static void DrawIconTextOnCanvas(
+            SKCanvas canvas,
+            int size,
+            SKColor? backColor = null,
+            SKColor? foreColor = null,
+            string txt = "",
+            Font? font = null)
+        {
             canvas.Clear(SKColors.Transparent);
 
             float padding = size * 0.1f;
@@ -173,17 +247,16 @@ namespace Alternet.UI
                 IsAntialias = true,
             };
 
-            using var font = new SKFont(Font.Default.AsBold.FontFamily.SkiaTypeface, size * 0.55f);
+            var family = font?.FontFamily ?? Font.Default.AsBold.FontFamily;
+            using var skiaFont = new SKFont(family.SkiaTypeface, size * 0.55f);
 
             SKRect bounds = new();
-            font.MeasureText(text, out bounds);
+            skiaFont.MeasureText(text, out bounds);
 
             float x = rect.MidX - bounds.MidX;
             float y = rect.MidY - bounds.MidY;
 
-            canvas.DrawText(text, x, y, SKTextAlign.Left, font, textPaint);
-
-            return bitmap;
+            canvas.DrawText(text, x, y, SKTextAlign.Left, skiaFont, textPaint);
         }
 
         /// <summary>
@@ -199,8 +272,27 @@ namespace Alternet.UI
         [Conditional("DEBUG")]
         internal static void ExportIconImages()
         {
+        }
+
+        [Conditional("DEBUG")]
+        internal static void SampleExport()
+        {
             CreateIconWithText(null, null, "ui").ExportImagesToFiles(null, null, "ui");
             CreateIconWithText(null, null, "ai").ExportImagesToFiles(null, null, "ai");
+
+            CreateSvg("{DOCUMENTS}/maui-scheduler-icon.svg", "sc");
+            CreateSvg("{DOCUMENTS}/maui-debugger-cs-icon.svg", "c#");
+            CreateSvg("{DOCUMENTS}/maui-debugger-py-icon.svg", "py");
+            CreateSvg("{DOCUMENTS}/maui-ai-icon.svg", "ai");
+            CreateSvg("{DOCUMENTS}/maui-ui-icon.svg", "ui");
+        }
+
+        [Conditional("DEBUG")]
+        internal static void CreateSvg(string filePath, string txt)
+        {
+            var backColor = Color.FromRgb(81,43,212);
+            var replaced = PathUtils.PathVariables.Replace(filePath);
+            CreateSvgFileWithText(replaced, 512, backColor: backColor, foreColor: null, txt, font: null);
         }
 
         private static string GetImageUrl(string name) => string.Format(ResTemplate, name);        
