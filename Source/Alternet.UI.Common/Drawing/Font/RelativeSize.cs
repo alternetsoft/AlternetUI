@@ -181,6 +181,19 @@ namespace Alternet.Drawing
             };
         }
 
+        /// <summary>
+        /// Calculates the actual size based on the specified base size and the relative size settings.
+        /// </summary>
+        /// <param name="baseSize">The base size to apply the relative adjustments to.</param>
+        /// <param name="kind">The kind of relative size, indicating whether the value represents a scale factor,
+        /// a delta value, or other adjustments to the size.</param>
+        /// <param name="value">The value representing the relative adjustment to the size.</param>
+        /// <returns>The calculated size after applying the relative adjustments.</returns>
+        public static int GetSize(int baseSize, RuleKind kind, float value)
+        {
+            return (int)GetSize((float)baseSize, kind, value);
+        }
+
         /// <inheritdoc/>
         public override bool Equals(object? obj) => obj is RelativeSize other && this == other;
 
@@ -199,6 +212,16 @@ namespace Alternet.Drawing
         /// <param name="baseSize">The base size to apply the relative adjustments to.</param>
         /// <returns>The calculated size after applying the relative adjustments.</returns>
         public float GetSize(float baseSize)
+        {
+            return GetSize(baseSize, Kind, Value);
+        }
+
+        /// <summary>
+        /// Calculates the actual size based on the specified base size and the relative size settings.
+        /// </summary>
+        /// <param name="baseSize">The base size to apply the relative adjustments to.</param>
+        /// <returns>The calculated size after applying the relative adjustments.</returns>
+        public int GetSize(int baseSize)
         {
             return GetSize(baseSize, Kind, Value);
         }
