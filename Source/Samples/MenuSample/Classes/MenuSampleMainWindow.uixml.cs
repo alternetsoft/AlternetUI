@@ -112,9 +112,15 @@ namespace MenuSample
             toolbar.TextVisible = true;
             toolbar.ItemSize = 32;
             toolbar.SetMargins(false, false, false, true);
-            toolbar.Padding = 1;
+            toolbar.Padding = 4;
 
             InitializeComponent();
+
+            mainPanel.HasInteriorBorder = false;
+            mainPanel.ActiveTabTheme = SpeedButton.KnownTheme.CheckBorder;
+            mainPanel.ActiveTabHasBorder = true;
+            mainPanel.TabTheme = SpeedButton.KnownTheme.Default;
+            mainPanel.TabHasBorder = true;
 
             mainPanel.DrawTabSeparatorLines = false;
 
@@ -146,9 +152,6 @@ namespace MenuSample
             imageToTextDisplayModeComboBox.Value = ImageToText.Horizontal;
 
             this.Closing += MainWindow_Closing;
-
-            contextMenuBorder.BorderColor = ExactColors.Red;
-            contextMenuBorder.BorderWidth = new Thickness(2, 2, 2, 2);
 
             contextMenuLabel.Font = AbstractControl.DefaultFont.AsBold;
             contextMenuBorder.PerformLayout();

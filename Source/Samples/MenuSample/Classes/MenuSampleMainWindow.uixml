@@ -113,14 +113,15 @@
                   Margin="0,0,0,10" />
         </VerticalStackPanel>
 
-        <VerticalStackPanel>
-          <Border Name="contextMenuBorder"
+          <RoundBorder Name="contextMenuBorder" HorizontalAlignment="Right"
                     MouseRightButtonUp="ContextMenuBorder_MouseRightButtonUp"
-                    Margin="10">
+                    Margin="10" Layout="Horizontal">
             <Label Margin="5" Text="Right-click shows context menu" InputTransparent="true"
-                   IsTextLocalized="true" Name="contextMenuLabel"/>
-          </Border>
-        </VerticalStackPanel>
+                   TextAlignmentVertical="Center"
+                   IsTextLocalized="true" Name="contextMenuLabel" VerticalAlignment="Center"
+                   />
+          </RoundBorder>
+
       </HorizontalStackPanel>
 
       <!-- ========================= -->

@@ -1318,7 +1318,7 @@ namespace Alternet.UI
             }
 
             return result;
-        }        
+        }
 
         /// <summary>
         /// Sets <see cref="ItemSize"/> value using the specified image height.
@@ -3259,11 +3259,6 @@ namespace Alternet.UI
                     PaintEventArgs e,
                     DrawDefaultBackgroundFlags flags = DrawDefaultBackgroundFlags.DrawBorderAndBackground)
         {
-            if (IsTransparent)
-            {
-                flags &= ~DrawDefaultBackgroundFlags.DrawBackground;
-            }
-
             base.DrawBorderAndBackground(e, flags);
         }
 
@@ -3803,10 +3798,10 @@ namespace Alternet.UI
         /// it configures the control to inherit colors from
         /// its parent. Override this method to customize default color assignment behavior for derived
         /// controls.</remarks>
-        public virtual void AssignDefaultColors()
+        public virtual bool AssignDefaultColors()
         {
             if (!AutoUpdateColors)
-                return;
+                return false;
 
             if (App.IsMaui)
             {
@@ -3817,17 +3812,21 @@ namespace Alternet.UI
             }
             else
             {
+                if (ParentBackColor && ParentForeColor)
+                    return false;
+
                 ParentBackColor = true;
                 ParentForeColor = true;
             }
+
+            return true;
         }
 
         /// <inheritdoc/>
         protected override void OnSystemColorsChanged(EventArgs e)
         {
-            AssignDefaultColors();
-
-            base.OnSystemColorsChanged(e);
+            if (AssignDefaultColors())
+                Invalidate();
         }
 
         /// <summary>

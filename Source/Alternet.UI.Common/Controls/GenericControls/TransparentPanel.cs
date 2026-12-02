@@ -163,14 +163,14 @@ namespace Alternet.UI
         }
 
         /// <inheritdoc/>
-        public sealed override void DefaultPaint(PaintEventArgs e)
+        public override void DefaultPaint(PaintEventArgs e)
         {
             if (ForceBorder || ForceBackground)
                 base.DefaultPaint(e);
         }
 
         /// <inheritdoc/>
-        protected sealed override void OnPaint(PaintEventArgs e)
+        protected override void OnPaint(PaintEventArgs e)
         {
             if (ForceBorder || ForceBackground)
                 base.OnPaint(e);
