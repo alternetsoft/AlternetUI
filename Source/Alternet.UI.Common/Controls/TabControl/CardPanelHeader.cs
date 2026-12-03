@@ -1142,7 +1142,7 @@ namespace Alternet.UI
         {
             var button = new SpeedButton();
             button.SvgImage = svg;
-            button.VerticalAlignment = VerticalAlignment.Center;
+            button.Alignment = HVAlignment.Center;
             button.Parent = isLeft ? LeftPanel : RightPanel;
             button.ClickAction = clickAction;
             return button;
