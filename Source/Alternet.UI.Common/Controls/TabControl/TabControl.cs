@@ -43,13 +43,13 @@ namespace Alternet.UI
 
         /// <summary>
         /// Gets or sets default svg size for normal-dpi displays
-        /// used in <see cref="SetTabSvg"/>.
+        /// used in <see cref="SetTabSvg"/> when size is not specified.
         /// </summary>
         public static int DefaultSmallSvgSize = 16;
 
         /// <summary>
         /// Gets or sets default svg size for high-dpi displays
-        /// used in <see cref="SetTabSvg"/>.
+        /// used in <see cref="SetTabSvg"/> when size is not specified.
         /// </summary>
         public static int DefaultLargeSvgSize = 32;
 
@@ -109,7 +109,8 @@ namespace Alternet.UI
 
             cardPanelHeader.UserPaint = true;
             cardPanelHeader.FillPanel.Paint += OnHeaderPaint;
-            cardPanelHeader.RightPanel.Paint += OnRightHeaderPartPaint;
+            cardPanelHeader.RightPanel.Paint += OnSideHeaderPartPaint;
+            cardPanelHeader.LeftPanel.Paint += OnSideHeaderPartPaint;
             UserPaint = true;
 
             base.Layout = LayoutStyle.Vertical;
@@ -1900,7 +1901,7 @@ namespace Alternet.UI
         /// </summary>
         /// <param name="sender">The event source.</param>
         /// <param name="e">The event arguments containing information about the paint event.</param>
-        protected virtual void OnRightHeaderPartPaint(object? sender, PaintEventArgs e)
+        protected virtual void OnSideHeaderPartPaint(object? sender, PaintEventArgs e)
         {
             if (DisposingOrDisposed)
                 return;
@@ -1912,7 +1913,7 @@ namespace Alternet.UI
             if (r.Height > ClientSize.Height)
                 r.Height = ClientSize.Height;
 
-            var border = HeaderControl.GetRightPanelBorder(TabAlignment);
+            var border = HeaderControl.GetSidePanelBorder(TabAlignment);
 
             e.Graphics.DrawBorderWithBrush(
                         GetInteriorBorderColor().GetColor(this).AsBrush,

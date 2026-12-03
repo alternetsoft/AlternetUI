@@ -20,7 +20,7 @@ namespace Alternet.UI
     /// on the card title. Also this control is used in the <see cref="TabControl"/> as a part of its template.
     /// </remarks>
     [ControlCategory(KnownControlCategory.Other)]
-    public partial class CardPanelHeader : HiddenGenericBorder, ITextProperty, IReadOnlyProperty
+    public partial class CardPanelHeader : TransparentPanel, ITextProperty, IReadOnlyProperty
     {
         /// <summary>
         /// Gets or sets default value for the tab margin.
@@ -47,7 +47,7 @@ namespace Alternet.UI
 
         private readonly BaseCollection<CardPanelHeaderItem> tabs;
 
-        private readonly HiddenGenericBorder fillPanel = new()
+        private readonly TransparentPanel fillPanel = new()
         {
             ParentBackColor = true,
             ParentForeColor = true,
@@ -57,6 +57,16 @@ namespace Alternet.UI
 
         private readonly TransparentPanel rightPanel = new()
         {
+            ParentBackColor = true,
+            ParentForeColor = true,
+            ForceBorder = true,
+            ParentFont = true,
+            IsClipped = true,
+        };
+
+        private readonly TransparentPanel leftPanel = new()
+        {
+            Visible = false,
             ParentBackColor = true,
             ParentForeColor = true,
             ForceBorder = true,
@@ -120,8 +130,14 @@ namespace Alternet.UI
             rightPanel.Padding = 1;
             rightPanel.Parent = this;
 
+            leftPanel.HorizontalAlignment = HorizontalAlignment.Left;
+            leftPanel.VerticalAlignment = VerticalAlignment.Fill;
+            leftPanel.Padding = 1;
+            leftPanel.Parent = this;
+
             fillPanel.Paint += OnFillPanelPaint;
-            rightPanel.Paint += OnRightPanelPaint;
+            rightPanel.Paint += OnSidePanelPaint;
+            leftPanel.Paint += OnSidePanelPaint;
 
             ResetAppearance(invalidate: false);
             TabStop = false;
@@ -250,24 +266,22 @@ namespace Alternet.UI
                     switch (tabAlignment)
                     {
                         case TabAlignment.Top:
-                            rightPanel.HorizontalAlignment = HorizontalAlignment.Right;
-                            rightPanel.VerticalAlignment = VerticalAlignment.Fill;
-                            UpdateRightPanelButtons();
-                            break;
                         case TabAlignment.Bottom:
                             rightPanel.HorizontalAlignment = HorizontalAlignment.Right;
                             rightPanel.VerticalAlignment = VerticalAlignment.Fill;
-                            UpdateRightPanelButtons();
+                            leftPanel.HorizontalAlignment = HorizontalAlignment.Left;
+                            leftPanel.VerticalAlignment = VerticalAlignment.Fill;
+                            UpdateSidePanelButtons();
                             break;
                         case TabAlignment.Left:
                             rightPanel.HorizontalAlignment = HorizontalAlignment.Right;
                             rightPanel.VerticalAlignment = VerticalAlignment.Bottom;
-                            UpdateRightPanelButtons();
+                            UpdateSidePanelButtons();
                             break;
                         case TabAlignment.Right:
                             rightPanel.HorizontalAlignment = HorizontalAlignment.Left;
                             rightPanel.VerticalAlignment = VerticalAlignment.Bottom;
-                            UpdateRightPanelButtons();
+                            UpdateSidePanelButtons();
                             break;
                     }
 
@@ -293,7 +307,7 @@ namespace Alternet.UI
                 {
                     closeButton = CreateCloseButton();
                     closeButton.Alignment = HVAlignment.Center;
-                    UpdateRightPanelButtons();
+                    UpdateSidePanelButtons();
                     closeButton.Click += OnCloseButtonClick;
                     closeButton.Parent = rightPanel;
                 }
@@ -316,7 +330,7 @@ namespace Alternet.UI
                 {
                     tabListButton = CreateTabListButton();
                     tabListButton.Alignment = HVAlignment.Center;
-                    UpdateRightPanelButtons();
+                    UpdateSidePanelButtons();
                     tabListButton.Click += OnTabListButtonClick;
                     rightPanel.Children.Prepend(tabListButton);
                 }
@@ -335,12 +349,17 @@ namespace Alternet.UI
         /// <summary>
         /// Gets the panel where the tabs are located.
         /// </summary>
-        public HiddenGenericBorder FillPanel => fillPanel;
+        public TransparentPanel FillPanel => fillPanel;
 
         /// <summary>
         /// Gets the right panel where the <see cref="CloseButton"/> is located.
         /// </summary>
-        public HiddenGenericBorder RightPanel => rightPanel;
+        public TransparentPanel RightPanel => rightPanel;
+
+        /// <summary>
+        /// Gets the left panel where the <see cref="TabListButton"/> is located.
+        /// </summary>
+        public TransparentPanel LeftPanel => leftPanel;
 
         /// <summary>
         /// Gets or sets a value indicating whether the close button is visible.
@@ -1091,6 +1110,45 @@ namespace Alternet.UI
         }
 
         /// <summary>
+        /// Adds a button to the left panel of the control.
+        /// </summary>
+        /// <param name="svg">The SVG image for the button.</param>
+        /// <param name="clickAction">The action to perform when the button is clicked.</param>
+        /// <returns>The created SpeedButton.</returns>
+        public virtual SpeedButton AddLeftPanelButton(SvgImage? svg, Action? clickAction)
+        {
+            return AddPanelButton(true, svg, clickAction);
+        }
+
+        /// <summary>
+        /// Adds a button to the right panel of the control.
+        /// </summary>
+        /// <param name="svg">The SVG image for the button.</param>
+        /// <param name="clickAction">The action to perform when the button is clicked.</param>
+        /// <returns>The created SpeedButton.</returns>
+        public virtual SpeedButton AddRightPanelButton(SvgImage? svg, Action? clickAction)
+        {
+            return AddPanelButton(false, svg, clickAction);
+        }
+
+        /// <summary>
+        /// Adds a button to the specified panel of the control.
+        /// </summary>
+        /// <param name="isLeft">Indicates whether the button should be added to the left panel.</param>
+        /// <param name="svg">The SVG image for the button.</param>
+        /// <param name="clickAction">The action to perform when the button is clicked.</param>
+        /// <returns>The created SpeedButton.</returns>
+        protected virtual SpeedButton AddPanelButton(bool isLeft, SvgImage? svg, Action? clickAction)
+        {
+            var button = new SpeedButton();
+            button.SvgImage = svg;
+            button.VerticalAlignment = VerticalAlignment.Center;
+            button.Parent = isLeft ? LeftPanel : RightPanel;
+            button.ClickAction = clickAction;
+            return button;
+        }
+
+        /// <summary>
         /// Sets width of all cards to value obtained with <see cref="GetMaxCardSize"/>.
         /// </summary>
         public virtual void CardsWidthToMax(WindowSizeToContentMode mode)
@@ -1528,7 +1586,7 @@ namespace Alternet.UI
         /// </summary>
         /// <param name="tabAlignment">The alignment of the tabs.</param>
         /// <returns>The thickness of the right panel border.</returns>
-        public virtual Thickness GetRightPanelBorder(TabAlignment tabAlignment)
+        public virtual Thickness GetSidePanelBorder(TabAlignment tabAlignment)
         {
             switch (tabAlignment)
             {
@@ -1744,14 +1802,14 @@ namespace Alternet.UI
         /// </summary>
         /// <param name="sender">The event source.</param>
         /// <param name="e">The event arguments containing information about the paint event.</param>
-        protected virtual void OnRightPanelPaint(object? sender, PaintEventArgs e)
+        protected virtual void OnSidePanelPaint(object? sender, PaintEventArgs e)
         {
             if (HasInteriorBorder)
             {
                 e.Graphics.DrawBorderWithBrush(
                             GetInteriorBorderColor().GetColor(this).AsBrush,
                             e.ClientRectangle,
-                            GetRightPanelBorder(TabsAlignment));
+                            GetSidePanelBorder(TabsAlignment));
             }
         }
 
@@ -1885,17 +1943,19 @@ namespace Alternet.UI
         /// Updates the layout and properties of the buttons in the right panel
         /// based on the current state of the control.
         /// </summary>
-        protected virtual void UpdateRightPanelButtons()
+        protected virtual void UpdateSidePanelButtons()
         {
             switch (tabAlignment)
             {
                 case TabAlignment.Top:
                 case TabAlignment.Bottom:
                     rightPanel.Layout = LayoutStyle.Horizontal;
+                    leftPanel.Layout = LayoutStyle.Horizontal;
                     break;
                 case TabAlignment.Left:
                 case TabAlignment.Right:
                     rightPanel.Layout = LayoutStyle.Vertical;
+                    leftPanel.Layout = LayoutStyle.Vertical;
                     break;
             }
         }

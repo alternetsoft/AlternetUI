@@ -124,6 +124,25 @@ namespace ControlsSample
                     tabControl.HasTabListButton = !tabControl.HasTabListButton;
                 });
 
+                var addButtonsToRightPanel = this.ContextMenuStrip.Add("Toggle Left Panel Buttons", () =>
+                {
+                    var p = tabControl.HeaderControl.LeftPanel;
+
+                    if (p.HasChildren)
+                    {
+                        p.RemoveAndDisposeChildren();
+                        p.Visible = false;
+                        return;
+                    }
+
+                    var buttonLeft = tabControl.HeaderControl
+                    .AddLeftPanelButton(KnownSvgImages.ImgAngleLeft, () => App.Log("Left button clicked"));
+                    var buttonRight = tabControl.HeaderControl
+                    .AddLeftPanelButton(KnownSvgImages.ImgAngleRight, () => App.Log("Right button clicked"));
+
+                    p.Visible = true;
+                });
+
                 tabControl.MinHeight = 300;
                 tabControl.HasCloseButton = true;
                 tabControl.HasTabListButton = true;
