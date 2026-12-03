@@ -1,3 +1,57 @@
+# 1.2.5 (2026 December 3)
+
+- Add side panel buttons to CardPanelHeader.
+- SplittedContentView: Make splitter resize cursor configurable.
+- Fix WebBrowser startup URL initialization.
+- XCalendar: improve mouse wheel scrolling.
+- RepeatPatternPicker: Use PopupWindow as excluded dates edit.
+- Enhance date collection editor layouts.
+- Use thin scrollbars in XCalendar.
+- StatusBar: Fix regfression BackColor not painted.
+- MAUI: Improve ControlView painting speed.
+- Add MobileAppHeaderBar with an app button, title label, and click event.
+- Skip painting children outside the client area.
+- Add BaseDictionary constructor overloads.
+- Expose tab list button on TabControl.
+- Add tab list button to card panel header and tab control.
+- Add ControlSet count and alignment helpers.
+- Speed up invalidate on MAUI platform.
+- AnimationPlayer: Clamp frame intervals to at least 30.
+- Add FixedPaneSize change events to SplittedContentView
+- Optimize RepeatPatternPicker painting speed.
+- TabControl: Add ShowHeaderButtonBorders to toggle header button borders and suppress interior border painting.
+- Make ShowDropDownMenu public, and schedule menu display and its cancellation event as an idle task.
+- Different fixes and improvements in CalendarItemPicker.
+- TransparentPanel: Add ForceBorder and ForceBackground properties to control border and background painting separately.
+- ControlView: do not repaint control if it is in updates.
+- Improve calendar category and status pickers behavior.
+- Add Clear button support to drawing resource picker.
+- SplittedContentView: Fix exception and optimize.
+- Fix exception when AllowDrop is set true multiple times.
+- SpeedButton: Expose a hovered SVG image and propagate the control's visual state to its drawable.
+- PictureBox: Expose a hovered SVG image and render the disabled visual state when the control is disabled.
+- Maui: great speed up in context menu showing.
+- ListControlItem: Make accent marker drawing overridable.
+- ListControlItem: Change accent marker width and color.
+- WindowSearchForMembers: Fix delays when search crtieria is changed.
+- WindowSearchForMembers: Fix member icons.
+- RichToolTipTemplate: Fix layout when image with text and no title.
+- CalendarHeader: Update calendar month and year picker themes.
+- SplittedContentView: Allow the splitter to be hidden and layout rebuilds to be deferred with SuspendLayout and ResumeLayout.
+- Update vsix to support latest available Visual Studio version.
+
+---
+
+# 1.2.4 (2026 November 29)
+
+- Demo: Add animated tab button in TabControl sample.
+- PanelMultilineTextBox: Expose toolbar buttons and replace file click events with handleable request events.
+- PanelMultilineTextBox: Implement default behavior for new, file open and save requests.
+- MultilineTextBox: Add methods to open and save text files using standard file dialogs.
+- CommonDialog: Dispatch the acceptance callback via Post after the dialog returns a successful result.
+- SplittedContentView: Improve splitter drag and hover behavior.
+
+---
 
 # 1.2.3 (2026 November 28)
 
