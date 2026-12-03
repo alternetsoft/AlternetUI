@@ -14,7 +14,7 @@ namespace Alternet.UI
     /// properties in a user-friendly manner.
     /// </summary>
     [ControlCategory(KnownControlCategory.DateTime)]
-    public partial class CalendarItemPicker : HiddenBorder
+    public partial class CalendarItemPicker : TransparentPanel
     {
         /// <summary>
         /// Represents the default images used in the <see cref="CalendarItemPicker"/> control.
