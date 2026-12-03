@@ -65,7 +65,7 @@ namespace Alternet.Drawing.Printing
             var info = new SKImageInfo(pageWidthPx, pageHeightPx, SKColorType.Bgra8888, SKAlphaType.Premul);
             var bitmap = new SKBitmap(info);
 
-            graphics = new SkiaGraphics(bitmap);
+            graphics = SkiaGraphics.Create(bitmap);
             canvas = graphics.Canvas;
 
             float scaleX = (float)printerPpiX / 96f;

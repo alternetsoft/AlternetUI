@@ -599,7 +599,7 @@ namespace Alternet.Drawing
         /// <returns></returns>
         public static SkiaGraphics CreateSkiaGraphicsOnCanvas(SKCanvas canvas, float scaleFactor)
         {
-            var graphics = new Drawing.SkiaGraphics(canvas);
+            var graphics = Drawing.SkiaGraphics.Create(canvas);
 
             graphics.OriginalScaleFactor = scaleFactor;
             graphics.UseUnscaledDrawImage = true;
@@ -703,7 +703,7 @@ namespace Alternet.Drawing
         /// <returns></returns>
         public static SkiaGraphics CreateBitmapCanvas(SKBitmap bitmap, float scaleFactor)
         {
-            var result = new SkiaGraphics(bitmap);
+            var result = SkiaGraphics.Create(bitmap);
             result.OriginalScaleFactor = scaleFactor;
             result.Canvas.Scale(scaleFactor);
             return result;

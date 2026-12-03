@@ -782,7 +782,7 @@ namespace Alternet.UI
 
                 if (graphics is null)
                 {
-                    graphics = new(dc);
+                    graphics = SkiaGraphics.Create(dc);
                 }
                 else
                 {

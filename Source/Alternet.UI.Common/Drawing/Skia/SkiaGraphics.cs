@@ -19,6 +19,22 @@ namespace Alternet.Drawing
     /// </summary>
     public partial class SkiaGraphics : Graphics
     {
+        /// <summary>
+        /// Gets or sets an override function that creates a new instance of the <see cref="SkiaGraphics"/>
+        /// class on the specified bitmap. This function is called from <see cref="Create(SKBitmap)"/> method,
+        /// which is used by the library to create a new instance of the <see cref="SkiaGraphics"/>
+        /// class on the specified bitmap.
+        /// </summary>
+        public static Func<SKBitmap, SkiaGraphics>? CreateOnBitmapOverride;
+
+        /// <summary>
+        /// Gets or sets an override function that creates a new instance of the <see cref="SkiaGraphics"/>
+        /// class on the specified canvas. This function is called from <see cref="Create(SKCanvas)"/> method,
+        /// which is used by the library to create a new instance of the <see cref="SkiaGraphics"/>
+        /// class on the specified canvas.
+        /// </summary>
+        public static Func<SKCanvas, SkiaGraphics>? CreateOnCanvasOverride;
+
         private bool ignoreSetHandlerTransform;
         private SKCanvas canvas;
         private SKBitmap? bitmap;
@@ -31,18 +47,21 @@ namespace Alternet.Drawing
 
         /// <summary>
         /// Initializes a new instance of the <see cref="SkiaGraphics"/> class.
+        /// This constructor is protected, use <see cref="Create()"/> method to create
+        /// a new instance of the <see cref="SkiaGraphics"/> class.
         /// </summary>
-        public SkiaGraphics()
+        protected SkiaGraphics()
         {
             canvas = SkiaHelper.NullCanvas;
         }
 
         /// <summary>
         /// Initializes a new instance of the <see cref="SkiaGraphics"/> class
-        /// on the specified bitmap.
+        /// on the specified bitmap. This constructor is protected,
+        /// use <see cref="Create(SKBitmap)"/> method to create a new instance of the <see cref="SkiaGraphics"/> class.
         /// </summary>
         /// <param name="bitmap"><see cref="SKBitmap"/> where drawing will be performed.</param>
-        public SkiaGraphics(SKBitmap bitmap)
+        protected SkiaGraphics(SKBitmap bitmap)
         {
             this.bitmap = bitmap;
             canvas = new SKCanvas(bitmap);
@@ -50,12 +69,46 @@ namespace Alternet.Drawing
 
         /// <summary>
         /// Initializes a new instance of the <see cref="SkiaGraphics"/> class
-        /// on the specified <see cref="SKCanvas"/>.
+        /// on the specified <see cref="SKCanvas"/>. This constructor is protected,
+        /// use <see cref="Create(SKCanvas)"/> method to create a new instance of the <see cref="SkiaGraphics"/> class.
         /// </summary>
         /// <param name="canvas"><see cref="SKCanvas"/> where painting will be performed.</param>
-        public SkiaGraphics(SKCanvas canvas)
+        protected SkiaGraphics(SKCanvas canvas)
         {
             this.canvas = canvas;
+        }
+
+        /// <summary>
+        /// Creates a new instance of the <see cref="SkiaGraphics"/> class on the specified bitmap.
+        /// </summary>
+        /// <param name="bitmap"><see cref="SKBitmap"/> where drawing will be performed.</param>
+        /// <returns>A new instance of the <see cref="SkiaGraphics"/> class.</returns>
+        public static SkiaGraphics Create(SKBitmap bitmap)
+        {
+            if (CreateOnBitmapOverride is not null)
+                return CreateOnBitmapOverride(bitmap);
+            return new SkiaGraphics(bitmap);
+        }
+
+        /// <summary>
+        /// Creates a new instance of the <see cref="SkiaGraphics"/> class on the specified canvas.
+        /// </summary>
+        /// <param name="canvas"><see cref="SKCanvas"/> where painting will be performed.</param>
+        /// <returns>A new instance of the <see cref="SkiaGraphics"/> class.</returns>
+        public static SkiaGraphics Create(SKCanvas canvas)
+        {
+            if (CreateOnCanvasOverride is not null)
+                return CreateOnCanvasOverride(canvas);
+            return new SkiaGraphics(canvas);
+        }
+
+        /// <summary>
+        /// Creates a new instance of the <see cref="SkiaGraphics"/> class on an empty canvas.
+        /// </summary>
+        /// <returns>A new instance of the <see cref="SkiaGraphics"/> class.</returns>
+        public static SkiaGraphics Create()
+        {
+            return new SkiaGraphics();
         }
 
         /// <inheritdoc/>

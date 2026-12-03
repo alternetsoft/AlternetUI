@@ -424,7 +424,7 @@ namespace Alternet.UI
         {
             SKBitmap bitmap = new();
             SKCanvas canvas = new(bitmap);
-            return new SkiaGraphics(canvas);
+            return SkiaGraphics.Create(canvas);
         }
 
         public virtual bool EnableTouchEvents(TouchEventsMask flag)
