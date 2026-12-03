@@ -12,7 +12,7 @@ namespace Alternet.UI
     /// Represents a control that allows users to select a repeat pattern for an event or task.
     /// </summary>
     [ControlCategory(KnownControlCategory.DateTime)]
-    public partial class RepeatPatternPicker : HiddenBorder, IReadOnlyProperty
+    public partial class RepeatPatternPicker : TransparentPanel, IReadOnlyProperty
     {
         /// <summary>
         /// Gets or sets the default minimum margin between child controls
@@ -48,7 +48,7 @@ namespace Alternet.UI
         private readonly GenericSectionPanel intervalPanel = new();
         private readonly LinkLabel editExcludedDatesLinkLabel = new(Localized.CalendarItemLabelExcludeDates);
         private readonly GenericControlAndImage<DatePicker> startPicker = new(KnownSvgImages.ImgCalendar);
-        private readonly SectionPanel seriesPatternPanel = new(CommonStrings.Default.SeriesPattern);      
+        private readonly GenericSectionPanel seriesPatternPanel = new(CommonStrings.Default.SeriesPattern);      
         private readonly GenericSectionPanel seriesRangePanel = new(CommonStrings.Default.SeriesRange);
         private readonly TransparentPanel endDatePanel = new ();
         private readonly GenericControlAndLabel<DatePicker, Label> untilDatePicker = new();
@@ -56,8 +56,8 @@ namespace Alternet.UI
         private readonly XRadioButtonAndSuffix untilRadioButton;
         private readonly XRadioButtonAndSuffix endsAfterOccurrenceRadioButton;
         private readonly XIntPickerWithLabels occurrencePicker = new();
-
-        private readonly TabControl tabControl = new();
+        private readonly CardPanelHeader seriesPatternHeader = new();
+        private readonly XCardPanel seriesPatternCardPanel = new();
         private readonly DailyPatternPicker dailyPicker;
         private readonly WeeklyPatternPicker weeklyPicker;
         private readonly MonthlyPatternPicker monthlyPicker;
@@ -144,19 +144,26 @@ namespace Alternet.UI
             monthlyPicker = CreateMonthlyPatternPicker();
             yearlyPicker = CreateYearlyPatternPicker();
 
-            tabControl.ActiveTabHasBorder = true;
-            tabControl.TabHasBorder = true;
-            tabControl.HasInteriorBorder = false;
-            tabControl.ActiveTabTheme = SpeedButton.KnownTheme.CheckBorder;
-            tabControl.TabTheme = SpeedButton.KnownTheme.Default;
-            
+            seriesPatternHeader.ActiveTabHasBorder = true;
+            seriesPatternHeader.TabHasBorder = true;
+            seriesPatternHeader.HasInteriorBorder = false;
+            seriesPatternHeader.ActiveTabTheme = SpeedButton.KnownTheme.CheckBorder;
+            seriesPatternHeader.TabTheme = SpeedButton.KnownTheme.Default;
+            seriesPatternHeader.CardPanel = seriesPatternCardPanel;
+
             seriesRangePanel.Visible = false;
 
-            tabControl.Add(GetLocalizedText(ScheduleRepeatPattern.Once), oncePicker);
-            tabControl.Add(GetLocalizedText(ScheduleRepeatPattern.Daily), dailyPicker);
-            tabControl.Add(GetLocalizedText(ScheduleRepeatPattern.Weekly), weeklyPicker);
-            tabControl.Add(GetLocalizedText(ScheduleRepeatPattern.Monthly), monthlyPicker);
-            tabControl.Add(GetLocalizedText(ScheduleRepeatPattern.Yearly), yearlyPicker);
+            void AddPage(string title, GenericControl control)
+            {
+                var index = seriesPatternCardPanel.Add(title, control);
+                seriesPatternHeader.Add(title, seriesPatternCardPanel[index].UniqueId);
+            }
+
+            AddPage(GetLocalizedText(ScheduleRepeatPattern.Once), oncePicker);
+            AddPage(GetLocalizedText(ScheduleRepeatPattern.Daily), dailyPicker);
+            AddPage(GetLocalizedText(ScheduleRepeatPattern.Weekly), weeklyPicker);
+            AddPage(GetLocalizedText(ScheduleRepeatPattern.Monthly), monthlyPicker);
+            AddPage(GetLocalizedText(ScheduleRepeatPattern.Yearly), yearlyPicker);
 
             HasBorder = false;
 
@@ -164,13 +171,14 @@ namespace Alternet.UI
             editExcludedDatesLinkLabel.Parent = seriesRangePanel;
             editExcludedDatesLinkLabel.LinkClicked += OnEditExcludedDatesLinkLabelClick;
 
-            tabControl.Parent = seriesPatternPanel;
+            seriesPatternHeader.Parent = seriesPatternPanel;
+            seriesPatternCardPanel.Parent = seriesPatternPanel;
 
             seriesPatternPanel.Parent = this;
             intervalPanel.Parent = this;
             seriesRangePanel.Parent = this;
 
-            tabControl.SelectedIndexChanged += OnTabControlSelectedIndexChanged;
+            seriesPatternHeader.TabClick += OnTabControlSelectedIndexChanged;
 
             DateFormat = DefaultDateFormat;
 
@@ -212,7 +220,7 @@ namespace Alternet.UI
                 untilRadioButton.MainControl.ReadOnly = readOnly;
                 endsAfterOccurrenceRadioButton.MainControl.ReadOnly = readOnly;
                 occurrencePicker.IntPicker.ReadOnly = readOnly;
-                tabControl.ReadOnly = readOnly;
+                seriesPatternHeader.ReadOnly = readOnly;
             }
         }
 
@@ -246,7 +254,7 @@ namespace Alternet.UI
         /// Gets the panel which contains the <see cref="TabControl"/> used for selecting the repeat pattern.
         /// </summary>
         [Browsable(false)]
-        public SectionPanel SeriesPatternPanel => seriesPatternPanel;
+        public GenericSectionPanel SeriesPatternPanel => seriesPatternPanel;
 
         /// <summary>
         /// Gets or sets a value indicating whether the collapse buttons
@@ -272,7 +280,7 @@ namespace Alternet.UI
         /// Its pages contain controls for selecting specific repeat pattern rules.
         /// </summary>
         [Browsable(false)]
-        public TabControl SeriesTabControl => tabControl;
+        public CardPanelHeader SeriesPatternHeader => seriesPatternHeader;
 
         /// <summary>
         /// Gets the start date panel which contains controls for specifying
@@ -517,7 +525,7 @@ namespace Alternet.UI
                 DoInsideUpdateAndLayout(() =>
                 {
                     var tabIndex = (int)SelectedPattern;
-                    tabControl.SelectedIndex = tabIndex;
+                    seriesPatternHeader.SelectedTabIndex = tabIndex;
 
                     startPicker.MainControl.AsDateOnly = data.ValidFromDate;
                     untilDatePicker.MainControl.AsDateOnly = data.ValidToDate;
@@ -590,7 +598,7 @@ namespace Alternet.UI
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         protected virtual void OnTabControlSelectedIndexChanged(object? sender, EventArgs e)
         {
-            var index = tabControl.SelectedIndex;
+            var index = seriesPatternHeader.SelectedTabIndex;
 
             var newPattern = ScheduleRepeatPattern.Once;
 
