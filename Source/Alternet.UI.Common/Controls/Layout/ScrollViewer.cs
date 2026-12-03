@@ -65,6 +65,12 @@ namespace Alternet.UI
         }
 
         /// <summary>
+        /// Gets the control that is currently being scrolled within the scroll viewer.
+        /// </summary>
+        [Browsable(false)]
+        public AbstractControl? ScrolledControl => FirstContentChild;
+
+        /// <summary>
         /// Gets the first child control within the scroll container, which can be used
         /// to determine the current scroll position and the layout of the content.
         /// </summary>

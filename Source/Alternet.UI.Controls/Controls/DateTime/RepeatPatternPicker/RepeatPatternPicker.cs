@@ -479,8 +479,7 @@ namespace Alternet.UI
                 popup.AfterHide -= OnPopupAfterHide;
                 popup.AfterHide += OnPopupAfterHide;
 
-                popup.MinimumSize = (350, 450);
-                popup.MainControl.MinimumSize = 0;
+                popup.MinimumSize = popup.MainControl.MinimumSize + (0, 50);
 
                 popup.BottomToolBarPanel.Visible = false;
                 popup.MainControl.ButtonClose.ClickAction = () =>

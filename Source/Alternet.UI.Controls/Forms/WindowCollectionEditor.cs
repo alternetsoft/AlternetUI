@@ -1054,7 +1054,12 @@ namespace Alternet.UI
             : base()
         {
             MoveItemEditorToBottomPanel();
-            MinimumSize = 350;
+            var calendarSize = ItemEditor.ScrolledControl?.GetPreferredSize() ?? (300, 320);
+
+            MainPanel.BottomPanelHeight = calendarSize.Height;
+            MainPanel.RightPanelWidth = calendarSize.Width;
+
+            MinimumSize = (calendarSize.Width, calendarSize.Height + 200);
             Visible = true;
         }
 
@@ -1072,14 +1077,6 @@ namespace Alternet.UI
         protected override void OnSizeChanged(EventArgs e)
         {
             base.OnSizeChanged(e);
-
-            Post(() =>
-            {
-                if (MainPanel.BottomVisible)
-                    MainPanel.BottomPanelHeight = Size.Height / 2;
-                else if (MainPanel.RightVisible)
-                    MainPanel.RightPanelWidth = Size.Width / 2;
-            });
         }
 
         /// <inheritdoc/>
