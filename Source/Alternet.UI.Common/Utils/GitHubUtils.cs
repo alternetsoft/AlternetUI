@@ -74,7 +74,7 @@ namespace Alternet.UI
                     }
 
                     var json = await response.Content.ReadAsStringAsync();
-                    var commits = JsonDocument.Parse(json).RootElement;
+                    var commits = JsonElement.Parse(json);
 
                     if (commits.GetArrayLength() == 0)
                         break;
@@ -112,7 +112,7 @@ namespace Alternet.UI
         public static void ShowCommitsForAlternetUI()
         {
             DialogFactory.AskByteAsync(
-                "Number of days to look back",
+                "Days to look back",
                 (days) =>
                 {
                     DialogFactory.AskTextAsync(
@@ -154,12 +154,16 @@ namespace Alternet.UI
         }
 
         /// <summary>
-        /// Retrieves a formatted string containing commit information for the AlternetUI repository from the past
+        /// Retrieves a formatted string containing commit information
+        /// for the AlternetUI repository from the past
         /// specified number of days.
         /// </summary>
-        /// <param name="days">The number of days in the past to include commits. Must be a positive integer.</param>
-        /// <param name="branch">The name of the branch to filter commits by. If null, the default branch is used.</param>
-        /// <returns>A string containing the commit details for the specified time period and branch. The string will be empty if
+        /// <param name="days">The number of days in the past to include commits.
+        /// Must be a positive integer.</param>
+        /// <param name="branch">The name of the branch to filter commits by.
+        /// If null, the default branch is used.</param>
+        /// <returns>A string containing the commit details for the specified
+        /// time period and branch. The string will be empty if
         /// no commits are found.</returns>
         public static async Task<string> GetCommitsForAlternetUI(int days, string? branch = null)
         {
@@ -176,13 +180,17 @@ namespace Alternet.UI
         }
 
         /// <summary>
-        /// Saves the commit history for the AlternetUI repository from the past specified number of days to a
+        /// Saves the commit history for the AlternetUI repository from
+        /// the past specified number of days to a
         /// timestamped text file in the current folder.
         /// </summary>
         /// <remarks>The file will be overwritten if a file with the same name already exists.</remarks>
-        /// <param name="days">The number of days in the past from which to retrieve commit history. Must be a positive integer.</param>
-        /// <param name="branch">The name of the branch to retrieve commits from. If null, the default branch is used.</param>
-        /// <returns>The file path of the saved commit history text file. The file will be created in the current folder
+        /// <param name="days">The number of days in the past from which to retrieve commit history.
+        /// Must be a positive integer.</param>
+        /// <param name="branch">The name of the branch to retrieve commits from.
+        /// If null, the default branch is used.</param>
+        /// <returns>The file path of the saved commit history text file.
+        /// The file will be created in the current folder
         /// with a name in the format "AlternetUI_Commits_yyyyMMdd_HHmmss.txt".</returns>
         public static string SaveAlternetUICommitsToFile(int days, string? branch = null)
         {

@@ -5,6 +5,7 @@ using System.Diagnostics;
 using System.Linq;
 using System.Text;
 
+using Alternet.UI;
 using Alternet.Drawing;
 
 using SkiaSharp;
@@ -16,6 +17,43 @@ namespace Alternet.UI.Tests
     /// </summary>
     public static class Tests
     {
+        internal static string LoremIpsumVerySmall = "I see a sky with clouds.";
+
+        internal static string LoremIpsum = LoremIpsumSmall +
+StringUtils.DoubleNewLine +
+"The map she carried was drawn entirely in nonsense, but somehow it felt correct. " +
+"It pulsed faintly in her hands, humming with ink made from stolen dreams and marmalade." +
+StringUtils.DoubleNewLine +
+"“Left is usually right,” said the rabbit-shaped shadow, bowing courteously. " +
+"“Unless, of course, you're upside-down.”" +
+StringUtils.DoubleNewLine +
+"And so, with a smile too wide for logic, she stepped forward—into a world where clocks " +
+"melted politely and hats outgrew heads.";
+
+        /// <summary>
+        /// A sample text used for testing purposes.
+        /// It is a whimsical and imaginative passage that describes a girl tiptoeing across checkerboard
+        /// moss beneath a sky stitched with teacup clouds. The text is intended to be used in various
+        /// test scenarios, such as displaying messages, tooltips,
+        /// or other UI elements that require sample content.
+        /// </summary>
+        internal static string LoremIpsumSmall =
+            "Beneath a sky stitched with teacup clouds, the girl tiptoed across checkerboard moss. " +
+            "Each step made a peculiar sound—like libraries whispering to mushrooms. " +
+            "Trees bent inward to eavesdrop, their leaves rustling riddles only crickets could decipher.";
+
+        /// <summary>
+        /// Test method for the internal purposes.
+        /// </summary>
+        [Conditional("DEBUG")]
+        public static void TestWindowWithMessageAndButton()
+        {
+            WindowWithMessageAndButton.ShowDialog("This is title", LoremIpsum,
+                (d) =>
+                {
+                }, WindowWithMessageAndButton.DialogFlags.None);
+        }
+
         /// <summary>
         /// Test method for the internal purposes.
         /// </summary>

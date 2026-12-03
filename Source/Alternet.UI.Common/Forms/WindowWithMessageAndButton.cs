@@ -38,9 +38,32 @@ namespace Alternet.UI
         /// <summary>
         /// Initializes a new instance of the <see cref="WindowWithMessageAndButton"/> class.
         /// </summary>
-        public WindowWithMessageAndButton(string title, string details)
+        public WindowWithMessageAndButton(string title, string details, DialogFlags flags = DialogFlags.None)
         {
-            InitializeControls(title, details);
+            InitializeControls(title, details, flags);
+        }
+
+        /// <summary>
+        /// Enumerates flags that can be used to customize the behavior of
+        /// the <see cref="WindowWithMessageAndButton"/> dialog window.
+        /// </summary>
+        [Flags]
+        public enum DialogFlags
+        {
+            /// <summary>
+            /// Represents a value indicating that no specific option is selected.
+            /// </summary>
+            None = 0,
+
+            /// <summary>
+            /// Specifies that the text may contain new line characters.
+            /// </summary>
+            NewLineChars = 1,
+
+            /// <summary>
+            /// Specifies that the text can contain HTML bold tags.
+            /// </summary>
+            BoldTags = 2,
         }
 
         /// <summary>
@@ -61,7 +84,7 @@ namespace Alternet.UI
         /// <summary>
         /// Displays a dialog window with the specified title and details.
         /// If you need to show a non-modal window, use
-        /// <see cref="ShowWindow(string, string, Action{WindowWithMessageAndButton}?)"/> instead.
+        /// <see cref="ShowWindow(string, string, Action{WindowWithMessageAndButton}?, DialogFlags)"/> instead.
         /// </summary>
         /// <remarks>This method creates a dialog window and displays it asynchronously.
         /// The dialog is disposed of automatically after it is closed.
@@ -71,9 +94,14 @@ namespace Alternet.UI
         /// <param name="details">The details or message to display in the dialog window.
         /// Cannot be null or empty.</param>
         /// <param name="onCreate">The action to perform with the window instance after it is created.</param>
-        public static void ShowDialog(string title, string details, Action<WindowWithMessageAndButton>? onCreate = null)
+        /// <param name="flags">The flags to customize the behavior of the window.</param>
+        public static void ShowDialog(
+            string title,
+            string details,
+            Action<WindowWithMessageAndButton>? onCreate = null,
+            DialogFlags flags = DialogFlags.None)
         {
-            var window = new WindowWithMessageAndButton(title, details);
+            var window = new WindowWithMessageAndButton(title, details, flags);
             onCreate?.Invoke(window);
             window.ShowDialogAsync(null, (result) =>
             {
@@ -84,15 +112,20 @@ namespace Alternet.UI
         /// <summary>
         /// Displays a non-modal window with the specified title and details.
         /// If you need to show a modal dialog, use
-        /// <see cref="ShowDialog(string, string, Action{WindowWithMessageAndButton}?)"/> instead.
+        /// <see cref="ShowDialog(string, string, Action{WindowWithMessageAndButton}?, DialogFlags)"/> instead.
         /// </summary>
         /// <param name="title">The title of the dialog window. Cannot be null or empty.</param>
         /// <param name="details">The details or message to display in the dialog window.
         /// Cannot be null or empty.</param>
         /// <param name="onCreate">The action to perform with the window instance after it is created.</param>
-        public static void ShowWindow(string title, string details, Action<WindowWithMessageAndButton>? onCreate = null)
+        /// <param name="flags">The flags to customize the behavior of the window.</param>
+        public static void ShowWindow(
+            string title,
+            string details,
+            Action<WindowWithMessageAndButton>? onCreate = null,
+            DialogFlags flags = DialogFlags.None)
         {
-            var window = new WindowWithMessageAndButton(title, details);
+            var window = new WindowWithMessageAndButton(title, details, flags);
             onCreate?.Invoke(window);
             window.Show();
         }
@@ -108,7 +141,8 @@ namespace Alternet.UI
         /// <param name="details">The text to display in the read-only
         /// details section of the window.</param>
         /// <param name="title">The text to display in title of the window.</param>
-        protected virtual void InitializeControls(string title, string details)
+        /// <param name="flags">The flags to customize the behavior of the window.</param>
+        protected virtual void InitializeControls(string title, string details, DialogFlags flags = DialogFlags.None)
         {
             BeginInit();
             Title = title;
@@ -127,6 +161,20 @@ namespace Alternet.UI
             var strings = StringUtils.Split(details);
             var root = new TreeViewRootItem();
             root.AddStrings(strings);
+
+            if (flags.HasFlag(DialogFlags.BoldTags) || flags.HasFlag(DialogFlags.NewLineChars))
+            {
+                foreach(var item in root.Items)
+                {
+                    var labelFlags = item.LabelFlags;
+
+                    if (flags.HasFlag(DialogFlags.BoldTags))
+                         labelFlags |= Drawing.DrawLabelFlags.TextHasBold;
+                    if (flags.HasFlag(DialogFlags.NewLineChars))
+                        labelFlags |= Drawing.DrawLabelFlags.TextHasNewLineChars;
+                    item.LabelFlags = labelFlags;
+                }
+            }
 
             detailsView.RootItem = root;
             detailsView.Parent = border;
