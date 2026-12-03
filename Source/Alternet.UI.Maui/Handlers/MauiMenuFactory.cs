@@ -48,8 +48,6 @@ namespace Alternet.Maui
 
             var view = UI.ControlView.GetContainer(control);
 
-            var sizeOk = control.Size >= MinContainerSizeForMenu;
-
             if (view is null)
             {
                 menu.ShowInsideControl(container: control, source: menu.RelatedControl, pos, onClose);

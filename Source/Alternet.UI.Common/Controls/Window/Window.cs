@@ -1802,6 +1802,23 @@ namespace Alternet.UI
         }
 
         /// <summary>
+        /// Resets the window's background and foreground colors to their default values.
+        /// </summary>
+        public virtual void ResetColors()
+        {
+            if (DisposingOrDisposed)
+                return;
+
+            DoInsideUpdate(() =>
+            {
+                ParentBackColor = false;
+                ParentForeColor = false;
+                BackgroundColor = DefaultColors.WindowBackColor;
+                ForegroundColor = DefaultColors.WindowForeColor;
+            });
+        }
+
+        /// <summary>
         /// Sets the menu for the control and optionally performs a layout update.
         /// </summary>
         /// <remarks>If the control is in a disposing or disposed state, this method does nothing.
@@ -2340,7 +2357,7 @@ namespace Alternet.UI
             base.OnSystemColorsChanged(e);
             if (AutoUpdateColors)
             {
-                InitializeColors();
+                ResetColors();
             }
 
             InflateAndDeflateSize();
@@ -2380,7 +2397,7 @@ namespace Alternet.UI
                 OwnerChanged?.Invoke(this, EventArgs.Empty);
             };
 
-            InitializeColors();
+            ResetColors();
 
             if (windowKind != WindowKind.Control)
                 App.Current.RegisterWindow(this);
@@ -2388,14 +2405,6 @@ namespace Alternet.UI
             Bounds = GetDefaultBounds();
 
             CanSelect = true;
-        }
-
-        private void InitializeColors()
-        {
-            if (DisposingOrDisposed)
-                return;
-            BackColor = DefaultColors.WindowBackColor.GetColor();
-            ForeColor = DefaultColors.WindowForeColor.GetColor();
         }
 
         private void InflateAndDeflateSize()

@@ -269,11 +269,11 @@ namespace Alternet.UI
                     y += visualItem.Y;
                 }
                 else
-                if(item is Microsoft.Maui.Controls.Window window)
-                {
-                    x += window.X;
-                    y += window.Y;
-                }
+                    if (item is Microsoft.Maui.Controls.Window window)
+                    {
+                        x += window.X;
+                        y += window.Y;
+                    }
             }
 
             return new((Coord)x, (Coord)y);
@@ -597,6 +597,49 @@ namespace Alternet.UI
         }
 
         /// <summary>
+        /// Gets the root view of the specified page.
+        /// </summary>
+        /// <param name="page">The page to get the root view from.</param>
+        /// <returns>The root view of the page, or null if not found.</returns>
+        public static View? GetRootView(Page? page)
+        {
+            if (page is null)
+                return null;
+            if (page is ContentPage contentPage)
+            {
+                View? rootView = contentPage.Content;
+                return rootView;
+            }
+            if (page is NavigationPage navPage)
+            {
+                Page currentPage = navPage.CurrentPage;
+                View? rootView = GetRootView(currentPage);
+                return rootView;
+            }
+
+            if (page is Shell shell)
+            {
+                Page currentPage = shell.CurrentPage;
+                View? rootView = GetRootView(currentPage);
+                return rootView;
+            }
+
+            return null;
+        }
+
+        /// <summary>
+        /// Gets the root view of the first window in the application.
+        /// </summary>
+        /// <returns>The root view of the first window, or null if no windows are available.</returns>
+        public static View? GetRootView()
+        {
+            var firstWindow = MauiUtils.FirstWindow;
+            var page = firstWindow?.Page;
+            View? rootView = GetRootView(page);
+            return rootView;
+        }
+
+        /// <summary>
         /// Gets device platform.
         /// </summary>
         /// <returns></returns>
@@ -723,6 +766,12 @@ namespace Alternet.UI
             {
                 if (parent is T typedParent)
                     result = typedParent;
+            }
+
+            if (result is null)
+            {
+                if(view is T typedView)
+                    result = typedView;
             }
 
             return result;
@@ -1044,7 +1093,10 @@ namespace Alternet.UI
         /// <param name="control">The control.</param>
         /// <param name="indirectParent">The indirect parent view of the control.</param>
         /// <returns></returns>
-        public static PointD GetAbsolutePositionInParent(PointD position, AbstractControl? control, VisualElement indirectParent)
+        public static PointD GetAbsolutePositionInParent(
+            PointD position,
+            AbstractControl? control,
+            VisualElement indirectParent)
         {
             PointD absolutePos = PointD.Empty;
             PointD containerPos;
@@ -1164,6 +1216,130 @@ namespace Alternet.UI
             }
 
             return result;
+        }
+
+        /// <summary>
+        /// Displays a popup window aligned to the specified view, if supported.
+        /// </summary>
+        /// <param name="popupWindow">The popup window to display.</param>
+        /// <param name="view">The view to which the popup window should be aligned.</param>
+        /// <param name="align">The alignment of the popup window relative to the view.</param>
+        /// <returns>True if the popup window was successfully displayed; otherwise, false.</returns>
+        public static bool ShowPopupWindow(
+            BasePopupWindow popupWindow,
+            View? view,
+            HVDropDownAlignment? align = null)
+        {
+            return Internal();
+
+            bool Internal()
+            {
+                popupWindow.ResetColors();
+
+                align ??= HVDropDownAlignment.Center;
+
+                var controlView = GetControlView(view);
+
+                var absLayout = GetTopAbsoluteLayout(view);
+
+                if (absLayout is not null)
+                {
+                    var cc = ControlView.IsDark ? ContextMenuUnderlayColorDark : ContextMenuUnderlayColorLight;
+                    var child = new Alternet.Maui.PopupWindowContainerView();
+
+                    child.IsVisible = false;
+                    child.BackgroundColor = cc.ToMaui();
+
+                    var panel = new Alternet.UI.Panel();
+                    panel.IgnoreLayout = true;
+                    panel.Layout = LayoutStyle.None;
+                    panel.VisualStatesOverride = VisualControlStates.None;
+
+                    child.Control = panel;
+
+                    child.Control.DebugIdentifier = "OverlayPanelForPopupWindow";
+                    child.Control.ParentBackColor = false;
+                    child.Control.BackColor = cc;
+
+                    FillAbsoluteLayout(child);
+
+                    child.ZIndex = int.MaxValue;
+
+                    absLayout.Children.Add(child);
+
+                    panel.Size = new SizeD(absLayout.Width, absLayout.Height);
+
+                    void ClosePopup()
+                    {
+                        child.IsVisible = false;
+                    }
+
+                    child.Control.MouseUp += (s, e) =>
+                    {
+                        ClosePopup();
+                    };
+
+                    child.Control.MouseDown += (s, e) =>
+                    {
+                        ClosePopup();
+                    };
+
+                    child.Control.AfterHide += (s, e) =>
+                    {
+                        ClosePopup();
+                    };
+
+                    child.Control.ChildVisibleChanged += (s, e) =>
+                    {
+                            ClosePopup();
+                    };
+
+                    ShowPopup(controlView ?? child, child, align.Value);
+
+                    child.IsVisible = true;
+
+                    if (child.Control is not null)
+                    {
+                    }
+
+                    return true;
+                }
+
+                if (controlView is not null)
+                {
+                    return ShowPopup(controlView, null, align.Value);
+                }
+                else
+                {
+                    return false;
+                }
+
+                bool ShowPopup(ControlView? controlView, ControlView? containerView, HVDropDownAlignment popupWindowPosition)
+                {
+                    if (controlView is null)
+                        return false;
+
+                    containerView ??= controlView;
+
+                    var selfContained = controlView == containerView;
+
+                    var c = controlView?.Control;
+
+                    if (c is null)
+                        return false;
+
+                    var container = containerView?.Control ?? c;
+
+                    if (popupWindowPosition.IsPositionUsed && !selfContained && absLayout is not null)
+                    {
+                        var pos = GetAbsolutePositionInParent(visualElement: controlView!, indirectParent: absLayout);
+                        popupWindowPosition = popupWindowPosition.Position.OffsetBy(pos);
+                    }
+
+                    popupWindow.ShowInsideControlAligned(container: container, align: popupWindowPosition);
+                    return true;
+                }
+            }
         }
 
         /// <summary>
@@ -1346,8 +1522,8 @@ namespace Alternet.UI
                     hostControl.ParentForeColor = false;
                     hostControl.Content.AutoUpdateColors = true;
                     hostControl.Content.AssignDefaultColors();
-                    hostControl.BackColor = hostControl.Content.BackColor;
-                    hostControl.ForeColor = hostControl.Content.ForeColor;
+                    hostControl.BackgroundColor = hostControl.Content.RealBackgroundColor;
+                    hostControl.ForegroundColor = hostControl.Content.RealForegroundColor;
 
                     ShowMenu(controlView ?? child, child, align.Value);
 
@@ -1419,8 +1595,8 @@ namespace Alternet.UI
         }
 
         /// <summary>
-        /// Searches the visual tree of the specified parent view and returns the first child view of the specified
-        /// type, if found.
+        /// Searches the visual tree of the specified parent view
+        /// and returns the first child view of the specified type, if found.
         /// </summary>
         /// <remarks>The search is performed recursively through the visual tree, including nested layouts
         /// and content views. Only the first matching child view is returned. If no child of the specified type is

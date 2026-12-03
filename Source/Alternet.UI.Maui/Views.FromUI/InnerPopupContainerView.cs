@@ -19,4 +19,17 @@ namespace Alternet.Maui
         {
         }
     }
+
+    /// <summary>
+    /// Represents the view container for a popup window within the user interface.
+    /// </summary>
+    public partial class PopupWindowContainerView : Alternet.UI.ControlView
+    {
+        /// <summary>
+        /// Initializes a new instance of the <see cref="PopupWindowContainerView"/> class.
+        /// </summary>
+        public PopupWindowContainerView()
+        {
+        }
+    }
 }

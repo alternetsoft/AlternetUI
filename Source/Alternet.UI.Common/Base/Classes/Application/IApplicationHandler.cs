@@ -27,31 +27,23 @@ namespace Alternet.UI
         /// <returns>An enumerable collection of font family names.</returns>
         IEnumerable<string> GetFontFamiliesNames();
 
-/*
         /// <summary>
-        /// Gets default font name.
+        /// Shows a popup window, if supported.
         /// </summary>
-        /// <returns>The name of the default font.</returns>
-        string GetDefaultFontName();
-        
-        /// <summary>
-        /// Gets default mono font name.
-        /// </summary>
-        /// <returns>The name of the default mono font.</returns>
-        string GetDefaultMonoFontName();
+        /// <param name="popupWindow">The popup window to be shown.</param>
+        /// <param name="ptOrigin">The origin point for the popup window.</param>
+        /// <param name="ptSize">The size of the area used to calculate the relative popup position.</param>
+        /// <param name="position">The optional horizontal and vertical alignment of the popup relative
+        /// to the area specified in <paramref name="ptOrigin"/> and <paramref name="ptSize"/>.
+        /// If <see langword="null"/>, the default alignment is used.</param>
+        /// <returns><see langword="true"/> if the popup was shown successfully;
+        /// otherwise, <see langword="false"/>.</returns>
+        bool ShowPopup(
+            BasePopupWindow popupWindow,
+            PointD? ptOrigin,
+            SizeD ptSize,
+            HVDropDownAlignment? position = null);
 
-        /// <summary>
-        /// Gets default font size.
-        /// </summary>
-        /// <returns>The size of the default font.</returns>
-        float GetDefaultFontSize();
-
-        /// <summary>
-        /// Gets default mono font size.
-        /// </summary>
-        /// <returns>The size of the default mono font.</returns>
-        float GetDefaultMonoFontSize();
-*/
         /// <summary>
         /// Gets whether the application is active, i.e. if one of its windows is currently in
         /// the foreground.

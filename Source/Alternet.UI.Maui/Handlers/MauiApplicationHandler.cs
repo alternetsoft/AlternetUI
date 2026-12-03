@@ -378,27 +378,14 @@ namespace Alternet.UI
         }
 
         /// <inheritdoc/>
-        public virtual string GetDefaultFontName()
+        public virtual bool ShowPopup(
+            BasePopupWindow popupWindow,
+            PointD? ptOrigin,
+            SizeD ptSize,
+            HVDropDownAlignment? position = null)
         {
-            return SkiaHelper.DefaultFontName;
-        }
-
-        /// <inheritdoc/>
-        public virtual string GetDefaultMonoFontName()
-        {
-            return SkiaHelper.DefaultMonoFontName;
-        }
-
-        /// <inheritdoc/>
-        public virtual float GetDefaultFontSize()
-        {
-            return SkiaHelper.DefaultFontSize;
-        }
-
-        /// <inheritdoc/>
-        public virtual float GetDefaultMonoFontSize()
-        {
-            return SkiaHelper.DefaultFontSize;
+            MauiUtils.ShowPopupWindow(popupWindow, MauiUtils.GetRootView(), HVDropDownAlignment.Center);
+            return true;
         }
     }
 }

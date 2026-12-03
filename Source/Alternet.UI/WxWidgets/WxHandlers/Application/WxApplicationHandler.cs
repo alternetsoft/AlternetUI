@@ -20,15 +20,6 @@ namespace Alternet.UI
     /// </summary>
     public class WxApplicationHandler : DisposableObject, IApplicationHandler, IMacOsApplicationHandler
     {
-        /// <summary>  
-        /// Gets or sets a value indicating whether to use the internal control painter.  
-        /// </summary>  
-        /// <remarks>  
-        /// This property determines whether the application uses the internal control painter  
-        /// or an external one.  
-        /// </remarks>  
-        public static bool UseInternalControlPainter = true;
-
         private const string RequireVersion = "3.3.4";
 
         private static readonly int[] eventIdentifiers = new int[(int)WxEventIdentifiers.Max + 1];
@@ -319,6 +310,7 @@ namespace Alternet.UI
         {
 
         }
+
         private static void OnNativeApplicationEndSession()
         {
         }
@@ -365,39 +357,9 @@ namespace Alternet.UI
         }
 
         /// <inheritdoc/>
-        public string GetDefaultFontName()
-        {
-            return fontFactoryHandler?.GetDefaultFontName() ?? string.Empty;
-        }
-
-        /// <inheritdoc/>
-        public string GetDefaultMonoFontName()
-        {
-            return fontFactoryHandler?.GetDefaultMonoFontName() ?? string.Empty;
-        }
-
-        /// <inheritdoc/>
-        public float GetDefaultFontSize()
-        {
-            return fontFactoryHandler.GetDefaultFontSize();
-        }
-
-        /// <inheritdoc/>
-        public float GetDefaultMonoFontSize()
-        {
-            return fontFactoryHandler.GetDefaultMonoFontSize();
-        }
-
-        /// <inheritdoc/>
         public virtual ISystemSettingsHandler CreateSystemSettingsHandler()
         {
             return new WxSystemSettingsHandler();
-        }
-
-        /// <inheritdoc/>
-        public virtual void NotifyCaptureLost()
-        {
-            Native.Control.NotifyCaptureLost();
         }
 
         internal static AbstractControl? FromNativeControl(Native.Control? nativeControl)
@@ -431,23 +393,9 @@ namespace Alternet.UI
         }
 
         /// <inheritdoc/>
-        public virtual IActionSimulatorHandler CreateActionSimulatorHandler()
-        {
-            return new WxActionSimulatorHandler();
-        }
-
-        /// <inheritdoc/>
         public virtual IPrintingHandler CreatePrintingHandler()
         {
             return new WxPrintingHandler();
-        }
-
-        /// <inheritdoc/>
-        public virtual ICaretHandler CreateCaretHandler()
-        {
-            if (Caret.UseGeneric)
-                return new PlessCaretHandler();
-            return new WxCaretHandler();
         }
 
         /// <inheritdoc/>
@@ -627,6 +575,12 @@ namespace Alternet.UI
         public IImageContainer? CreateIconSetHandler()
         {
             return new UI.Native.IconSet();
+        }
+
+        /// <inheritdoc/>
+        public bool ShowPopup(Window popupWindow, PointD? ptOrigin, SizeD ptSize, HVDropDownAlignment? position = null)
+        {
+            return false;
         }
     }
 }

@@ -377,6 +377,6 @@ namespace Alternet.UI
         /// Gets the main control which is hosted within the <see cref="ScrollViewer{TControl}"/>.
         /// </summary>
         [Browsable(false)]
-        public TControl ScrolledControl => control;
+        public new TControl ScrolledControl => control;
     }
 }

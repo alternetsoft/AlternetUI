@@ -413,13 +413,13 @@ namespace Alternet.UI
         /// <summary>
         /// Gets or sets the reason why popup was closed.
         /// </summary>
-        public PopupCloseReason? Reason { get; set; }
+        public virtual PopupCloseReason? Reason { get; set; }
 
         /// <summary>
         /// Gets or sets an override value for the container size. When assigned, it is used
         /// for the align purposes instead of the container's client size.
         /// </summary>
-        public SizeD? ContainerSizeOverride { get; set; }
+        public virtual SizeD? ContainerSizeOverride { get; set; }
 
         /// <summary>
         /// Closes popup window and raises <see cref="Closed"/> event.

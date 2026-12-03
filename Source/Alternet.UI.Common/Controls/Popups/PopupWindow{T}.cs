@@ -14,9 +14,79 @@ namespace Alternet.UI
     /// over the current application window. <see cref="PopupWindow"/> can have a title bar,
     /// a bottom toolbar with 'Ok' and 'Cancel' buttons, and other controls.
     /// </summary>
-    /// <typeparam name="TContent">Type of the main control.</typeparam>
-    public partial class PopupWindow<TContent> : Window
+    /// <typeparam name="TContent">The type of the main control to be used in the popup window.</typeparam>
+    public partial class PopupWindow<TContent> : BasePopupWindow
         where TContent : AbstractControl, new()
+    {
+        /// <summary>
+        /// Initializes a new instance of the <see cref="PopupWindow{T}"/> class with specified parameters.
+        /// </summary>
+        /// <param name="initialSettings">The initial settings for the popup window.</param>
+        /// <param name="contentType">The type of the main control to be used in the popup window.
+        /// If not specified, the default content type will be used.</param>
+        public PopupWindow(object? initialSettings, Type? contentType = null)
+            : base(initialSettings, contentType)
+        {
+        }
+
+        /// <summary>
+        /// Initializes a new instance of the <see cref="PopupWindow{T}"/> class.
+        /// </summary>
+        public PopupWindow()
+        {
+        }
+
+        /// <summary>
+        /// Gets collection of the visible popup windows of the specified type.
+        /// Result is sorted by last activation time.
+        /// </summary>
+        public static IEnumerable<T1> GetVisiblePopups<T1>()
+            where T1 : PopupWindow<TContent>
+        {
+            if (!App.HasApplication)
+                yield break;
+
+            var windows = App.Current.VisibleWindows
+                .Where(x => x is T1)
+                .OrderBy(x => x.LastShownTime).ToArray();
+
+            foreach (var window in windows)
+            {
+                if (window is T1 popupWindow)
+                {
+                    yield return popupWindow;
+                }
+            }
+        }
+
+        /// <summary>
+        /// Gets or sets main control used in the popup window.
+        /// </summary>
+        public new virtual TContent MainControl
+        {
+            get
+            {
+                return (TContent)base.MainControl;
+            }
+
+            set
+            {
+                base.MainControl = value;
+            }
+        }
+
+        /// <inheritdoc/>
+        protected override Type GetContentType()
+        {
+            return typeof(TContent);
+        }
+    }
+
+    /// <summary>
+    /// Represents a base class for popup windows that can display content in a separate window that floats
+    /// over the current application window.
+    /// </summary>
+    public partial class BasePopupWindow : Window
     {
         /// <summary>
         /// Gets or sets a value indicating whether a special window kind should be used for the tooltip window.
@@ -70,18 +140,35 @@ namespace Alternet.UI
         private readonly Label titleLabel;
         private readonly GripComponent topGripComponent;
         private readonly GripComponent bottomGripComponent = new();
+        private bool fitIntoParent = true;
+        private bool fitParentScrollbars = true;
 
         private ModalResult popupResult;
-        private TContent? mainControl;
+        private AbstractControl? mainControl;
         private ToolBar? leftBottomToolBar;
         private readonly Type? contentType;
 
-        static PopupWindow()
+        static BasePopupWindow()
         {
             if (App.PlatformKind == UIPlatformKind.WxWidgets)
             {
                 UseSpecialWindowKind = App.IsLinuxOS;
             }
+
+            if(App.PlatformKind == UIPlatformKind.Maui)
+            {
+                UseSpecialWindowKind = true;
+                SpecialWindowKind = WindowKind.Control;
+            };
+        }
+
+        /// <summary>
+        /// Gets the type of the main control to be used in the popup window.
+        /// </summary>
+        /// <returns></returns>
+        protected virtual Type GetContentType() 
+        {
+            return contentType ?? typeof(Panel);
         }
 
         /// <summary>
@@ -89,10 +176,10 @@ namespace Alternet.UI
         /// </summary>
         /// <param name="initialSettings">The initial settings for the popup window.</param>
         /// <param name="contentType">The type of the main control to be used in the popup window.
-        /// If not specified, the default type <typeparamref name="TContent"/> will be used.</param>
-        public PopupWindow(object? initialSettings, Type? contentType = null)
+        /// If not specified, the default content type will be used.</param>
+        public BasePopupWindow(object? initialSettings, Type? contentType = null)
         {
-            this.contentType = contentType ?? typeof(TContent);
+            this.contentType = contentType ?? typeof(Panel);
             this.initialSettings = initialSettings;
             Layout = LayoutStyle.Vertical;
             mainPanel.VerticalAlignment = VerticalAlignment.Fill;
@@ -214,7 +301,7 @@ namespace Alternet.UI
         /// <summary>
         /// Initializes a new instance of the <see cref="PopupWindow{T}"/> class.
         /// </summary>
-        public PopupWindow()
+        public BasePopupWindow()
             : this(initialSettings: null)
         {
         }
@@ -289,6 +376,17 @@ namespace Alternet.UI
         /// window is shown and removed when it is hidden.
         /// </summary>
         public virtual ControlSubscriber Subscriber => notification;
+
+        /// <summary>
+        /// Gets or sets an override value for the container size. When assigned, it is used
+        /// for the align purposes instead of the container's client size.
+        /// </summary>
+        public virtual SizeD? ContainerSizeOverride { get; set; }
+
+        /// <summary>
+        /// Gets or sets the last used alignment when showing the popup in a container.
+        /// </summary>
+        public virtual HVDropDownAlignment? LastUsedAlignment { get; set; }
 
         /// <summary>
         /// Gets spacer which is added between OK and Cancel buttons in the bottom toolbar.
@@ -600,10 +698,50 @@ namespace Alternet.UI
         public bool IsPopupAccepted => PopupResult == ModalResult.Accepted;
 
         /// <summary>
+        /// Gets or sets a value indicating whether the control should adjust its size
+        /// to fit within the scrollable area of its parent. Default is True.
+        /// </summary>
+        /// <remarks>When set to <see langword="true"/>, the control will automatically resize to ensure
+        /// it does not exceed the scrollable bounds of its parent container.
+        /// Changing this property triggers an update to the maximum allowable
+        /// size of the popup.</remarks>
+        public virtual bool FitParentScrollbars
+        {
+            get => fitParentScrollbars;
+            set
+            {
+                if (fitParentScrollbars == value)
+                    return;
+                fitParentScrollbars = value;
+                UpdateMaxPopupSizeInParent();
+            }
+        }
+
+        /// <summary>
+        /// Gets or sets whether to adjust size of the popup to fit into
+        /// the parent's client area. Default is True.
+        /// </summary>
+        public virtual bool FitIntoParent
+        {
+            get
+            {
+                return fitIntoParent;
+            }
+
+            set
+            {
+                if (fitIntoParent == value)
+                    return;
+                fitIntoParent = value;
+                UpdateMaxPopupSizeInParent();
+            }
+        }
+
+        /// <summary>
         /// Gets or sets main control used in the popup window.
         /// </summary>
         [Browsable(false)]
-        public virtual TContent MainControl
+        public virtual AbstractControl MainControl
         {
             get
             {
@@ -644,25 +782,193 @@ namespace Alternet.UI
         }
 
         /// <summary>
-        /// Gets collection of the visible popup windows of the specified type.
-        /// Result is sorted by last activation time.
+        /// Updates maximal popup size.
         /// </summary>
-        public static IEnumerable<T1> GetVisiblePopups<T1>()
-            where T1 : PopupWindow<TContent>
+        public virtual void UpdateMaxPopupSizeInParent()
         {
-            if (!App.HasApplication)
-                yield break;
+            if (!fitIntoParent || Parent is null)
+                return;
+            var sz = GetMaxPopupSizeInParent();
+            if (sz is not null)
+                Size = SizeD.Min(sz.Value, Size);
+        }
 
-            var windows = App.Current.VisibleWindows
-                .Where(x => x is T1)
-                .OrderBy(x => x.LastShownTime).ToArray();
+        /// <summary>
+        /// Displays the popup window inside the specified container,
+        /// aligned according to the specified alignment.
+        /// </summary>
+        /// <param name="container">The container control in which the popup window
+        /// will be displayed.</param>
+        /// <param name="align">The alignment of the popup window within the container.
+        /// If <see langword="null"/>, the default alignment
+        /// <see cref="HVDropDownAlignment.Center"/> is used.</param>
+        public virtual void ShowInsideControlAligned(
+            AbstractControl? container,
+            HVDropDownAlignment? align = null)
+        {
+            if (container is null)
+                return;
 
-            foreach (var window in windows)
+            align ??= Alternet.UI.HVDropDownAlignment.Center;
+
+            var position = new PointD(0, 0);
+
+            if (align is not null && align.Value.IsPositionUsed)
             {
-                if (window is T1 popupWindow)
+                position = align.Value.Position;
+                align = null;
+            }
+
+            ShowInContainer(container, position, align);
+        }
+
+        /// <summary>
+        /// Displays the control as a popup within the specified
+        /// container at the given position and alignment.
+        /// </summary>
+        /// <remarks>If the popup is already displayed in another container, it will be removed from that
+        /// container before being shown in the new one.
+        /// The popup's position and size are adjusted to ensure it remains
+        /// within the bounds of the specified container.</remarks>
+        /// <param name="container">The container control
+        /// in which to display the popup. Cannot be null.</param>
+        /// <param name="position">The position, in container coordinates, where the popup should appear.
+        /// If null, the current mouse position is used.</param>
+        /// <param name="align">The alignment of the popup relative to the container.
+        /// If null, the default alignment is used.</param>
+        /// <param name="showMethod">The method to use for showing the popup.</param>
+        public virtual void ShowInContainer(
+            AbstractControl container,
+            PointD? position = null,
+            HVDropDownAlignment? align = null,
+            ShowMethod showMethod = ShowMethod.Default)
+        {
+            LastUsedAlignment = align;
+
+            Parent = container;
+
+            container.DoInsideUpdateAndLayout(() =>
+            {
+                SetLocationInContainer(container, position, align);
+
+                AfterHide -= OnAfterHide;
+                AfterHide -= OnAfterHide;
+
+                void OnAfterHide(object? s, EventArgs e)
                 {
-                    yield return popupWindow;
+                    Parent = null;
                 }
+
+                MainControl.UpdateCommandState();
+                ControlUtils.ResetIsMouseLeftButtonDown(this);
+                Show(showMethod);
+            });
+        }
+
+        /// <summary>
+        /// Gets maximal size of the popup.
+        /// Returns Null if size is not limited.
+        /// </summary>
+        /// <returns>The maximal size of the popup as a <see cref="SizeD"/> value,
+        /// or <see langword="null"/> if the size is not limited.</returns>
+        public virtual SizeD? GetMaxPopupSizeInParent()
+        {
+            if (ContainerSizeOverride is not null)
+                return ContainerSizeOverride;
+
+            if (!FitIntoParent)
+                return null;
+
+            var p = Parent;
+            if (p is null || p.Size == SizeD.Empty)
+                return null;
+
+            var cornerSize = FitParentScrollbars ? GetParentScrollbarSize() : 0;
+            var result = p.GetOverlayRectangle().Size - cornerSize;
+            result.Width -= cornerSize.Width;
+
+            return result;
+        }
+
+        /// <summary>
+        /// Calculates the size of the scrollbar corner for the container.
+        /// </summary>
+        /// <remarks>This method determines the size of the scrollbar corner for the container by
+        /// retrieving the associated container or defaulting to the current instance.
+        /// The size is calculated using the
+        /// container's scrollbar settings.</remarks>
+        /// <returns>A <see cref="SizeD"/> representing the dimensions of the scrollbar corner.</returns>
+        public virtual SizeD GetParentScrollbarSize()
+        {
+            var p = Parent ?? this;
+            var cornerSize = ScrollBarUtils.GetCornerSize(p);
+            return cornerSize;
+        }
+
+        /// <summary>
+        /// Calculates the bounding rectangle of the container in which popup can be displayed.
+        /// </summary>
+        /// <returns>A <see cref="RectD"/> representing the container's location and size,
+        /// or <see langword="null"/> if the
+        /// container or size is not available.</returns>
+        public virtual RectD? GetRectInParent()
+        {
+            var size = GetMaxPopupSizeInParent();
+            var container = Parent;
+
+            if (size is null || container is null)
+                return null;
+
+            return (container.Location, size.Value);
+        }
+
+        /// <summary>
+        /// Sets the location of the control within the specified container,
+        /// optionally using a given position and alignment.
+        /// </summary>
+        /// <param name="container">The container in which to position the control. Cannot be null.</param>
+        /// <param name="position">The position, relative to the container, where the control should be placed.
+        /// If null, a default position is used.</param>
+        /// <param name="align">The alignment to use when positioning the control within the container.
+        /// If null, the default alignment is applied.</param>
+        public virtual void SetLocationInContainer(
+            AbstractControl container,
+            PointD? position = null,
+            HVDropDownAlignment? align = null)
+        {
+            try
+            {
+                var pos = Mouse.CoercePosition(position, container);
+
+                var containerRect = GetRectInParent();
+
+                if (containerRect is null)
+                    return;
+
+                bool isValid = RectD.IsValid(containerRect);
+
+                if (isValid)
+                {
+                    var popupRect = new RectD(pos, Size);
+
+                    popupRect.Right = Math.Min(popupRect.Right, containerRect.Value.Width);
+                    popupRect.Bottom = Math.Min(popupRect.Bottom, containerRect.Value.Height);
+
+                    pos = popupRect.Location;
+                }
+
+                if (align is not null && isValid)
+                {
+                    pos = AlignUtils.GetDropDownPosition(
+                            containerRect.Value.Size,
+                            Size,
+                            align);
+                }
+
+                Location = pos.ClampToZero();
+            }
+            finally
+            {
             }
         }
 
@@ -868,7 +1174,12 @@ namespace Alternet.UI
 
             PopupResult = ModalResult.None;
             ActiveControl = MainControl;
-            ShowAndFocus();
+
+            if (App.Handler.ShowPopup(this, ptOrigin, ptSize, position))
+                return;
+            else
+                ShowAndFocus();
+
             WasShown = true;
 
             AfterShowPopup();
@@ -933,13 +1244,20 @@ namespace Alternet.UI
         /// <inheritdoc />
         public override WindowKind GetWindowKind()
         {
-            if (UseSpecialWindowKind)
+            if (App.IsMaui)
             {
-                var result = GetWindowKindOverride() ?? SpecialWindowKind;
-                return result;
+                return WindowKind.Control;
             }
+            else
+            {
+                if (UseSpecialWindowKind)
+                {
+                    var result = GetWindowKindOverride() ?? SpecialWindowKind;
+                    return result;
+                }
 
-            return base.GetWindowKind();
+                return base.GetWindowKind();
+            }
         }
 
         /// <summary>
@@ -1076,9 +1394,9 @@ namespace Alternet.UI
         /// <summary>
         /// Creates main control of the popup window.
         /// </summary>
-        protected virtual TContent CreateMainControl()
+        protected virtual AbstractControl CreateMainControl()
         {
-            var result = contentType is not null ? (TContent?)Activator.CreateInstance(contentType) : null;
+            var result = contentType is not null ? (AbstractControl?)Activator.CreateInstance(contentType) : null;
             result ??= new();
             return result;
         }
