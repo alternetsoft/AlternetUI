@@ -18,7 +18,7 @@ namespace Alternet.UI
     /// It behaves like <see cref="TabControl"/> but has no tab titles.
     /// </remarks>
     [ControlCategory(KnownControlCategory.Containers)]
-    public partial class CardPanel : HiddenBorder
+    public partial class CardPanel : HiddenBorder, ICardPanelController
     {
         private CardPanelItem? selectedCard;
         private BaseCollection<CardPanelItem>? cards;
@@ -179,7 +179,7 @@ namespace Alternet.UI
         }
 
         /// <summary>
-        /// Gets card which <see cref="CardPanelItem.Control"/> property is equal
+        /// Gets card which <see cref="CardPanelItem{TControl}.Control"/> property is equal
         /// to <paramref name="control"/>.
         /// </summary>
         /// <param name="control">Control.</param>
@@ -217,11 +217,10 @@ namespace Alternet.UI
         /// Sets active card by id.
         /// </summary>
         /// <param name="id">Card id.</param>
-        public virtual CardPanel SelectCard(ObjectUniqueId? id)
+        public virtual void SelectCard(ObjectUniqueId? id)
         {
             var item = Find(id);
             SelectCard(item);
-            return this;
         }
 
         /// <summary>
