@@ -8,9 +8,43 @@ using System.Threading.Tasks;
 namespace Alternet.UI
 {
     /// <summary>
-    /// Individual page of the <see cref="CardPanel"/>
+    /// Represents a card panel item. This is individual page of the <see cref="CardPanel"/>.
     /// </summary>
-    public class CardPanelItem : BaseControlItem
+    public class CardPanelItem: CardPanelItem<AbstractControl>
+    {
+        /// <summary>
+        /// Initializes a new instance of the <see cref="CardPanelItem"/> class.
+        /// </summary>
+        /// <param name="title">The title of the card panel item.</param>
+        /// <param name="control">The control of the card panel item.</param>
+        public CardPanelItem(string? title, AbstractControl control)
+            : base(title, control)
+        {
+        }
+
+        /// <summary>
+        /// Initializes a new instance of the <see cref="CardPanelItem"/> class.
+        /// </summary>
+        /// <param name="title">The title of the card panel item.</param>
+        /// <param name="action">The function to create the control.</param>
+        public CardPanelItem(string? title, Func<AbstractControl> action)
+            : base(title, action)
+        {
+        }
+
+        /// <inheritdoc/>
+        public override AbstractControl CreateErrorCard(Exception e)
+        {
+            return CreateRichToolTipError(e);
+        }
+    }
+
+    /// <summary>
+    /// Represents a card panel item. This is individual page of the <see cref="CardPanel"/>.
+    /// It contains a child control and a title.
+    /// </summary>
+    public abstract class CardPanelItem<TControl> : BaseControlItem
+        where TControl : AbstractControl, new()
     {
         /// <summary>
         /// Gets or sets default value for the <see cref="SuppressException"/>. It is used
@@ -18,16 +52,26 @@ namespace Alternet.UI
         /// </summary>
         public static bool DefaultSuppressException = true;
 
-        private readonly Func<AbstractControl>? action;
-        private AbstractControl? control;
+        private readonly Func<TControl>? action;
+        private TControl? control;
 
-        internal CardPanelItem(string? title, AbstractControl control)
+        /// <summary>
+        /// Initializes a new instance of the <see cref="CardPanelItem{TControl}"/> class.
+        /// </summary>
+        /// <param name="title">The title of the card panel item.</param>
+        /// <param name="control">The control of the card panel item.</param>
+        public CardPanelItem(string? title, TControl control)
         {
             Title = title;
             this.control = control;
         }
 
-        internal CardPanelItem(string? title, Func<AbstractControl> action)
+        /// <summary>
+        /// Initializes a new instance of the <see cref="CardPanelItem{TControl}"/> class.
+        /// </summary>
+        /// <param name="title">The title of the card panel item.</param>
+        /// <param name="action">The function to create the control.</param>
+        public CardPanelItem(string? title, Func<TControl> action)
         {
             Title = title;
             this.action = action;
@@ -59,7 +103,7 @@ namespace Alternet.UI
         /// Child control.
         /// </summary>
         [Browsable(false)]
-        public AbstractControl Control
+        public TControl Control
         {
             get
             {
@@ -67,14 +111,16 @@ namespace Alternet.UI
 
                 try
                 {
-                    control ??= action?.Invoke() ?? new Control();
+                    control ??= action?.Invoke() ?? new TControl();
                 }
                 catch (Exception e)
                 {
                     if (SuppressException ?? DefaultSuppressException)
                     {
                         LogUtils.LogException(e);
+
                         control = CreateErrorCard(e);
+
                     }
                     else
                         throw;
@@ -92,7 +138,14 @@ namespace Alternet.UI
         /// </summary>
         /// <param name="e">Exception.</param>
         /// <returns></returns>
-        public static AbstractControl CreateErrorCard(Exception e)
+        public abstract TControl CreateErrorCard(Exception e);
+
+        /// <summary>
+        /// Creates card with the error to show instead of not loaded card.
+        /// </summary>
+        /// <param name="e">Exception.</param>
+        /// <returns></returns>
+        public static RichToolTip CreateRichToolTipError(Exception e)
         {
             RichToolTip tooltip = new();
             tooltip.Visible = true;
