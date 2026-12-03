@@ -41,6 +41,11 @@ namespace Alternet.Maui
         /// </summary>
         public static Drawing.ThemedColor? DefaultHoverSplitterColor;
 
+        /// <summary>
+        /// Gets or sets a default value indicating whether to use the resize cursor for the splitter.
+        /// </summary>
+        public static bool DefaultUseResizeCursor = false;
+
         readonly ContentView firstPane;
         readonly ContentView secondPane;
         readonly UI.ControlView splitter;
@@ -58,12 +63,15 @@ namespace Alternet.Maui
         private bool isSplitterVisible = true;
         private int layoutSuspendCounter;
         private bool ignoreBackColorChanges;
+        private bool useResizeCursor;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="SplittedContentView"/> class.
         /// </summary>
         public SplittedContentView()
         {
+            useResizeCursor = DefaultUseResizeCursor;
+
             splitter = CreateSplitter();
 
             splitter.ZIndex = 1000;
@@ -92,15 +100,22 @@ namespace Alternet.Maui
                 if (!AllowSplitterMoving)
                     return;
 
-                if (IsVertical)
-                    splitter.Control?.Cursor = UI.Cursors.SizeWE;
-                else
-                    splitter.Control?.Cursor = UI.Cursors.SizeNS;
+                if (UseResizeCursor)
+                {
+                    if (IsVertical)
+                        splitter.Control?.Cursor = UI.Cursors.SizeWE;
+                    else
+                        splitter.Control?.Cursor = UI.Cursors.SizeNS;
+                }
+
                 SetHoveredSplitterColor();
             };
 
             pointer.PointerExited += (s, e) =>
             {
+                if (UseResizeCursor)
+                    splitter.Control?.Cursor = null;
+
                 splitter.Control?.Cursor = null;
 
                 if (!UseHoverSplitterColor)
@@ -136,6 +151,23 @@ namespace Alternet.Maui
         public virtual bool UseHoverSplitterColor { get; set; } = DefaultUseHoverSplitterColor;
 
         /// <summary>
+        /// Gets or sets a value indicating whether to use the resize cursor for the splitter.
+        /// If false, the cursor will not change when hovering over the splitter.
+        /// </summary>
+        public virtual bool UseResizeCursor
+        {
+            get => useResizeCursor;
+            set
+            {
+                if (useResizeCursor == value)
+                    return;
+                useResizeCursor = value;
+                if (!value)
+                    splitter.Control?.Cursor = null;
+            }
+        }
+
+        /// <summary>
         /// Gets or sets a value indicating whether the splitter can be moved by the user.
         /// </summary>
         public virtual bool AllowSplitterMoving { get; set; } = true;
@@ -151,7 +183,8 @@ namespace Alternet.Maui
 
         /// <summary>
         /// Creates the second pane of the control.
-        /// This method can be overridden in derived classes to provide a custom implementation of the second pane.
+        /// This method can be overridden in derived classes
+        /// to provide a custom implementation of the second pane.
         /// </summary>
         /// <returns> The second pane control. </returns>
         protected virtual ContentView CreateSecondPane()
@@ -161,7 +194,8 @@ namespace Alternet.Maui
 
         /// <summary>
         /// Creates the first pane of the control.
-        /// This method can be overridden in derived classes to provide a custom implementation of the first pane.
+        /// This method can be overridden in derived classes
+        /// to provide a custom implementation of the first pane.
         /// </summary>
         /// <returns> The first pane control. </returns>
         protected virtual ContentView CreateFirstPane()
