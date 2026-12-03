@@ -87,7 +87,7 @@ namespace Alternet.UI
                 DefaultMenuItemTestActionsVisible = false;
                 DefaultMenuItemSearchForMembersVisible = false;
                 DefaultMenuItemOpenLogFileVisible = false;
-                DefaultMenuItemEnableLogToFileVisible = value;
+                DefaultMenuItemEnableLogToFileVisible = false;
                 DefaultMenuItemShowDevToolsVisible = false;
             }
             else
