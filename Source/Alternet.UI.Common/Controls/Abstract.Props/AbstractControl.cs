@@ -33,7 +33,7 @@ namespace Alternet.UI
     [DesignerCategory("Code")]
     [DefaultProperty("Text")]
     [DefaultEvent("Click")]
-    public abstract partial class AbstractControl
+    public partial class AbstractControl
         : FrameworkElement, ISupportInitialize, IDisposable, IFocusable,
         IWin32Window, ITextProperty, IComponent, IControl, INotifyDataErrorInfo, IGripControlTarget
     {
@@ -2104,7 +2104,7 @@ namespace Alternet.UI
         /// <see langword="true" /> if a native window handle has been assigned to the
         /// control; otherwise, <see langword="false" />.</returns>
         [Browsable(false)]
-        public abstract bool IsHandleCreated { get; }
+        public virtual bool IsHandleCreated { get; }
 
         /// <inheritdoc/>
         [Browsable(false)]
