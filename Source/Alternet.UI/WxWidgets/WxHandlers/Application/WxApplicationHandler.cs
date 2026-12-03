@@ -578,7 +578,11 @@ namespace Alternet.UI
         }
 
         /// <inheritdoc/>
-        public bool ShowPopup(Window popupWindow, PointD? ptOrigin, SizeD ptSize, HVDropDownAlignment? position = null)
+        public bool ShowPopup(
+            BasePopupWindow popupWindow,
+            PointD? ptOrigin,
+            SizeD ptSize,
+            HVDropDownAlignment? position = null)
         {
             return false;
         }
