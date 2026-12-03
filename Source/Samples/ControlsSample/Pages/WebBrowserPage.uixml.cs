@@ -58,10 +58,8 @@ namespace ControlsSample
                 b.SuggestedSize = 32;
             });
 
-            webBrowser = new(GetPandaUrl())
-            {
-                Visible = false,
-            };
+            webBrowser = WebBrowser.Create(GetPandaUrl());
+            webBrowser.Visible = false;
 
             webBrowser.Navigated += WebBrowser1_Navigated;
             webBrowser.Loaded += WebBrowser1_Loaded;

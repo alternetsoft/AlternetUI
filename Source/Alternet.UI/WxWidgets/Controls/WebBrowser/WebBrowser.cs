@@ -54,18 +54,19 @@ namespace Alternet.UI
 
         private static IWebBrowserFactoryHandler? factory;
 
-        private readonly string defaultUrl = AboutBlankUrl;
+        private string defaultUrl = AboutBlankUrl;
 
         private IWebBrowserMemoryFS? fMemoryFS;
 
         static WebBrowser()
         {
-            IsEdgeBackendEnabled = false;
-
-            Environment.SetEnvironmentVariable(
-                        "WEBVIEW2_DEFAULT_BACKGROUND_COLOR",
-                        "FFFFFFFF",
-                        EnvironmentVariableTarget.Process);
+            if (App.IsWindowsOS)
+            {
+                Environment.SetEnvironmentVariable(
+                            "WEBVIEW2_DEFAULT_BACKGROUND_COLOR",
+                            "FFFFFFFF",
+                            EnvironmentVariableTarget.Process);
+            }
         }
 
         /// <summary>
@@ -73,7 +74,6 @@ namespace Alternet.UI
         /// </summary>
         /// <param name="parent">Parent of the control.</param>
         public WebBrowser(AbstractControl parent)
-            : this(string.Empty)
         {
             Parent = parent;
         }
@@ -82,21 +82,7 @@ namespace Alternet.UI
         /// Initializes a new instance of the <see cref="WebBrowser"/> class.
         /// </summary>
         public WebBrowser()
-            : this(string.Empty)
         {
-        }
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="WebBrowser"/> class.
-        /// </summary>
-        public WebBrowser(string url)
-        {
-            if (string.IsNullOrEmpty(url))
-            {
-                defaultUrl = AboutBlankUrl;
-            }
-            else
-                defaultUrl = url;
         }
 
         /// <summary>
@@ -415,10 +401,28 @@ namespace Alternet.UI
         }
 
         /// <summary>
-        /// Gets default url (the first loaded url).
+        /// Gets or sets the startup URL for the WebBrowser control.
+        /// Assign <see cref="WebBrowser.StartupUrl"/> before creating the <see cref="WebBrowser"/> instance
+        /// and it will be used as the initial URL to load.
+        /// </summary>
+        public static string? StartupUrl { get; set; }
+
+        /// <summary>
+        /// Gets the first loaded url.
         /// </summary>
         [Browsable(false)]
-        public string DefaultUrl => defaultUrl;
+        public string DefaultUrl
+        {
+            get
+            {
+                return defaultUrl;
+            }
+
+            private set
+            {
+                defaultUrl = value;
+            }
+        }
 
         /// <summary>
         /// Gets a value indicating whether there is a current selection in the control.
@@ -1236,6 +1240,26 @@ namespace Alternet.UI
         }
 
         /// <summary>
+        /// Creates a new WebBrowser instance with a startup URL.
+        /// </summary>
+        /// <param name="url">The startup URL to use.</param>
+        public static WebBrowser Create(string? url)
+        {
+            var saved = StartupUrl;
+            StartupUrl = url ?? WebBrowser.AboutBlankUrl;
+            try
+            {
+                var result = new WebBrowser();
+                result.DefaultUrl = StartupUrl;
+                return result;
+            }
+            finally
+            {
+                StartupUrl = saved;
+            }
+        }
+
+        /// <summary>
         /// Sets the default protocol name for the archive file system that will
         /// be used for the new WebBrowser instances.
         /// </summary>
@@ -1307,11 +1331,10 @@ namespace Alternet.UI
             }
             else
             {
-                // Otherwise treat it as a web search.
 #pragma warning disable
                 uri = new Uri("https://google.com/search?q=" +
                     string.Join("+", Uri.EscapeDataString(url).Split(
-                        new string[] { "%20" }, // Avoid constant arrays as arguments
+                        new string[] { "%20" },
                         StringSplitOptions.RemoveEmptyEntries)));
 #pragma warning restore
             }

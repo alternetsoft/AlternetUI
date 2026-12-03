@@ -344,7 +344,7 @@ namespace Alternet.UI
 
         internal override Native.Control CreateNativeControl()
         {
-            var browser = new NativeWebBrowser(Control?.DefaultUrl ?? WebBrowser.AboutBlankUrl);
+            var browser = new NativeWebBrowser(WebBrowser.StartupUrl ?? WebBrowser.AboutBlankUrl);
             return browser;
         }
  

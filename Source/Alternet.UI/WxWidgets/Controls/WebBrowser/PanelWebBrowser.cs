@@ -212,11 +212,12 @@ namespace Alternet.UI
         {
             get
             {
-                webBrowser ??= new WebBrowser(defaultUrl)
+                if (webBrowser == null)
                 {
-                    HasBorder = false,
-                    Parent = panel.FillPanel,
-                };
+                    webBrowser = WebBrowser.Create(defaultUrl);
+                    webBrowser.HasBorder = false;
+                    webBrowser.Parent = panel.FillPanel;
+                }
 
                 return webBrowser;
             }
