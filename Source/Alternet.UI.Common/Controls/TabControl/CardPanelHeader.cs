@@ -11,6 +11,36 @@ using Alternet.Drawing;
 namespace Alternet.UI
 {
     /// <summary>
+    /// Defines interface for the card panel controller.
+    /// </summary>
+    public interface ICardPanelController
+    {
+        /// <summary>
+        /// Selects the card with the specified unique identifier.
+        /// </summary>
+        /// <param name="id">The unique identifier of the card to select.</param>
+        void SelectCard(ObjectUniqueId? id);
+
+        /// <summary>
+        /// Executes the specified action inside an update and layout operation.
+        /// </summary>
+        /// <param name="action">The action to execute.</param>
+        /// <param name="layoutParent">A value indicating whether to layout the
+        /// parent control after executing the action. Default is true.</param>
+        void DoInsideUpdateAndLayout(Action action,bool layoutParent = true);
+
+        /// <summary>
+        /// Hides the card panel.
+        /// </summary>
+        void Hide();
+
+        /// <summary>
+        /// Shows the card panel.
+        /// </summary>
+        void Show();
+    }
+
+    /// <summary>
     /// Represents a header for the <see cref="CardPanel"/> and <see cref="TabControl"/> controls.
     /// It contains a collection of tabs, each represented by a <see cref="CardPanelHeaderItem"/> object.
     /// This control can change visibility of other controls depending on the selected tab.
@@ -75,7 +105,7 @@ namespace Alternet.UI
         };
 
         private CardPanelHeaderItem? selectedTab;
-        private CardPanel? cardPanel;
+        private ICardPanelController? cardPanel;
         private SpeedButton? closeButton;
         private SpeedButton? tabListButton;
         private Thickness? tabMargin;
@@ -480,8 +510,10 @@ namespace Alternet.UI
 
         /// <summary>
         /// Gets or sets the direction in which vertical text should be drawn.
-        /// If not specified, the default direction is used (specified in <see cref="Graphics.DefaultVertTextDirection"/>).
-        /// This property is relevant only when <see cref="IsVerticalText"/> is set to <see langword="true"/>.
+        /// If not specified, the default direction
+        /// is used (specified in <see cref="Graphics.DefaultVertTextDirection"/>).
+        /// This property is relevant only when <see cref="IsVerticalText"/>
+        /// is set to <see langword="true"/>.
         /// </summary>
         public virtual VerticalTextDirection? VertDirection
         {
@@ -505,7 +537,9 @@ namespace Alternet.UI
 
         /// <summary>
         /// Gets or sets a value indicating whether interior has a border with rounded corners.
+        /// Currently not implemented.
         /// </summary>
+        [Browsable(false)]
         public virtual bool UseRoundedCorners
         {
             get => useRoundedCorners;
@@ -681,7 +715,7 @@ namespace Alternet.UI
         /// Gets or sets attached <see cref="CardPanel"/>
         /// </summary>
         [Browsable(false)]
-        public virtual CardPanel? CardPanel
+        public virtual ICardPanelController? CardPanel
         {
             get => cardPanel;
 
