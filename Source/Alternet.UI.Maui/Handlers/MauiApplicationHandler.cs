@@ -378,13 +378,9 @@ namespace Alternet.UI
         }
 
         /// <inheritdoc/>
-        public virtual bool ShowPopup(
-            BasePopupWindow popupWindow,
-            PointD? ptOrigin,
-            SizeD ptSize,
-            HVDropDownAlignment? position = null)
+        public virtual bool ShowPopup(BasePopupWindow popup, BasePopupWindow.ShowPopupArgs args)
         {
-            MauiUtils.ShowPopupWindow(popupWindow, MauiUtils.GetRootView(), HVDropDownAlignment.Center);
+            MauiUtils.ShowPopupWindow(popup, MauiUtils.GetRootView(), HVDropDownAlignment.Center);
             return true;
         }
     }

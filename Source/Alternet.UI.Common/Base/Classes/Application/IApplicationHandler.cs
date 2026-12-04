@@ -30,19 +30,11 @@ namespace Alternet.UI
         /// <summary>
         /// Shows a popup window, if supported.
         /// </summary>
-        /// <param name="popupWindow">The popup window to be shown.</param>
-        /// <param name="ptOrigin">The origin point for the popup window.</param>
-        /// <param name="ptSize">The size of the area used to calculate the relative popup position.</param>
-        /// <param name="position">The optional horizontal and vertical alignment of the popup relative
-        /// to the area specified in <paramref name="ptOrigin"/> and <paramref name="ptSize"/>.
-        /// If <see langword="null"/>, the default alignment is used.</param>
+        /// <param name="popup">The popup window to show.</param>
+        /// <param name="args">The arguments for showing the popup window.</param>
         /// <returns><see langword="true"/> if the popup was shown successfully;
         /// otherwise, <see langword="false"/>.</returns>
-        bool ShowPopup(
-            BasePopupWindow popupWindow,
-            PointD? ptOrigin,
-            SizeD ptSize,
-            HVDropDownAlignment? position = null);
+        bool ShowPopup(BasePopupWindow popup, BasePopupWindow.ShowPopupArgs args);
 
         /// <summary>
         /// Gets whether the application is active, i.e. if one of its windows is currently in

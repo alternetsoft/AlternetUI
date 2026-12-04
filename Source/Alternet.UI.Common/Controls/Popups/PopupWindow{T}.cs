@@ -1132,8 +1132,42 @@ namespace Alternet.UI
             RunWhenIdle(() =>
             {
                 if (!DisposingOrDisposed)
-                    ShowPopup(posDip, szDip, position);
+                    ShowPopup(posDip, szDip, position, control);
             });
+        }
+
+        /// <summary>
+        /// Displays a popup window using the specified arguments.
+        /// </summary>
+        /// <param name="args">The arguments for showing the popup window.</param>
+        public virtual void ShowPopup(ShowPopupArgs args)
+        {
+            if (!CanShowPopup)
+                return;
+
+            if (!WasShown)
+            {
+                SetClientSizeTo(MainControl.Size);
+            }
+
+            BeforeShowPopup();
+
+            if (args.Origin is not null)
+            {
+                SetPositionInDips(args.Origin.Value, args.Size ?? Size, args.Position);
+            }
+
+            PopupResult = ModalResult.None;
+            ActiveControl = MainControl;
+
+            if (App.Handler.ShowPopup(this, args))
+                return;
+            else
+                ShowAndFocus();
+
+            WasShown = true;
+
+            AfterShowPopup();
         }
 
         /// <summary>
@@ -1141,6 +1175,7 @@ namespace Alternet.UI
         /// </summary>
         /// <param name="ptOrigin">Popup window location.</param>
         /// <param name="ptSize">The size of the area used to calculate the relative popup position.</param>
+        /// <param name="control">The control which called the popup.</param>
         /// <param name="position">The optional horizontal and vertical alignment of the popup
         /// relative to the area specified in <paramref name="ptSize"/>.
         /// If <see langword="null"/>, the default alignment is used.</param>
@@ -1154,35 +1189,12 @@ namespace Alternet.UI
         /// </remarks>
         public virtual void ShowPopup(
             PointD? ptOrigin,
-            SizeD ptSize,
-            HVDropDownAlignment? position = null)
+            SizeD? ptSize,
+            HVDropDownAlignment? position = null,
+            AbstractControl? control = null)
         {
-            if (!CanShowPopup)
-                return;
-
-            if (!WasShown)
-            {
-                SetClientSizeTo(MainControl.Size);
-            }
-
-            BeforeShowPopup();
-
-            if (ptOrigin is not null)
-            {
-                SetPositionInDips(ptOrigin.Value, ptSize, position);
-            }
-
-            PopupResult = ModalResult.None;
-            ActiveControl = MainControl;
-
-            if (App.Handler.ShowPopup(this, ptOrigin, ptSize, position))
-                return;
-            else
-                ShowAndFocus();
-
-            WasShown = true;
-
-            AfterShowPopup();
+            var args = new ShowPopupArgs(control, position, ptOrigin, ptSize);
+            ShowPopup(args);
         }
 
         /// <summary>
@@ -1212,7 +1224,7 @@ namespace Alternet.UI
         /// Hides popup window.
         /// </summary>
         /// <param name="result">New <see cref="PopupResult"/> value.</param>
-        /// <param name="focusOwner"></param>
+        /// <param name="focusOwner">Whether to focus the owner of the popup after hiding it.</param>
         public virtual void HidePopup(ModalResult result, bool focusOwner = true)
         {
             if (!Visible)
@@ -1574,6 +1586,21 @@ namespace Alternet.UI
                 return;
             DeactivateIfRequired();
         }
+
+        /// <summary>
+        /// Represents the arguments used to show a popup window.
+        /// </summary>
+        /// <param name="Control">The control which called the popup.</param>
+        /// <param name="Position">The optional horizontal and vertical alignment of the popup.</param>
+        /// <param name="Origin">The optional origin point of the popup.</param>
+        /// <param name="Size">The optional size of the popup.</param>
+        public record ShowPopupArgs
+        (
+            AbstractControl? Control,
+            HVDropDownAlignment? Position,
+            PointD? Origin,
+            SizeD? Size
+        );
 
         private class ToolBarPanel : Panel
         {
