@@ -33,6 +33,7 @@ namespace Alternet.UI
         /// Initializes a new instance of the <see cref="PopupWindow{T}"/> class.
         /// </summary>
         public PopupWindow()
+            : base(null, typeof(TContent))
         {
         }
 
