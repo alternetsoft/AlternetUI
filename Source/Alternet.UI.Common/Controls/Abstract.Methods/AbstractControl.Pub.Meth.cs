@@ -3380,6 +3380,16 @@ namespace Alternet.UI
         }
 
         /// <summary>
+        /// Resets the <see cref="MouseUp"/> event handler to its default value (null).
+        /// </summary>
+        public void ResetMouseUp() => MouseUp = null;
+
+        /// <summary>
+        /// Resets the <see cref="MouseDown"/> event handler to its default value (null).
+        /// </summary>
+        public void ResetMouseDown() => MouseDown = null;
+
+        /// <summary>
         /// Gets the specified generic property of this control.
         /// </summary>
         /// <param name="prop">Generic property identifier.</param>

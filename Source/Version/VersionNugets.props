@@ -5,8 +5,8 @@
 <!-- https://www.nuget.org/packages/SkiaSharp/#versions-body-tab -->
 <!-- https://www.nuget.org/packages/SkiaSharp.Extended/#versions-body-tab -->
 
-	<SkiaSharpVersion>4.156.0</SkiaSharpVersion>
-	<SvgSkiaVersion>5.2.3</SvgSkiaVersion>
+	<SkiaSharpVersion>4.159.0</SkiaSharpVersion>
+	<SvgSkiaVersion>5.2.5</SvgSkiaVersion>
 
 	<MicrosoftMauiVersion>11.0.10</MicrosoftMauiVersion>
 	<CommunityToolkitMauiVersion>17.0.0</CommunityToolkitMauiVersion>

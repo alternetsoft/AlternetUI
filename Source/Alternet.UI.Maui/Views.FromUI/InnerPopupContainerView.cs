@@ -31,5 +31,12 @@ namespace Alternet.Maui
         public PopupWindowContainerView()
         {
         }
+
+        /// <summary>
+        /// Finalizes an instance of the <see cref="PopupWindowContainerView"/> class.
+        /// </summary>
+        ~PopupWindowContainerView()
+        {
+        }
     }
 }

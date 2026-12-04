@@ -115,7 +115,6 @@ namespace Alternet.Maui
             {
                 entry = new();
                 entry.IsVisible = false;
-                entry.SetFont(font);
 
                 entry.SizeChangedAction = () =>
                 {
@@ -130,7 +129,6 @@ namespace Alternet.Maui
             }
             else
             {
-                entry.SetFont(font);
             }
 
             if (PopupEntryHeights.TryGetValue(font, out height))

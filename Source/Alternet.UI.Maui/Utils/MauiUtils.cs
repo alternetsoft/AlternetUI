@@ -1271,36 +1271,41 @@ namespace Alternet.UI
 
                     void ClosePopup()
                     {
-                        child.IsVisible = false;
+                        child.Dispatcher.Dispatch(() =>
+                        {
+                            child.IsVisible = false;
+                            popupWindow.Parent = null;
+                            panel.Children.Clear();
+                            absLayout.Children.Remove(child);
+                            child.Control = null;
+                            panel.Dispose();
+                        });
                     }
 
-                    child.Control.MouseUp += (s, e) =>
+                    popupWindow.AfterHide += OnAfterHide;
+                    
+                    void OnAfterHide(object? s, EventArgs e)
                     {
+                        popupWindow.AfterHide -= OnAfterHide;
                         ClosePopup();
-                    };
+                    }
 
-                    child.Control.MouseDown += (s, e) =>
+                    child.Control.MouseDown += OnMouseDown;
+                    
+                    void OnMouseDown(object? s, EventArgs e)
                     {
+                        child.Control.MouseDown -= OnMouseDown;
                         ClosePopup();
-                    };
-
-                    child.Control.AfterHide += (s, e) =>
-                    {
-                        ClosePopup();
-                    };
-
-                    child.Control.ChildVisibleChanged += (s, e) =>
-                    {
-                            ClosePopup();
-                    };
+                    }
 
                     ShowPopup(controlView ?? child, child, align.Value);
 
                     child.IsVisible = true;
 
-                    if (child.Control is not null)
+                    child.Dispatcher.Dispatch(() =>
                     {
-                    }
+                        child.Invalidate();
+                    });
 
                     return true;
                 }

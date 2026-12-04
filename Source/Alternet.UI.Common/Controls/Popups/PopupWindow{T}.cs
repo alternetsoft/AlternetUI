@@ -272,29 +272,32 @@ namespace Alternet.UI
 
                 bool logEvent = false;
 
-                Subscriber.AfterControlActivated += (s, e) =>
+                if (!App.IsMaui)
                 {
-                    App.LogIf("AfterControlActivated", logEvent && s is Window);
-                    DeactivatePopupIfNotMe(s);
-                };
+                    Subscriber.AfterControlActivated += (s, e) =>
+                    {
+                        App.LogIf("AfterControlActivated", logEvent && s is Window);
+                        DeactivatePopupIfNotMe(s);
+                    };
 
-                Subscriber.AfterControlDeactivated += (s, e) =>
-                {
-                    App.LogIf("AfterControlDeactivated", logEvent && s is Window);
-                    DeactivatePopupIfWindow(s);
-                };
+                    Subscriber.AfterControlDeactivated += (s, e) =>
+                    {
+                        App.LogIf("AfterControlDeactivated", logEvent && s is Window);
+                        DeactivatePopupIfWindow(s);
+                    };
 
-                Subscriber.BeforeControlMouseDown += (s, e) =>
-                {
-                    App.LogIf("BeforeControlMouseDown", logEvent);
-                    DeactivatePopupIfNotMe(s);
-                };
+                    Subscriber.BeforeControlMouseDown += (s, e) =>
+                    {
+                        App.LogIf("BeforeControlMouseDown", logEvent);
+                        DeactivatePopupIfNotMe(s);
+                    };
 
-                Subscriber.AfterControlGotFocus += (s, e) =>
-                {
-                    App.LogIf("AfterControlGotFocus", logEvent);
-                    DeactivatePopupIfNotMe(s);
-                };
+                    Subscriber.AfterControlGotFocus += (s, e) =>
+                    {
+                        App.LogIf("AfterControlGotFocus", logEvent);
+                        DeactivatePopupIfNotMe(s);
+                    };
+                }
             }
         }
 
@@ -852,10 +855,11 @@ namespace Alternet.UI
                 SetLocationInContainer(container, position, align);
 
                 AfterHide -= OnAfterHide;
-                AfterHide -= OnAfterHide;
+                AfterHide += OnAfterHide;
 
                 void OnAfterHide(object? s, EventArgs e)
                 {
+                    AfterHide -= OnAfterHide;
                     Parent = null;
                 }
 

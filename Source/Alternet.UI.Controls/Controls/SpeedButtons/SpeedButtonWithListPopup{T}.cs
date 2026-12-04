@@ -71,8 +71,8 @@ namespace Alternet.UI
         {
             if (App.IsMaui)
             {
-                DefaultPopupKind = PickerPopupKind.ContextMenu;
-                AllowContextMenuPopup = true;
+                DefaultPopupKind = PickerPopupKind.ListBox;
+                AllowContextMenuPopup = false;
                 AllowListBoxPopup = false;
             }
             else
