@@ -159,8 +159,10 @@ namespace Alternet.UI
         /// <summary>
         /// Gets or sets the alignment of the image within the control.
         /// </summary>
-        /// <remarks>The alignment determines how the image is positioned relative to the element's content.
-        /// Changing this property affects the visual layout of the image in relation to other content.</remarks>
+        /// <remarks>The alignment determines how the image
+        /// is positioned relative to the element's content.
+        /// Changing this property affects the visual layout of the
+        /// image in relation to other content.</remarks>
         public ElementContentAlign ImageAlign
         {
             get

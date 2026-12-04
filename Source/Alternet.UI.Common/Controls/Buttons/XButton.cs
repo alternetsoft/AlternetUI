@@ -6,17 +6,20 @@ using Alternet.Drawing;
 namespace Alternet.UI
 {
     /// <summary>
-    /// Represents a generic button control. This control is implemented inside the library and can be used in the
+    /// Represents a generic button control. This control is implemented
+    /// inside the library and can be used in the
     /// same way as a regular native button control. <see cref="XButton"/> is used when you need
-    /// to have the same code for all platforms. <see cref="XButton"/> provides many additional features,
+    /// to have the same code for all platforms. <see cref="XButton"/>
+    /// provides many additional features,
     /// which are not available in the native button control.
     /// </summary>
     [ControlCategory(KnownControlCategory.Common)]
     public partial class XButton : GenericItemControl, INotifyPropertyChanged, IDialogButtonRoles
     {
         /// <summary>
-        /// Gets or sets default value of the <see cref="IsBoldWhenDefault"/> property. It indicates whether the
-        /// text is displayed in bold when <see cref="IsDefault"/> property of the control is set to true.
+        /// Gets or sets default value of the <see cref="IsBoldWhenDefault"/> property.
+        /// It indicates whether the text is displayed in bold when <see cref="IsDefault"/> 
+        /// property of the control is set to true.
         /// </summary>
         public static bool DefaultValueIsBoldWhenDefault = false;
 
@@ -38,7 +41,8 @@ namespace Alternet.UI
         /// Specifies the default corner radius,
         /// in device-independent pixels or in percentage, used for rendering the corners of button elements.
         /// Use of percentage is determined by the value of <see cref="DefaultCornerRadiusIsPercent"/> field.
-        /// If percentage is used, the actual corner radius will be calculated as a percentage of the control's size.
+        /// If percentage is used, the actual corner radius
+        /// will be calculated as a percentage of the control's size.
         /// </summary>
         public static new float DefaultCornerRadius = 10;
 
@@ -129,10 +133,12 @@ namespace Alternet.UI
         }
 
         /// <summary>
-        /// Specifies options for applying a color theme, allowing control over which aspects of the theme are modified.
+        /// Specifies options for applying a color theme, allowing
+        /// control over which aspects of the theme are modified.
         /// </summary>
         /// <remarks>This enumeration supports a bitwise combination of its member values to enable
-        /// multiple options when applying a color theme. The default value is Default, which applies no specific
+        /// multiple options when applying a color theme.
+        /// The default value is Default, which applies no specific
         /// options.</remarks>
         [Flags]
         public enum ColorThemeApplyOptions
