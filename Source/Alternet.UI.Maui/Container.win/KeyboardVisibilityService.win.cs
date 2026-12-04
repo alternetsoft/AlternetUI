@@ -18,10 +18,10 @@ namespace Alternet.Maui
         public event EventHandler<KeyboardVisibleChangedEventArgs>? KeyboardVisibleChanged;
 
         /// <inheritdoc/>
-        public bool IsVisible { get; private set; }
+        public virtual bool IsVisible { get; private set; }
 
         /// <inheritdoc/>
-        public double Height { get; private set; }
+        public virtual double Height { get; private set; }
 
         private readonly InputPane? pane;
 
@@ -33,8 +33,8 @@ namespace Alternet.Maui
             try
             {
                 pane = InputPane.GetForCurrentView();
-                pane.Showing += Pane_Showing;
-                pane.Hiding += Pane_Hiding;
+                pane.Showing += OnPaneShowing;
+                pane.Hiding += OnPaneHiding;
             }
             catch
             {
@@ -56,14 +56,20 @@ namespace Alternet.Maui
         {
             if (pane != null)
             {
-                pane.Showing -= Pane_Showing;
-                pane.Hiding -= Pane_Hiding;
+                pane.Showing -= OnPaneShowing;
+                pane.Hiding -= OnPaneHiding;
             }
 
             base.DisposeManaged();
         }
 
-        private void Pane_Showing(InputPane sender, InputPaneVisibilityEventArgs args)
+        /// <summary>
+        /// Handles the <see cref="InputPane.Showing"/> event,
+        /// indicating that the on-screen keyboard is about to be shown.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="args">The event data.</param>
+        protected virtual void OnPaneShowing(InputPane sender, InputPaneVisibilityEventArgs args)
         {
             IsVisible = true;
             // OccludedRect.Height is in effective pixels; convert to DIPs if necessary
@@ -72,7 +78,13 @@ namespace Alternet.Maui
             KeyboardVisibleChanged?.Invoke(this, new KeyboardVisibleChangedEventArgs(true, height));
         }
 
-        private void Pane_Hiding(InputPane sender, InputPaneVisibilityEventArgs args)
+        /// <summary>
+        /// Handles the <see cref="InputPane.Hiding"/> event,
+        /// indicating that the on-screen keyboard is about to be hidden.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="args">The event data.</param>
+        protected virtual void OnPaneHiding(InputPane sender, InputPaneVisibilityEventArgs args)
         {
             IsVisible = false;
             Height = 0;
