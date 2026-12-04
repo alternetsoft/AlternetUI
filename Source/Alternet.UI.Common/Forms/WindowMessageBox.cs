@@ -57,6 +57,7 @@ namespace Alternet.UI
             Label.WordWrap = true;
             Padding = DefaultMargin;
             HasSystemMenu = false;
+            KeyPreview = true;
             CloseEnabled = false;
             MinimizeEnabled = false;
             StartLocation = WindowStartLocation.CenterOwner;
@@ -231,15 +232,31 @@ namespace Alternet.UI
 
             Buttons.SetDefaultButtonExclusive(value.DefaultButton);
             Buttons.SetCancelButtonExclusive(value.Buttons);
-            ActiveControl = Buttons.GetDefaultButton();
-            if (Buttons.VisibleButtonCount != 1)
-                Buttons.SetDefaultButtonExclusive(null);
 
             ShowDialogAsync(value.Owner, (result) =>
             {
                 value.Result = DialogFactory.ToDialogResult(Buttons.LastButtonClicked);
                 value.OnClose?.Invoke(value);
             });
+        }
+
+        /// <inheritdoc/>
+        protected override void OnKeyDown(KeyEventArgs e)
+        {
+            base.OnKeyDown(e);
+
+            if (e.IsHandledOrSuppressed)
+                return;
+
+            if (e.Key == Key.Escape)
+            {
+                return;
+            }
+
+            if (e.Key == Key.Enter)
+            {
+                return;
+            }
         }
     }
 }
