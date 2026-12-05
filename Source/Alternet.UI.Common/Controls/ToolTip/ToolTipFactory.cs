@@ -103,7 +103,7 @@ namespace Alternet.UI
         /// </summary>
         public static IToolTipFactoryHandler Handler
         {
-            get => handler ??= App.Handler.CreateToolTipFactoryHandler();
+            get => handler ??= App.Handler?.CreateToolTipFactoryHandler() ?? new DummyToolTipFactoryHandler();
 
             set => handler = value;
         }
