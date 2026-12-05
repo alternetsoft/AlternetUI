@@ -302,6 +302,11 @@ namespace Alternet.UI
 
             while (element != null)
             {
+                if (element is Microsoft.Maui.Controls.Window)
+                {
+                    yield break;
+                }
+
                 yield return element;
                 element = element.Parent;
             }
@@ -1134,32 +1139,37 @@ namespace Alternet.UI
         }
 
         /// <summary>
-        /// Converts position in client coordinates to position in absolute coordinates
-        /// for the specified indirect parent of the view.
+        /// Calculates the absolute position of a <see cref="VisualElement"/> relative
+        /// to an indirect parent <see cref="VisualElement"/>.
         /// </summary>
-        /// <param name="visualElement"></param>
-        /// <param name="indirectParent"></param>
-        /// <returns></returns>
-        public static PointD GetAbsolutePositionInParent(VisualElement visualElement, VisualElement indirectParent)
+        /// <param name="visualElement">The visual element for which to calculate the absolute position.</param>
+        /// <param name="indirectParent">The indirect parent visual element.</param>
+        /// <returns>The absolute position of the visual element relative to the indirect parent.</returns>
+        /// <exception cref="ArgumentException"></exception>
+        public static PointD GetAbsolutePositionInParent(
+            VisualElement visualElement,
+            VisualElement indirectParent)
         {
-            var ancestors = AllParents(visualElement);
+            double x = 0;
+            double y = 0;
 
-            var x = visualElement.X;
-            var y = visualElement.Y;
+            Element? current = visualElement;
 
-            foreach (var item in ancestors)
+            while (current != null && current != indirectParent)
             {
-                if (item == indirectParent)
-                    break;
-
-                if (item is VisualElement visualItem)
+                if (current is VisualElement view)
                 {
-                    x += visualItem.X;
-                    y += visualItem.Y;
+                    x += view.X;
+                    y += view.Y;
                 }
+
+                current = current.Parent;
             }
 
-            return new((Coord)x, (Coord)y);
+            if (current == null)
+                throw new ArgumentException("The parent is not an ancestor of the element.");
+         
+            return new PointD(x, y);
         }
 
         /// <summary>
@@ -1337,7 +1347,7 @@ namespace Alternet.UI
 
                     if (popupWindowPosition.IsPositionUsed && !selfContained && absLayout is not null)
                     {
-                        var pos = GetAbsolutePositionInParent(visualElement: controlView!, indirectParent: absLayout);
+                        var pos = GetAbsolutePositionInParent(controlView!, absLayout);
                         popupWindowPosition = popupWindowPosition.Position.OffsetBy(pos);
                     }
 
@@ -1573,7 +1583,7 @@ namespace Alternet.UI
 
                     if (contextMenuPosition.IsPositionUsed && !selfContained && absLayout is not null)
                     {
-                        var pos = GetAbsolutePositionInParent(visualElement: controlView!, indirectParent: absLayout);
+                        var pos = GetAbsolutePositionInParent(controlView!, absLayout);
                         contextMenuPosition = contextMenuPosition.Position.OffsetBy(pos);
                     }
 
