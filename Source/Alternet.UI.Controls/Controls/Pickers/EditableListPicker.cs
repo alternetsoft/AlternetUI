@@ -180,11 +180,15 @@ namespace Alternet.UI
 
                 if (multiline)
                 {
+                    Label.VerticalAlignment = VerticalAlignment.Top;
                     Label.TextAlignmentVertical = VerticalAlignment.Top;
+                    Label.TextElementVerticalAlignment = VerticalAlignment.Top;
                 }
                 else
                 {
+                    Label.VerticalAlignment = VerticalAlignment.Stretch;
                     Label.TextAlignmentVertical = VerticalAlignment.Center;
+                    Label.TextElementVerticalAlignment = null;
                 }
 
                 Invalidate();

@@ -78,6 +78,8 @@ namespace Alternet.UI
         private bool textVisible = true;
         private ThemedColor? svgColor;
         private int? svgSize;
+        private HorizontalAlignment? textElementHorizontalAlignment;
+        private VerticalAlignment? textElementVerticalAlignment;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="Label"/> class
@@ -569,6 +571,39 @@ namespace Alternet.UI
         }
 
         /// <summary>
+        /// Gets or sets horizontal alignment of the text element within the elements block.
+        /// </summary>
+        [Browsable(false)]
+        public virtual HorizontalAlignment? TextElementHorizontalAlignment
+        {
+            get => textElementHorizontalAlignment;
+            set
+            {
+                if (textElementHorizontalAlignment == value)
+                    return;
+                textElementHorizontalAlignment = value;
+                Invalidate();
+            }
+        }
+
+        /// <summary>
+        /// Gets or sets vertical alignment of the text element within the elements block.
+        /// </summary>
+        [Browsable(false)]
+        public virtual VerticalAlignment? TextElementVerticalAlignment
+        {
+            get => textElementVerticalAlignment;
+            set
+            {
+                if (textElementVerticalAlignment == value)
+                    return;
+                textElementVerticalAlignment = value;
+                Invalidate();
+            }
+        }
+
+
+        /// <summary>
         /// Gets or sets vertical alignment of the text.
         /// </summary>
         public VerticalAlignment TextAlignmentVertical
@@ -945,6 +980,9 @@ namespace Alternet.UI
 
             prm.ImageVerticalAlignment = imageVerticalAlignment;
             prm.ImageHorizontalAlignment = imageHorizontalAlignment;
+            prm.TextElementHorizontalAlignment = textElementHorizontalAlignment;
+            prm.TextElementVerticalAlignment = textElementVerticalAlignment;
+            prm.DrawDebugCorners = ShowDebugCorners;
 
             var result = DrawDefaultText(dc);
             return result;

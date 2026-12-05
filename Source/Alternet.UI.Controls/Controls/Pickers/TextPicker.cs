@@ -80,6 +80,7 @@ namespace Alternet.UI
         /// </summary>
         /// <param name="image">The image to display as a label.</param>
         public MultilineTextPickerAndImage(SvgImage? image)
+            : this()
         {
             Label.SvgImage = image;
         }

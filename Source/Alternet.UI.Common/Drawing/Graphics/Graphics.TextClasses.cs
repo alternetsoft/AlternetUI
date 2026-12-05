@@ -359,7 +359,8 @@ namespace Alternet.Drawing
                 {
                     if (StringUtils.ContainsNewLineChars(s))
                     {
-                        splitText = StringUtils.TrimWithEllipsisOptional(StringUtils.Split(s, removeEmptyLines: false), prm.MaxLines);
+                        splitText = StringUtils.TrimWithEllipsisOptional(
+                            StringUtils.Split(s, removeEmptyLines: false), prm.MaxLines);
 
                         if (splitText.Length <= 1)
                         {
@@ -705,7 +706,8 @@ namespace Alternet.Drawing
 
             /// <summary>
             /// Gets or sets the direction in which vertical text should be drawn.
-            /// If not specified, the default direction is used (specified in <see cref="Graphics.DefaultVertTextDirection"/>).
+            /// If not specified, the default direction is used
+            /// (specified in <see cref="Graphics.DefaultVertTextDirection"/>).
             /// This property is relevant only when <see cref="IsVerticalText"/> is set to <see langword="true"/>.
             /// </summary>
             public VerticalTextDirection? VertDirection;
@@ -714,6 +716,16 @@ namespace Alternet.Drawing
             /// Gets or sets horizontal alignment of the text line within the text block.
             /// </summary>
             public TextHorizontalAlignment TextHorizontalAlignment = TextHorizontalAlignment.Left;
+
+            /// <summary>
+            /// Gets or sets vertical alignment of the text element within the elements block.
+            /// </summary>
+            public VerticalAlignment? TextElementVerticalAlignment;
+
+            /// <summary>
+            /// Gets or sets horizontal alignment of the text element within the elements block.
+            /// </summary>
+            public HorizontalAlignment? TextElementHorizontalAlignment;
 
             /// <summary>
             /// Internal use only.
@@ -1156,7 +1168,8 @@ namespace Alternet.Drawing
 
             /// <summary>
             /// Sets the horizontal and vertical alignment of the label to the specified value.
-            /// This aligment determines how the whole text and image block is positioned within the drawing rectangle.
+            /// This aligment determines how the whole text and image
+            /// block is positioned within the drawing rectangle.
             /// This is the same as setting the <see cref="Alignment"/> property,
             /// but provided as a method for convenience and potential future extensibility.
             /// </summary>
@@ -1184,7 +1197,8 @@ namespace Alternet.Drawing
             /// This is the same as setting the <see cref="Flags"/> property,
             /// but provided as a method for convenience and potential future extensibility.
             /// </summary>
-            /// <param name="value">The flags that specify how the label is drawn. This value cannot be null.</param>
+            /// <param name="value">The flags that specify how the label is drawn.
+            /// This value cannot be null.</param>
             public void SetFlags(DrawLabelFlags value)
             {
                 Flags = value;
@@ -1193,13 +1207,24 @@ namespace Alternet.Drawing
             /// <summary>
             /// Determines the text alignment based on the current orientation.
             /// </summary>
-            /// <returns>A tuple containing the horizontal and vertical alignment.</returns>
             public readonly HVAlignment GetTextAlignment()
             {
+                if (TextElementVerticalAlignment is not null)
+                {
+                }
+
                 if (IsVertical)
-                    return (HorizontalAlignment.Center, VerticalAlignment.Top);
+                {
+                    return (
+                        TextElementHorizontalAlignment ?? HorizontalAlignment.Center,
+                        TextElementVerticalAlignment ?? VerticalAlignment.Top);
+                }
                 else
-                    return (HorizontalAlignment.Left, VerticalAlignment.Center);
+                {
+                    return (
+                        TextElementHorizontalAlignment ?? HorizontalAlignment.Left,
+                        TextElementVerticalAlignment ?? VerticalAlignment.Center);
+                }
             }
         }
     }

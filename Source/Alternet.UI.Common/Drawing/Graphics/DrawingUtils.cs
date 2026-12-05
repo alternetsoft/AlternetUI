@@ -1824,7 +1824,7 @@ namespace Alternet.UI
             Font font,
             Graphics canvas)
         {
-            var splitText = StringUtils.Split(text, false);
+            var splitText = StringUtils.Split(text, removeEmptyLines: false);
 
             if (maxWidth <= 0)
             {
@@ -1913,6 +1913,12 @@ namespace Alternet.UI
 
                 if (measureResult > maxWidth)
                 {
+                    if (line.Length == 0)
+                    {
+                        yield return word;
+                        continue;
+                    }
+
                     yield return line;
                     line = word;
                 }
@@ -1922,7 +1928,8 @@ namespace Alternet.UI
                 }
             }
 
-            yield return line;
+            if (line.Length > 0)
+                yield return line;
 
             Coord GetWidth(string s)
             {
