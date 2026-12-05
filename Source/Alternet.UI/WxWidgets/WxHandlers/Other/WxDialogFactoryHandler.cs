@@ -13,6 +13,17 @@ namespace Alternet.UI
         internal const string DialogCancelGuid = "5DB20A10B5974CD4885CFCF346AF0F81";
 
         /// <inheritdoc/>
+        public virtual bool DisplayActionSheetAsync(
+            string? title,
+            string? cancel,
+            string? destruction,
+            Action<string> onClose,
+            params string[] buttons)
+        {
+            return false;
+        }
+
+        /// <inheritdoc/>
         public IOpenFileDialogHandler CreateOpenFileDialogHandler(OpenFileDialog dialog)
         {
             return new UI.Native.FileDialog()

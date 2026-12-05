@@ -45,6 +45,29 @@ namespace Alternet.UI
         }
 
         /// <summary>
+        /// Displays an action sheet to the user with a specified title, cancel button,
+        /// destruction button, and a list of buttons.
+        /// </summary>
+        /// <param name="title">The title of the action sheet.</param>
+        /// <param name="cancel">The text for the cancel button.</param>
+        /// <param name="destruction">The text for the destruction button.</param>
+        /// <param name="onClose">A callback action that is invoked with the user's
+        /// selection when the action sheet is closed.</param>
+        /// <param name="buttons">An array of button texts to display in the action sheet.</param>
+        /// <returns>A boolean value indicating whether the action sheet was successfully displayed.
+        /// If <see langword="false"/>, the action sheet could not be displayed and you need to use other
+        /// way to display it.</returns>
+        public static bool DisplayActionSheetAsync(
+                    string? title,
+                    string? cancel,
+                    string? destruction,
+                    Action<string> onClose,
+                    params string[] buttons)
+        {
+            return Handler.DisplayActionSheetAsync(title, cancel, destruction, onClose, buttons);
+        }
+
+        /// <summary>
         /// Displays a prompt to the user with a specified title and an optional default value,
         /// and invokes a callback with the user's input.
         /// </summary>

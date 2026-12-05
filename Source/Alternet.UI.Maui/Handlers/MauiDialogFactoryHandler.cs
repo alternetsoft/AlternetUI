@@ -11,103 +11,86 @@ using Microsoft.Maui.Dispatching;
 
 namespace Alternet.UI
 {
-    internal partial class MauiDialogFactoryHandler : DisposableObject, IDialogFactoryHandler
+    /// <summary>
+    /// Represents a factory handler which provides methods to create and manage dialogs.
+    /// This class is used in the <see cref="DialogFactory"/> class to create and manage dialogs.
+    /// </summary>
+    public partial class MauiDialogFactoryHandler : DisposableObject, IDialogFactoryHandler
     {
-        public IColorDialogHandler CreateColorDialogHandler(ColorDialog dialog)
+        /// <inheritdoc/>
+        public virtual bool DisplayActionSheetAsync(
+            string? title,
+            string? cancel,
+            string? destruction,
+            Action<string> onClose,
+            params string[] buttons)
+        {
+            var page = MauiUtils.GetFirstWindowPage();
+            if (page is null)
+            {
+                return false;
+            }
+
+            page.Dispatcher.DispatchAsync(Fn);
+
+            Task<string> Fn()
+            {
+                var task = page.DisplayActionSheetAsync(
+                    title,
+                    cancel,
+                    destruction,
+                    buttons);
+
+                task.ContinueWith((s) =>
+                {
+                    var myResult = s.Result;
+                    onClose(myResult);
+                });
+
+                return task;
+            }
+
+            return true;
+        }
+
+        /// <inheritdoc/>
+        public virtual IColorDialogHandler CreateColorDialogHandler(ColorDialog dialog)
         {
             throw new NotImplementedException();
         }
 
-        public IFontDialogHandler CreateFontDialogHandler(FontDialog dialog)
+        /// <inheritdoc/>
+        public virtual IFontDialogHandler CreateFontDialogHandler(FontDialog dialog)
         {
             throw new NotImplementedException();
         }
 
-        public IOpenFileDialogHandler CreateOpenFileDialogHandler(OpenFileDialog dialog)
+        /// <inheritdoc/>
+        public virtual IOpenFileDialogHandler CreateOpenFileDialogHandler(OpenFileDialog dialog)
         {
             return new BaseOpenFileDialogHandler();
         }
 
-        public ISaveFileDialogHandler CreateSaveFileDialogHandler(SaveFileDialog dialog)
+        /// <inheritdoc/>
+        public virtual ISaveFileDialogHandler CreateSaveFileDialogHandler(SaveFileDialog dialog)
         {
             return new BaseSaveFileDialogHandler();
         }
 
-        public ISelectDirectoryDialogHandler CreateSelectDirectoryDialogHandler(
+        /// <inheritdoc/>
+        public virtual ISelectDirectoryDialogHandler CreateSelectDirectoryDialogHandler(
             SelectDirectoryDialog dialog)
         {
             return new BaseSelectDirectoryDialogHandler();
         }
 
-        /// <param name="message">A (possibly) multiline dialog message above the single line
-        /// <paramref name="prompt"/>.</param>
-        /// <param name="prompt">Single line dialog prompt.</param>
-        /// <param name="caption">Dialog title.</param>
-        /// <param name="value">Default value. Optional. Default is 0.</param>
-        /// <param name="min">A positive minimal value. Optional. Default is 0.</param>
-        /// <param name="max">A positive maximal value. Optional. Default is 100.</param>
-        /// <param name="parent">Dialog parent.</param>
-        public long? GetNumberFromUser(
-            string message,
-            string prompt,
-            string caption,
-            long value,
-            long min,
-            long max,
-            AbstractControl? parent)
-        {
-            /*
-                var page = MauiApplicationHandler.GetParentPage(this);
-                if (page is null)
-                    return DialogResult.Cancel;
-
-                int line = Position.Y + 1;
-                int maxLine = Lines.Count;
-
-                page.Dispatcher.DispatchAsync(Fn);
-
-                Task<string> Fn()
-                {
-                    var lineNumberStr = String.Format(
-                        Alternet.UI.Localization.CommonStrings.Default.LineNumberTemplate,
-                        line,
-                        maxLine);
-
-                    var task = page.DisplayPromptAsync(
-                                        Alternet.UI.Localization.CommonStrings.Default.WindowTitleGoToLine,
-                                        lineNumberStr,
-                                        Alternet.UI.Localization.CommonStrings.Default.ButtonOk,
-                                        Alternet.UI.Localization.CommonStrings.Default.ButtonCancel,
-                                        placeholder: null,
-                                        maxLength: -1,
-                                        Microsoft.Maui.Keyboard.Numeric,
-                                        initialValue: line.ToString());
-
-                    task.ContinueWith((s) =>
-                    {
-                        var myResult = s.Result;
-
-                        if (!int.TryParse(myResult, out var intResult))
-                            return;
-
-                        intResult = Math.Max(intResult, 0);
-                        intResult = Math.Min(intResult, maxLine - 1);
-
-                        GoToLine(intResult - 1);
-                    });
-
-                    return task;
-                }
-
-            */
-            return null;
-        }
-
-        public void GetNumberFromUserAsync(LongFromUserParams prm)
+        /// <inheritdoc/>
+        public virtual void GetNumberFromUserAsync(LongFromUserParams prm)
         {
         }
 
-        public void GetTextFromUserAsync(TextFromUserParams prm)
+        /// <inheritdoc/>
+        public virtual void GetTextFromUserAsync(TextFromUserParams prm)
         {
             var page = MauiApplicationHandler.GetParentPage(prm.Parent);
             if (page is null)
@@ -127,7 +110,7 @@ namespace Alternet.UI
                                     prm.SafeCancelButtonText,
                                     placeholder: null,
                                     prm.MaxLength,
-                                    Microsoft.Maui.Keyboard.Numeric,
+                                    Microsoft.Maui.Keyboard.Default,
                                     initialValue: prm.SafeDefaultValueAsString);
 
                 task.ContinueWith((s) =>
@@ -140,7 +123,8 @@ namespace Alternet.UI
             }
         }
 
-        public void ShowMessageBox(MessageBoxInfo info)
+        /// <inheritdoc/>
+        public virtual void ShowMessageBox(MessageBoxInfo info)
         {
             var page = MauiUtils.GetFirstWindowPage() ?? throw new Exception("Page of the main window is null");
 
@@ -183,11 +167,54 @@ namespace Alternet.UI
                         DialogResult.Cancel);
                     return;
                 case MessageBoxButtons.AbortRetryIgnore:
-                    break;
+                    ShowWithThreeButtons(
+                        strings.ButtonAbort,
+                        strings.ButtonRetry,
+                        strings.ButtonIgnore,
+                        DialogResult.Abort,
+                        DialogResult.Retry,
+                        DialogResult.Ignore);
+                    return;
                 case MessageBoxButtons.YesNoCancel:
-                    break;
+                    ShowWithThreeButtons(
+                        strings.ButtonYes,
+                        strings.ButtonNo,
+                        strings.ButtonCancel,
+                        DialogResult.Yes,
+                        DialogResult.No,
+                        DialogResult.Cancel);
+                    return;
                 default:
                     break;
+            }
+
+            void ShowWithThreeButtons(
+                string button1,
+                string button2,
+                string button3,
+                DialogResult result1,
+                DialogResult result2,
+                DialogResult result3)
+            {
+                page.DisplayActionSheetAsync(text, null, null, button1, button2, button3)
+                .ContinueWith((t) =>
+                {
+                    var result = t.Result;
+
+                    Alternet.UI.App.Invoke(() =>
+                    {
+                        if(result == button1)
+                            info.Result = result1;
+                        else if (result == button2)
+                            info.Result = result2;
+                        else if (result == button3)
+                            info.Result = result3;
+                        else
+                            info.Result = DialogResult.None;
+
+                        info.OnClose?.Invoke(info);
+                    });
+                });
             }
 
             void ShowWithTwoButtons(string button1, string button2, DialogResult result1, DialogResult result2)
