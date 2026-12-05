@@ -28,20 +28,5 @@ namespace Alternet.UI
 
         /// <inheritdoc cref="BaseMemory.Fill"/>
         IntPtr Fill(IntPtr dest, byte fillByte, int count);
-
-        /// <inheritdoc cref="BaseMemory.AllocLong(ulong)"/>
-        IntPtr AllocLong(ulong size);
-
-        /// <inheritdoc cref="BaseMemory.ReallocLong"/>
-        IntPtr ReallocLong(IntPtr ptr, ulong newSize);
-
-        /// <inheritdoc cref="BaseMemory.CopyLong(IntPtr, IntPtr, ulong)"/>
-        IntPtr CopyLong(IntPtr dest, IntPtr src, ulong count);
-
-        /// <inheritdoc cref="BaseMemory.MoveLong"/>
-        IntPtr MoveLong(IntPtr dest, IntPtr src, ulong count);
-
-        /// <inheritdoc cref="BaseMemory.FillLong"/>
-        IntPtr FillLong(IntPtr dest, byte fillByte, ulong count);
     }
 }

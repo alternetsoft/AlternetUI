@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 
 namespace Alternet.UI
 {
@@ -15,7 +16,7 @@ namespace Alternet.UI
         /// </summary>
         public static IMemoryHandler Handler
         {
-            get => handler ??= App.Handler.CreateMemoryHandler();
+            get => handler ??= App.Handler?.CreateMemoryHandler() ?? new NativeMemoryHandler();
 
             set => handler = value;
         }
@@ -181,32 +182,67 @@ namespace Alternet.UI
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static IntPtr Fill(IntPtr dest, byte fillByte, int count) =>
             Handler.Fill(dest, fillByte, count);
+    }
 
-        /// <inheritdoc cref="AllocLong"/>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static IntPtr AllocLong(ulong size)
+    /// <summary>
+    /// Represents a memory handler that uses <see cref="NativeMemory"/> methods to allocate,
+    /// reallocate, free, copy, move and fill memory buffers.
+    /// </summary>
+    public unsafe class NativeMemoryHandler : DisposableObject, IMemoryHandler
+    {
+        /// <inheritdoc/>
+        public IntPtr Alloc(int size)
         {
-            return Handler.AllocLong(size);
+            return (IntPtr)NativeMemory.Alloc((nuint)size);
+        }
+        
+        /// <inheritdoc/>
+        public IntPtr Realloc(IntPtr ptr, int newSize)
+        {
+            return (IntPtr)NativeMemory.Realloc(
+                (void*)ptr,
+                (nuint)newSize);
         }
 
-        /// <inheritdoc cref="Realloc"/>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static IntPtr ReallocLong(IntPtr ptr, ulong newSize)
-            => Handler.ReallocLong(ptr, newSize);
+        /// <inheritdoc/>
+        public void Free(IntPtr ptr)
+        {
+            NativeMemory.Free((void*)ptr);
+        }
+        
+        /// <inheritdoc/>   
+        public IntPtr Copy(IntPtr dest, IntPtr src, int count)
+        {
+            Buffer.MemoryCopy(
+                (void*)src,
+                (void*)dest,
+                count,
+                count);
 
-        /// <inheritdoc cref="Copy"/>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static IntPtr CopyLong(IntPtr dest, IntPtr src, ulong count)
-            => Handler.CopyLong(dest, src, count);
+            return dest;
+        }
 
-        /// <inheritdoc cref="Move"/>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static IntPtr MoveLong(IntPtr dest, IntPtr src, ulong count)
-            => Handler.MoveLong(dest, src, count);
+        /// <inheritdoc/>
+        public IntPtr Move(IntPtr dest, IntPtr src, int count)
+        {
+            Buffer.MemoryCopy(
+                (void*)src,
+                (void*)dest,
+                count,
+                count);
 
-        /// <inheritdoc cref="Fill"/>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static IntPtr FillLong(IntPtr dest, byte fillByte, ulong count) =>
-            Handler.FillLong(dest, fillByte, count);
+            return dest;
+        }
+
+        /// <inheritdoc/>
+        public IntPtr Fill(IntPtr dest, byte fillByte, int count)
+        {
+            NativeMemory.Fill(
+                (void*)dest,
+                (nuint)count,
+                fillByte);
+
+            return dest;
+        }
     }
 }
