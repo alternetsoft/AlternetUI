@@ -7,6 +7,9 @@ using Microsoft.Maui.Controls;
 
 namespace Alternet.Maui
 {
+    /// <summary>
+    /// 
+    /// </summary>
     public partial class AppContainer : Grid
     {
         private readonly AbsoluteLayout absoluteLayout = new();

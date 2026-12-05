@@ -165,7 +165,7 @@ namespace Alternet.UI
         /// Creates <see cref="IToolTipFactoryHandler"/> implementation specific to the platform.
         /// </summary>
         /// <returns></returns>
-        IToolTipFactoryHandler CreateToolTipFactoryHandler();
+        IToolTipFactoryHandler? CreateToolTipFactoryHandler();
 
         /// <summary>
         /// Creates <see cref="INotifyIconHandler"/> implementation specific to the platform.
@@ -195,7 +195,7 @@ namespace Alternet.UI
         /// Creates <see cref="IMemoryHandler"/> implementation specific to the platform.
         /// </summary>
         /// <returns></returns>
-        IMemoryHandler CreateMemoryHandler();
+        IMemoryHandler? CreateMemoryHandler();
 
         /// <summary>
         /// Creates <see cref="ITimerHandler"/> implementation specific to the platform.

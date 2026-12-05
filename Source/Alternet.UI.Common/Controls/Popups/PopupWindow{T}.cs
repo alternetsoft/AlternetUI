@@ -277,25 +277,25 @@ namespace Alternet.UI
                 {
                     Subscriber.AfterControlActivated += (s, e) =>
                     {
-                        App.LogIf("AfterControlActivated", logEvent && s is Window);
+                        App.DebugLogIf("AfterControlActivated", logEvent && s is Window);
                         DeactivatePopupIfNotMe(s);
                     };
 
                     Subscriber.AfterControlDeactivated += (s, e) =>
                     {
-                        App.LogIf("AfterControlDeactivated", logEvent && s is Window);
+                        App.DebugLogIf("AfterControlDeactivated", logEvent && s is Window);
                         DeactivatePopupIfWindow(s);
                     };
 
                     Subscriber.BeforeControlMouseDown += (s, e) =>
                     {
-                        App.LogIf("BeforeControlMouseDown", logEvent);
+                        App.DebugLogIf("BeforeControlMouseDown", logEvent);
                         DeactivatePopupIfNotMe(s);
                     };
 
                     Subscriber.AfterControlGotFocus += (s, e) =>
                     {
-                        App.LogIf("AfterControlGotFocus", logEvent);
+                        App.DebugLogIf("AfterControlGotFocus", logEvent);
                         DeactivatePopupIfNotMe(s);
                     };
                 }

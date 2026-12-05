@@ -262,9 +262,10 @@ namespace Alternet.UI
         }
 
         /// <inheritdoc/>
-        public virtual IMemoryHandler CreateMemoryHandler()
+        public virtual IMemoryHandler? CreateMemoryHandler()
         {
-            throw new NotImplementedException();
+            // This should return null.
+            return null;
         }
 
         /// <inheritdoc/>
@@ -304,9 +305,10 @@ namespace Alternet.UI
         }
 
         /// <inheritdoc/>
-        public virtual IToolTipFactoryHandler CreateToolTipFactoryHandler()
+        public virtual IToolTipFactoryHandler? CreateToolTipFactoryHandler()
         {
-            throw new NotImplementedException();
+            // This should return null.
+            return null;
         }
 
         /// <inheritdoc/>
@@ -363,11 +365,13 @@ namespace Alternet.UI
 
         IImageListHandler? IApplicationHandler.CreateImageListHandler()
         {
+            // This should return null.
             return null;
         }
 
         IImageContainer? IApplicationHandler.CreateIconSetHandler()
         {
+            // This should return null.
             return null;
         }
 
