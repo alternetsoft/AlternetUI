@@ -727,6 +727,9 @@ namespace Alternet.UI
         /// <returns>The topmost <c>AbsoluteLayout</c>, or null if none is found.</returns>
         public static AbsoluteLayout? GetTopAbsoluteLayout(Element? view)
         {
+            if (view is Alternet.Maui.AppContainer appContainer)
+                return appContainer.AbsoluteLayout;
+
             return GetTopSpecialParent<AbsoluteLayout>(view);
         }
 
@@ -775,7 +778,7 @@ namespace Alternet.UI
 
             if (result is null)
             {
-                if(view is T typedView)
+                if (view is T typedView)
                     result = typedView;
             }
 
@@ -1168,7 +1171,7 @@ namespace Alternet.UI
 
             if (current == null)
                 throw new ArgumentException("The parent is not an ancestor of the element.");
-         
+
             return new PointD(x, y);
         }
 
@@ -1293,7 +1296,7 @@ namespace Alternet.UI
                     }
 
                     popupWindow.AfterHide += OnAfterHide;
-                    
+
                     void OnAfterHide(object? s, EventArgs e)
                     {
                         popupWindow.AfterHide -= OnAfterHide;
@@ -1301,7 +1304,7 @@ namespace Alternet.UI
                     }
 
                     child.Control.MouseDown += OnMouseDown;
-                    
+
                     void OnMouseDown(object? s, EventArgs e)
                     {
                         child.Control.MouseDown -= OnMouseDown;
