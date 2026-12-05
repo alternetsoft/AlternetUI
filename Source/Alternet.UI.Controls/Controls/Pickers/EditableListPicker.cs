@@ -263,17 +263,20 @@ namespace Alternet.UI
         public virtual bool UsePopupEntryHeight { get; set; } = true;
 
         /// <summary>
-        /// Gets or sets a value indicating whether the text in the control is committed on each key press.
+        /// Gets or sets a value indicating whether the
+        /// text in the control is committed on each key press.
         /// </summary>
         public virtual bool CommitOnKeyPress { get; set; } = true;
 
         /// <summary>
-        /// Gets or sets a value indicating whether the text in the control is committed when the Enter key is pressed.
+        /// Gets or sets a value indicating whether the text
+        /// in the control is committed when the Enter key is pressed.
         /// </summary>
         public virtual bool CommitOnEnter { get; set; } = true;
 
         /// <summary>
-        /// Gets or sets a value indicating whether the popup text box should be hidden when the Escape key is pressed.
+        /// Gets or sets a value indicating whether the popup
+        /// text box should be hidden when the Escape key is pressed.
         /// Default value is <c>false</c>.
         /// </summary>
         [Browsable(false)]
