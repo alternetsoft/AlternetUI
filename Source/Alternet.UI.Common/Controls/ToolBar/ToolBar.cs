@@ -48,8 +48,14 @@ namespace Alternet.UI
         private Type? customButtonType;
         private MenuChangeRouter? menuChangeRouter;
         private bool isButtonToolTipsEnabled = true;
+
         static ToolBar()
         {
+            DefaultMinItemSize = 32;
+            DefaultItemSize = 32;
+            if (App.IsTabletOrPhoneDevice)
+            {
+            }
         }
 
         /// <summary>
@@ -155,13 +161,13 @@ namespace Alternet.UI
         /// <summary>
         /// Gets or sets default item size in dips.
         /// </summary>
-        public static Coord DefaultItemSize { get; set; } = 24;
+        public static Coord DefaultItemSize { get; set; } = 32;
 
         /// <summary>
         /// Gets or sets default minimal item size in dips. You should not normally
         /// set this value to lower than 24.
         /// </summary>
-        public static Coord DefaultMinItemSize { get; set; } = 24;
+        public static Coord DefaultMinItemSize { get; set; } = 32;
 
         /// <summary>
         /// Gets or sets default spacer item size.
