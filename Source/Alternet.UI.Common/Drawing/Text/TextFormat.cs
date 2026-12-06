@@ -162,6 +162,27 @@ namespace Alternet.Drawing
         }
 
         /// <summary>
+        /// Gets or sets whether to replace whitespaces in the text with a single space character.
+        /// This property is used only for text rendering and does not affect text value.
+        /// When multiline text is drawn, this property is ignored and whitespaces are not replaced.
+        /// </summary>
+        public virtual bool ReplaceWhitespaces
+        {
+            get => record.ReplaceWhitespaces;
+            set => SetProperty(ref record.ReplaceWhitespaces, value, nameof(ReplaceWhitespaces));
+        }
+
+        /// <summary>
+        /// Gets or sets whether to replace control characters in the text with a single space character.
+        /// This property is used only for text rendering and does not affect text value.
+        /// </summary>
+        public virtual bool ReplaceControlChars
+        {
+            get => record.ReplaceControlChars;
+            set => SetProperty(ref record.ReplaceControlChars, value, nameof(ReplaceControlChars));
+        }
+
+        /// <summary>
         /// Gets or sets padding of the text.
         /// </summary>
         public virtual Thickness Padding
@@ -411,6 +432,12 @@ namespace Alternet.Drawing
 
             /// <inheritdoc cref="TextFormat.TextBackColor"/>
             public ThemedColor? TextBackColor;
+
+            /// <inheritdoc cref="TextFormat.ReplaceWhitespaces"/>
+            public bool ReplaceWhitespaces;
+
+            /// <inheritdoc cref="TextFormat.ReplaceControlChars"/>
+            public bool ReplaceControlChars;
 
             /// <summary>
             /// Initializes a new instance of the <see cref="Record"/> struct.
