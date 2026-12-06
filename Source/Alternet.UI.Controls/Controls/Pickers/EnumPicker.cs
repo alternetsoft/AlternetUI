@@ -65,7 +65,8 @@ namespace Alternet.UI
         /// <summary>
         /// Determines whether the control should be displayed as a speed button or as a picker control.
         /// </summary>
-        /// <returns><c>true</c> if the control should be displayed as a speed button; otherwise, <c>false</c>.</returns>
+        /// <returns><c>true</c> if the control should be displayed
+        /// as a speed button; otherwise, <c>false</c>.</returns>
         protected virtual bool ShowAsSpeedButton()
         {
             return false;

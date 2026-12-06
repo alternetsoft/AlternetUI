@@ -268,6 +268,8 @@ namespace DrawingSample
                     rect.Width = 0;
                 }
 
+                textFormat.ReplaceWhitespaces = true;
+
                 blockRect = dc.DrawText(GetText(), paragraph.Font, color.AsBrush, rect, textFormat);
 
                 dc.DrawBorderWithBrush(Color.Green.AsBrush, blockRect, 1);

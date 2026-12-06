@@ -111,6 +111,7 @@ namespace DrawingSample
             };
 
             wrappingComboBox.Value = page.Wrapping;
+            wrappingComboBox.ExcludeValues = new[] { TextWrapping.Character };
             wrappingComboBox.ValueChanged += (s, e) =>
             {
                 page.Wrapping = wrappingComboBox.ValueAs<TextWrapping>();

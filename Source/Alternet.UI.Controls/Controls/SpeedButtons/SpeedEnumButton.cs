@@ -16,7 +16,8 @@ namespace Alternet.UI
     public partial class SpeedEnumButton : SpeedButtonWithListPopup, IReadOnlyProperty
     {
         /// <summary>
-        /// Gets or sets a value indicating whether the drop-down image for the combo controls is shown by default.
+        /// Gets or sets a value indicating whether the drop-down
+        /// image for the combo controls is shown by default.
         /// </summary>
         public static new bool DefaultShowDropDownImage = true;
 
