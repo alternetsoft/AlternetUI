@@ -56,7 +56,7 @@ namespace Alternet.UI
         /// <summary>
         /// Gets or sets default minimal tab size in the header.
         /// </summary>
-        public static SizeD DefaultMinTabSize = (0, 0);
+        public static SizeD DefaultMinTabSize = (32, 32);
 
         /// <summary>
         /// Gets or sets default maximal tab size in the header.
