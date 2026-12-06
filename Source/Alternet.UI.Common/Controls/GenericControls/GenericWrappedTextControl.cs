@@ -219,16 +219,28 @@ namespace Alternet.UI
         /// <param name="availableSize">Available size.</param>
         public virtual SizeD MeasureText(Graphics dc, Font font, SizeD availableSize)
         {
+            var s = TextForPaint;
+
+            if (textFormat.ReplaceControlChars)
+            {
+                s = KnownRegexes.ControlCharsRegex().Replace(s, StringUtils.OneSpace);
+            }
+
             if (textFormat.Wrapping == TextWrapping.None)
             {
-                wrappedText = [TextForPaint];
+                if (textFormat.ReplaceWhitespaces)
+                {
+                    s = KnownRegexes.MultipleWhitespace().Replace(s, StringUtils.OneSpace);
+                }
+
+                wrappedText = [s];
             }
             else
             {
                 var wrappedWidth = availableSize.Width;
 
                 wrappedText = DrawingUtils.WrapTextToList(
-                        TextForPaint,
+                        s,
                         wrappedWidth,
                         font,
                         dc);
