@@ -194,7 +194,7 @@ namespace Alternet.UI
         /// <inheritdoc/>
         public virtual Window? GetActiveWindow()
         {
-            return null;
+            return App.MainWindow;
         }
 
         /// <inheritdoc/>
