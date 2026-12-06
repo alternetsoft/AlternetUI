@@ -31,5 +31,17 @@ namespace Alternet.Drawing
         /// Specifies that the text should be measured as bold.
         /// </summary>
         MeasureTextAsBold = 4,
+
+        /// <summary>
+        /// Specifies that all occurrences of whitespace characters in the text should
+        /// be replaced with a single space character.
+        /// </summary>
+        ReplaceWhitespaces = 8,
+
+        /// <summary>
+        /// Specifies that all occurrences of control characters in the text should
+        /// be replaced with a single space character.
+        /// </summary>
+        ReplaceControlChars = 16,
     }
 }
