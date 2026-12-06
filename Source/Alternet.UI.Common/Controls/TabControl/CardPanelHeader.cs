@@ -53,6 +53,26 @@ namespace Alternet.UI
     public partial class CardPanelHeader : TransparentPanel, ITextProperty, IReadOnlyProperty
     {
         /// <summary>
+        /// Gets or sets default value for the side button size.
+        /// </summary>
+        public static float DefaultSideButtonSize = 28;
+
+        /// <summary>
+        /// Gets or sets default value for the minimum side button size.
+        /// </summary>
+        public static float DefaultMinSideButtonSize = 28;
+
+        /// <summary>
+        /// Gets or sets default value for the minimum size of the control.
+        /// </summary>
+        public static SizeD DefaultMinSize = new(38, 38);
+
+        /// <summary>
+        /// Gets or sets default value for the side panel padding.
+        /// </summary>
+        public static Thickness DefaultSidePanelPadding = 4;
+        
+        /// <summary>
         /// Gets or sets default value for the tab margin.
         /// </summary>
         /// <remarks>
@@ -92,6 +112,7 @@ namespace Alternet.UI
             ForceBorder = true,
             ParentFont = true,
             IsClipped = true,
+            Padding = DefaultSidePanelPadding,
         };
 
         private readonly TransparentPanel leftPanel = new()
@@ -102,6 +123,7 @@ namespace Alternet.UI
             ForceBorder = true,
             ParentFont = true,
             IsClipped = true,
+            Padding = DefaultSidePanelPadding,
         };
 
         private CardPanelHeaderItem? selectedTab;
@@ -157,12 +179,10 @@ namespace Alternet.UI
 
             rightPanel.HorizontalAlignment = HorizontalAlignment.Right;
             rightPanel.VerticalAlignment = VerticalAlignment.Fill;
-            rightPanel.Padding = 1;
             rightPanel.Parent = this;
 
             leftPanel.HorizontalAlignment = HorizontalAlignment.Left;
             leftPanel.VerticalAlignment = VerticalAlignment.Fill;
-            leftPanel.Padding = 1;
             leftPanel.Parent = this;
 
             fillPanel.Paint += OnFillPanelPaint;
@@ -175,6 +195,8 @@ namespace Alternet.UI
             tabs = new(CollectionSecurityFlags.NoNullOrReplace);
             tabs.ItemInserted += OnTabsItemInserted;
             tabs.ItemRemoved += OnTabsItemRemoved;
+
+            MinimumSize = DefaultMinSize;
         }
 
         /// <summary>
@@ -1166,23 +1188,6 @@ namespace Alternet.UI
         }
 
         /// <summary>
-        /// Adds a button to the specified panel of the control.
-        /// </summary>
-        /// <param name="isLeft">Indicates whether the button should be added to the left panel.</param>
-        /// <param name="svg">The SVG image for the button.</param>
-        /// <param name="clickAction">The action to perform when the button is clicked.</param>
-        /// <returns>The created SpeedButton.</returns>
-        protected virtual SpeedButton AddPanelButton(bool isLeft, SvgImage? svg, Action? clickAction)
-        {
-            var button = new SpeedButton();
-            button.SvgImage = svg;
-            button.Alignment = HVAlignment.Center;
-            button.Parent = isLeft ? LeftPanel : RightPanel;
-            button.ClickAction = clickAction;
-            return button;
-        }
-
-        /// <summary>
         /// Sets width of all cards to value obtained with <see cref="GetMaxCardSize"/>.
         /// </summary>
         public virtual void CardsWidthToMax(WindowSizeToContentMode mode)
@@ -1546,7 +1551,8 @@ namespace Alternet.UI
 
         /// <summary>
         /// Resets appearance of the control to the initial state.
-        /// All appearance related properties are set to their default values as it was when the control was created.
+        /// All appearance related properties are set to their
+        /// default values as it was when the control was created.
         /// </summary>
         public virtual void ResetAppearance(bool invalidate = true)
         {
@@ -1924,6 +1930,7 @@ namespace Alternet.UI
         protected virtual SpeedButton CreateCloseButton()
         {
             SpeedButton result = new();
+            InitSidePanelButton(result);
             result.SetSvgImage(null, KnownButton.Close);
             return result;
         }
@@ -1937,8 +1944,37 @@ namespace Alternet.UI
         protected virtual SpeedButton CreateTabListButton()
         {
             SpeedButton result = new();
+            InitSidePanelButton(result);
             result.SetSvgImage(KnownSvgImages.ImgAngleDown, null);
             return result;
+        }
+
+        /// <summary>
+        /// Adds a button to the specified panel of the control.
+        /// </summary>
+        /// <param name="isLeft">Indicates whether the button should be added to the left panel.</param>
+        /// <param name="svg">The SVG image for the button.</param>
+        /// <param name="clickAction">The action to perform when the button is clicked.</param>
+        /// <returns>The created SpeedButton.</returns>
+        protected virtual SpeedButton AddPanelButton(bool isLeft, SvgImage? svg, Action? clickAction)
+        {
+            var button = new SpeedButton();
+            InitSidePanelButton(button);
+            button.SvgImage = svg;
+            button.Alignment = HVAlignment.Center;
+            button.Parent = isLeft ? LeftPanel : RightPanel;
+            button.ClickAction = clickAction;
+            return button;
+        }
+
+        /// <summary>
+        /// Initializes the specified side panel button with default settings.
+        /// </summary>
+        /// <param name="button">The button to initialize.</param>
+        protected virtual void InitSidePanelButton(SpeedButton button)
+        {
+            button.MinimumSize = DefaultMinSideButtonSize;
+            button.SuggestedSize = DefaultSideButtonSize;
         }
 
         /// <summary>
