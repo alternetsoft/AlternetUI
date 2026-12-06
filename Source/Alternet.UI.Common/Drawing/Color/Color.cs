@@ -1894,7 +1894,7 @@ namespace Alternet.Drawing
         public Image AsImageWithBorder(
             SizeD size,
             Coord scaleFactor,
-            Color borderColor,
+            Color? borderColor,
             DrawingShapeType? shape = null)
         {
             return AsBrush.AsImageWithBorder(size, scaleFactor, borderColor, shape);

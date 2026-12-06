@@ -368,10 +368,10 @@ namespace Alternet.UI
         /// <param name="itemIndex">Index of the item.</param>
         /// <param name="defaultValue">Default value.</param>
         /// <returns></returns>
-        public static Color GetItemValueOrDefault(
+        public static Color? GetItemValueOrDefault(
             IListControl control,
             int itemIndex,
-            Color defaultValue)
+            Color? defaultValue)
         {
             object? item = control.GetItemAsObject(itemIndex);
 
@@ -380,7 +380,7 @@ namespace Alternet.UI
 
             var itemColor = (item as Color) ?? defaultValue;
 
-            if (!itemColor.IsOk)
+            if (itemColor is null || !itemColor.IsOk)
                 itemColor = defaultValue;
 
             return itemColor;
@@ -485,8 +485,11 @@ namespace Alternet.UI
         /// <param name="canvas"><see cref="Graphics"/> where drawing is performed.</param>
         /// <param name="rect"><see cref="RectD"/> where drawing is performed.</param>
         /// <param name="brush">Color value.</param>
-        public virtual void PaintItemImage(Graphics canvas, RectD rect, Brush brush)
+        public virtual void PaintItemImage(Graphics canvas, RectD rect, Brush? brush)
         {
+            if (brush is null)
+                return;
+
             var borderColor = ItemImageBorder ?? ListControlItem.DefaultImageBorderColor;
 
             if (ItemImageShape is null)
@@ -680,6 +683,21 @@ namespace Alternet.UI
         }
 
         /// <summary>
+        /// Adds a null color to the list of colors. This method creates a new item with a null color value
+        /// and a title indicating that it represents no value.
+        /// </summary>
+        /// <param name="title">Color title. Optional. If not specified, a default title indicating
+        /// no value will be used.</param>
+        /// <returns>The newly added <see cref="ListControlItem"/> instance.</returns>
+        public virtual ListControlItem AddNullColor(string? title = null)
+        {
+            title ??= "(" + Localized.NoValue + ")";
+            var item = CreateItem((Color?)null, title);
+            Add(item);
+            return item;
+        }
+
+        /// <summary>
         /// Adds an empty color to the list of colors.
         /// </summary>
         /// <param name="title">Color title. Optional. If not specified,
@@ -773,9 +791,12 @@ namespace Alternet.UI
             /// <param name="sender">Control.</param>
             /// <param name="e">Parameters.</param>
             /// <returns></returns>
-            public virtual Color GetImageColor(ColorListBox sender, ListBoxItemPaintEventArgs e)
+            public virtual Color? GetImageColor(ColorListBox sender, ListBoxItemPaintEventArgs e)
             {
-                var itemColor = GetItemValueOrDefault(sender, e.ItemIndex, Color.White);
+                var itemColor = GetItemValueOrDefault(sender, e.ItemIndex, null);
+
+                if (itemColor is null || itemColor == Color.Transparent || itemColor == Color.Empty)
+                    return itemColor;
 
                 if (!sender.IsEnabled)
                 {
@@ -791,13 +812,13 @@ namespace Alternet.UI
             /// <param name="sender">Control.</param>
             /// <param name="e">Parameters.</param>
             /// <returns></returns>
-            public virtual Brush GetImageBrush(ColorListBox sender, ListBoxItemPaintEventArgs e)
+            public virtual Brush? GetImageBrush(ColorListBox sender, ListBoxItemPaintEventArgs e)
             {
                 var result = GetItemValueAsBrush(sender, e.ItemIndex);
 
                 if (result is null)
                 {
-                    result = GetImageColor(sender, e).AsBrush;
+                    result = GetImageColor(sender, e)?.AsBrush;
                     return result;
                 }
 

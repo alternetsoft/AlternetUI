@@ -24,7 +24,8 @@ namespace Alternet.UI
         public static float DefaultTextRightPadding = 7;
 
         /// <summary>
-        /// Gets or sets a value indicating whether the drop-down image for the combo controls is shown by default.
+        /// Gets or sets a value indicating whether the drop-down
+        /// image for the combo controls is shown by default.
         /// </summary>
         public static bool DefaultShowDropDownImage = true;
 
@@ -70,6 +71,7 @@ namespace Alternet.UI
             this.useDefaultColors = useDefaultColors;
             base.Text = GetColorAsString() ?? string.Empty;
             TextVisible = true;
+            HasVisibleTextOverride = true;
             OnColorImageChanged(false);
             ShowComboBoxImageAtRight(DefaultShowDropDownImage);
             ClickTrigger = ClickTriggerKind.MouseDown;
@@ -495,6 +497,15 @@ namespace Alternet.UI
                 ShowColorSelector();
         }
 
+        /// <inheritdoc/>
+        protected override string CoerceLabelText(string text)
+        {
+            if(text is null || text.Length == 0)
+                return StringUtils.OneSpace;
+            else
+                return base.CoerceLabelText(text);
+        }
+
         /// <summary>
         /// Gets color value as string.
         /// </summary>
@@ -536,7 +547,7 @@ namespace Alternet.UI
         protected virtual void PopupWindowAfterHideHandler(object? sender, EventArgs e)
         {
             if (PopupWindow.PopupResult == ModalResult.Accepted)
-                Value = PopupWindow.ResultValue ?? Color.Black;
+                Value = PopupWindow.ResultValue;
         }
 
         /// <inheritdoc/>
@@ -588,16 +599,26 @@ namespace Alternet.UI
         protected virtual void OnColorImageChanged(bool refresh = true)
         {
             var imageColor = color ?? Color.Transparent;
+            Color? borderColor;
 
-            if (!IsEnabled)
+            if (color is null)
             {
-                imageColor = imageColor.AsDisabled;
+                borderColor = null;
+            }
+            else
+            {
+                if (!IsEnabled)
+                {
+                    imageColor = imageColor.AsDisabled;
+                }
+
+                borderColor = (ColorImageBorder ?? ListControlItem.DefaultImageBorderColor).GetColor(this);
             }
 
             LabelImage = imageColor.AsImageWithBorder(
                 EffectiveItemImageSize(),
                 ScaleFactor,
-                (ColorImageBorder ?? ListControlItem.DefaultImageBorderColor).GetColor(this),
+                borderColor,
                 ColorImageShape);
 
             if (refresh)

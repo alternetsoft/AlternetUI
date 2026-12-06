@@ -187,11 +187,13 @@ namespace Alternet.Drawing
         }
 
         /// <summary>
-        /// Creates a new LightDarkColor instance with the specified light and dark color values and marks it as immutable.
+        /// Creates a new LightDarkColor instance with the specified
+        /// light and dark color values and marks it as immutable.
         /// </summary>
         /// <param name="light">The color value to use for the light theme variant.</param>
         /// <param name="dark">The color value to use for the dark theme variant.</param>
-        /// <returns>A new LightDarkColor instance with the specified light and dark color values marked as immutable.</returns>
+        /// <returns>A new LightDarkColor instance with the specified
+        /// light and dark color values marked as immutable.</returns>
         public static ThemedColor CreateImmutable(ColorStruct light, ColorStruct dark)
         {
             var result = new ThemedColor(new Color(light), new Color(dark));
@@ -200,11 +202,13 @@ namespace Alternet.Drawing
         }
 
         /// <summary>
-        /// Creates a new LightDarkColor instance with the specified light and dark color values and marks it as immutable.
+        /// Creates a new LightDarkColor instance with the specified
+        /// light and dark color values and marks it as immutable.
         /// </summary>
         /// <param name="light">The color value to use for the light theme variant.</param>
         /// <param name="dark">The color value to use for the dark theme variant.</param>
-        /// <returns>A new LightDarkColor instance with the specified light and dark color values marked as immutable.</returns>
+        /// <returns>A new LightDarkColor instance with the
+        /// specified light and dark color values marked as immutable.</returns>
         public static ThemedColor CreateImmutable(Color light, Color dark)
         {
             var result = new ThemedColor(light, dark);
@@ -227,7 +231,8 @@ namespace Alternet.Drawing
         }
 
         /// <summary>
-        /// Sets the light and dark color values of this instance to the specified value, making both colors the same.
+        /// Sets the light and dark color values of this instance
+        /// to the specified value, making both colors the same.
         /// </summary>
         /// <param name="color">The color value to use for both the light and dark theme variants.</param>
         public virtual void SetColors(Color color)
@@ -247,7 +252,8 @@ namespace Alternet.Drawing
         /// Determines how the light color is modified.</param>
         /// <param name="darkOp">The color adjustment operation to apply to the dark color.
         /// Determines how the dark color is modified.</param>
-        /// <returns>A new LightDarkColor instance containing the adjusted light and dark colors after applying the specified
+        /// <returns>A new LightDarkColor instance containing
+        /// the adjusted light and dark colors after applying the specified
         /// operations.</returns>
         public ThemedColor GetAdjustedColorPair(ColorAdjustmentOperation lightOp, ColorAdjustmentOperation darkOp)
         {
@@ -265,9 +271,11 @@ namespace Alternet.Drawing
         }
 
         /// <summary>
-        /// Creates a new LightDarkColor instance with both the light and dark colors set to their 2x lighter variants.
+        /// Creates a new LightDarkColor instance with both the light
+        /// and dark colors set to their 2x lighter variants.
         /// </summary>
-        /// <returns>A LightDarkColor object whose Light and Dark properties are the 2x lighter versions of the current Light and
+        /// <returns>A LightDarkColor object whose Light and Dark
+        /// properties are the 2x lighter versions of the current Light and
         /// Dark colors.</returns>
         public ThemedColor LighterLighterPair()
         {
@@ -275,9 +283,11 @@ namespace Alternet.Drawing
         }
 
         /// <summary>
-        /// Creates a new LightDarkColor instance with both the light and dark colors set to their 2x darker variants.
+        /// Creates a new LightDarkColor instance with both
+        /// the light and dark colors set to their 2x darker variants.
         /// </summary>
-        /// <returns>A LightDarkColor object whose Light and Dark properties are the 2x darker versions of the current Light and
+        /// <returns>A LightDarkColor object whose Light and Dark
+        /// properties are the 2x darker versions of the current Light and
         /// Dark colors.</returns>
         public ThemedColor DarkerDarkerPair()
         {
@@ -340,7 +350,8 @@ namespace Alternet.Drawing
         }
 
         /// <summary>
-        /// Gets <see cref="Dark"/> or <see cref="Light"/> color depending on system settings and control color mode.
+        /// Gets <see cref="Dark"/> or <see cref="Light"/> color
+        /// depending on system settings and control color mode.
         /// </summary>
         /// <param name="control">The control for which to get the color.</param>
         /// <returns>The color to be used for the specified control.</returns>
@@ -365,7 +376,6 @@ namespace Alternet.Drawing
         /// </summary>
         /// <param name="isDark">Whether to get dark or light color.</param>
         /// <returns>The color to be used for the specified theme.</returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public virtual Color GetColor(bool isDark)
         {
             if (isDark)
@@ -375,7 +385,21 @@ namespace Alternet.Drawing
         }
 
         /// <summary>
-        /// Sets this instance as immutable and returns it. After calling this method, the instance cannot be modified.
+        /// Sets the light and dark color values of this instance to the specified values.
+        /// </summary>
+        /// <param name="isDark">Whether to set the dark or light color.</param>
+        /// <param name="color">The color to set.</param>
+        public virtual void SetColor(bool isDark, Color color)
+        {
+            if (isDark)
+                Dark = color;
+            else
+                Light = color;
+        }
+
+        /// <summary>
+        /// Sets this instance as immutable and returns it.
+        /// After calling this method, the instance cannot be modified.
         /// </summary>
         /// <returns>The current instance.</returns>
         public new ThemedColor SetImmutable()

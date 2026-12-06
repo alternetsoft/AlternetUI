@@ -190,7 +190,7 @@ namespace Alternet.Drawing
         public virtual Image AsImageWithBorder(
             SizeD size,
             Coord scaleFactor,
-            Color borderColor,
+            Color? borderColor,
             DrawingShapeType? shape = null)
         {
             var graphics = SkiaUtils.CreateBitmapCanvas(size, scaleFactor, true);
@@ -203,7 +203,7 @@ namespace Alternet.Drawing
                     graphics,
                     rect.DeflatedWithPadding(),
                     innerColor: Color.Empty,
-                    outerColor: borderColor);
+                    outerColor: borderColor ?? Color.Empty);
 
                 graphics.FillRectangle(this, colorRect);
             }
@@ -212,11 +212,11 @@ namespace Alternet.Drawing
                 shapeDrawable ??= new ShapeDrawable();
 
                 shapeDrawable.Brush = this;
-                shapeDrawable.Pen = borderColor.AsPen;
+                shapeDrawable.Pen = borderColor?.AsPen;
                 shapeDrawable.ShapeType = shape.Value;
                 shapeDrawable.Bounds = rect.DeflatedWithPadding();
 
-                shapeDrawable.Draw(null!, graphics);
+                shapeDrawable.Draw(control: null!, graphics);
             }
 
             return (Image)graphics.Bitmap!;

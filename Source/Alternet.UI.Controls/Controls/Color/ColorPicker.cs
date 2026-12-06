@@ -28,7 +28,8 @@ namespace Alternet.UI
         }
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="ColorPicker"/> class with specified default colors usage flag.
+        /// Initializes a new instance of the <see cref="ColorPicker"/> class
+        /// with specified default colors usage flag.
         /// </summary>
         /// <param name="useDefaultColors">A value indicating whether to use default colors.</param>
         public ColorPicker(bool useDefaultColors)

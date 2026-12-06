@@ -72,8 +72,8 @@ namespace DrawingSample
                 nameof(TextFormat.Distance));
 
             var colorArgs = new CustomEventArgs();
-            colorArgs.CustomFlags["HasEmptyColor"] = true;
             colorArgs.CustomFlags["HasTransparentColor"] = true;
+            colorArgs.CustomFlags["HasNullColor"] = true;
 
             AddProperty(
                 page.textFormat,

@@ -55,10 +55,7 @@ namespace Alternet.UI
                 if (ResultIndex is null)
                     return null;
 
-                var color = ColorListBox.GetItemValueOrDefault(
-                    MainControl,
-                    ResultIndex.Value,
-                    Color.Empty);
+                var color = ColorListBox.GetItemValueOrDefault(MainControl, ResultIndex.Value, null);
 
                 return color;
             }
