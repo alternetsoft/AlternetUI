@@ -83,6 +83,8 @@ namespace Alternet.UI
             IsBtnClickRepeated = true;
             UpdateTextFromValue();
             UpdateButtonsEnabled();
+            ForceBackground = true;
+            ForceBorder = true;
         }
 
         /// <summary>
