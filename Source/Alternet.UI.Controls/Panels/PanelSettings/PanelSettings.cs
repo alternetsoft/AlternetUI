@@ -113,6 +113,7 @@ namespace Alternet.UI
 
             DefaultTypeDelegates[typeof(bool)] = () => ItemToControlMethods.CreateOrUpdateCheckBox;
             DefaultTypeDelegates[typeof(Color)] = () => ItemToControlMethods.CreateOrUpdateColorEdit;
+            DefaultTypeDelegates[typeof(ThemedColor)] = () => ItemToControlMethods.CreateOrUpdateColorEdit;
             DefaultTypeDelegates[typeof(TimeOnly)] = () => ItemToControlMethods.CreateOrUpdateTimeEdit;
             DefaultTypeDelegates[typeof(DateOnly)] = () => ItemToControlMethods.CreateOrUpdateDateEdit;
             DefaultTypeDelegates[typeof(DateTime)] = () => ItemToControlMethods.CreateOrUpdateDateTimeEdit;
@@ -517,6 +518,7 @@ namespace Alternet.UI
             var args = item.CreateArg;
             var hasEmptyColor = args is not null && args.CustomFlags["HasEmptyColor"];
             var hasTransparentColor = args is not null && args.CustomFlags["HasTransparentColor"];
+            var hasNullColor = args is not null && args.CustomFlags["HasNullColor"];
 
             if (hasEmptyColor)
             {
@@ -528,11 +530,23 @@ namespace Alternet.UI
                 colorEditor.MainControl.ListBox.AddTransparentColor();
             }
 
+            if (hasNullColor)
+            {
+                colorEditor.MainControl.ListBox.AddNullColor();
+            }
+
             colorEditor.ButtonClick -= ButtonClick;
             colorEditor.ButtonClick += ButtonClick;
 
             if (item.Value is Color colorValue)
                 colorEditor.ColorPicker.Value = colorValue;
+            else
+                if (item.Value is ThemedColor themedColorValue)
+                    colorEditor.ColorPicker.Value = themedColorValue.GetColor(sender);
+                else
+                {
+                    colorEditor.ColorPicker.Value = null;
+                }
 
             colorEditor.ColorPicker.ValueChanged -= ValueChanged;
             colorEditor.ColorPicker.ValueChanged += ValueChanged;
@@ -542,9 +556,29 @@ namespace Alternet.UI
                 colorEditor.ColorPicker.ShowColorPopup();
             }
 
-            void ValueChanged(object? sender, EventArgs e)
+            void ValueChanged(object? s, EventArgs e)
             {
-                item.Value = colorEditor.ColorPicker.Value;
+                var newColor = colorEditor.ColorPicker.Value;
+
+                if (item.ValueType == typeof(ThemedColor))
+                {
+                    if (item.Value is null)
+                    {
+                        if (newColor is not null)
+                            item.Value = new ThemedColor(newColor);
+                        else
+                            item.Value = null;
+                    }
+                    else
+                    {
+                        if (newColor is not null)
+                            (item.Value as ThemedColor)?.SetColor(sender.IsDarkBackground, newColor);
+                        else
+                            item.Value = null;
+                    }
+                }
+                else
+                    item.Value = colorEditor.ColorPicker.Value;
             }
 
             return result;
@@ -1754,7 +1788,8 @@ namespace Alternet.UI
             public static ItemToControlDelegate CreateOrUpdateTextBox = PanelSettings.CreateOrUpdateTextBox;
 
             /// <summary>
-            /// Gets or sets the delegate for converting <see cref="PanelSettingsItem"/> to the integer picker control.
+            /// Gets or sets the delegate for converting
+            /// <see cref="PanelSettingsItem"/> to the integer picker control.
             /// </summary>
             public static ItemToControlDelegate CreateOrUpdateIntPicker = PanelSettings.CreateOrUpdateIntPicker;
 
@@ -1769,12 +1804,14 @@ namespace Alternet.UI
             public static ItemToControlDelegate CreateOrUpdateDateEdit = PanelSettings.CreateOrUpdateDateEdit;
 
             /// <summary>
-            /// Gets or sets the delegate for converting <see cref="PanelSettingsItem"/> to the date and time picker control.
+            /// Gets or sets the delegate for converting
+            /// <see cref="PanelSettingsItem"/> to the date and time picker control.
             /// </summary>
             public static ItemToControlDelegate CreateOrUpdateDateTimeEdit = PanelSettings.CreateOrUpdateDateTimeEdit;
 
             /// <summary>
-            /// Gets or sets the delegate for converting <see cref="PanelSettingsItem"/> to the color picker control.
+            /// Gets or sets the delegate for converting
+            /// <see cref="PanelSettingsItem"/> to the color picker control.
             /// </summary>
             public static ItemToControlDelegate CreateOrUpdateColorEdit = PanelSettings.CreateOrUpdateColorEdit;
 
@@ -1789,7 +1826,8 @@ namespace Alternet.UI
     /// Represents a <see cref="ScrollViewer{T}"/> descendant that contains a <see cref="PanelSettings"/> instance.
     /// <see cref="PanelSettings"/> is added as a child and can be accessed
     /// using <see cref="ScrollViewer{PanelSettings}.ScrolledControl"/> property.
-    /// Do not add any child controls to this class, use <see cref="ScrollViewer{PanelSettings}.ScrolledControl"/> instead.
+    /// Do not add any child controls to this class,
+    /// use <see cref="ScrollViewer{PanelSettings}.ScrolledControl"/> instead.
     /// </summary>
     public partial class ScrollablePanelSettings : ScrollViewer<PanelSettings>
     {
