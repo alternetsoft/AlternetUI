@@ -105,6 +105,10 @@ namespace Alternet.UI
 
         static VirtualListControl()
         {
+            if (App.IsTabletOrPhoneDevice)
+            {
+                DefaultMinItemHeight = 32;
+            }
         }
 
         /// <summary>
