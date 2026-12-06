@@ -14,6 +14,12 @@ namespace Alternet.UI
     public partial class CalendarAlarmPicker : TransparentPanel
     {
         /// <summary>
+        /// Gets or sets the default visibility of the sound file picker
+        /// in the <see cref="CalendarAlarmPicker"/> control.
+        /// </summary>
+        public static bool DefaultSoundFilePickerVisible = true;
+
+        /// <summary>
         /// Gets or sets the default distance between controls in the <see cref="CalendarAlarmPicker"/> control.
         /// </summary>
         public static float DefaultControlDistance = 5;
@@ -55,6 +61,14 @@ namespace Alternet.UI
             Layout = LayoutStyle.Horizontal,
         };
 
+        static CalendarAlarmPicker()
+        {
+            if (App.IsMaui)
+            {
+                DefaultSoundFilePickerVisible = false;
+            }
+        }
+
         /// <summary>
         /// Initializes a new instance of the <see cref="CalendarAlarmPicker"/> class
         /// with the specified <see cref="CalendarAlarmInfo"/> data.
@@ -62,6 +76,8 @@ namespace Alternet.UI
         /// <param name="data"></param>
         public CalendarAlarmPicker(CalendarAlarmInfo data)
         {
+            soundRowPanel.Visible = DefaultSoundFilePickerVisible;
+
             soundFilePicker.UseSingleBottomBorder();
             timePeriodPicker.UseSingleBottomBorder();
 
