@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text;
+using System.Text.RegularExpressions;
 
 using Alternet.UI;
 
@@ -354,6 +355,13 @@ namespace Alternet.Drawing
                 var lineDistance = prm.LineDistance;
 
                 var hasNewLineChars = prm.Flags.HasFlag(DrawLabelFlags.TextHasNewLineChars);
+                var replaceWhitespaces = prm.Flags.HasFlag(DrawLabelFlags.ReplaceWhitespaces);
+                var replaceControlChars = prm.Flags.HasFlag(DrawLabelFlags.ReplaceControlChars);
+
+                if (replaceControlChars)
+                {
+                    s = KnownRegexes.ControlCharsRegex().Replace(s, StringUtils.OneSpace);
+                }
 
                 if (hasNewLineChars)
                 {
@@ -371,6 +379,13 @@ namespace Alternet.Drawing
                     else
                     {
                         hasNewLineChars = false;
+                    }
+                }
+                else
+                {
+                    if (replaceWhitespaces)
+                    {
+                        s = KnownRegexes.MultipleWhitespace().Replace(s, StringUtils.OneSpace); 
                     }
                 }
 
