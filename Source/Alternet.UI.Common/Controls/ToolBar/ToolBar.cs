@@ -4263,8 +4263,11 @@ namespace Alternet.UI
                     return;
             }
 
-            IsCollapsed = !IsCollapsed;
-            CollapseButtonClick?.Invoke(this, EventArgs.Empty);
+            Post(() =>
+            {
+                IsCollapsed = !IsCollapsed;
+                CollapseButtonClick?.Invoke(this, EventArgs.Empty);
+            });
         }
     }
 }
