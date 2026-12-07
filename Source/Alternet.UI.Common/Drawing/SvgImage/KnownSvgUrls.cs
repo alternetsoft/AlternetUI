@@ -17,8 +17,8 @@ namespace Alternet.UI
         /// Gets or sets a delegate that provides a custom image URL for a given input string.
         /// </summary>
         /// <remarks>If set, this delegate is invoked to determine the image URL based on the input. If
-        /// null, the default image URL resolution is used. This can be used to override or customize image sourcing
-        /// logic at runtime.</remarks>
+        /// null, the default image URL resolution is used. This can be used to override
+        /// or customize image sourcing logic at runtime.</remarks>
         public static Func<string, string>? ImageUrlOverride;
 
         /// <summary>
@@ -46,6 +46,16 @@ namespace Alternet.UI
         /// Gets or sets url used to load "Toggle Off" svg image.
         /// </summary>
         public static string UrlImageToggleOff { get; set; } = GetImageUrl("alternet-toggle-off");
+
+        /// <summary>
+        /// Gets or sets url used to load "Calendar Plus" svg image.
+        /// </summary>
+        public static string UrlImageCalendarPlus { get; set; } = GetImageUrl("alternet-calendar-plus");
+
+        /// <summary>
+        /// Gets or sets url used to load "Exit" svg image.
+        /// </summary>
+        public static string UrlImageExit { get; set; } = GetImageUrl("alternet-exit");
 
         /// <summary>
         /// Gets or sets url used to load "Globe Location" svg image.

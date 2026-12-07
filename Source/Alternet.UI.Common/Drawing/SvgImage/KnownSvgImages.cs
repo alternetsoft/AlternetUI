@@ -167,6 +167,8 @@ namespace Alternet.UI
         private static SvgImage? imgPanelLeftFilled;
         private static SvgImage? imgGridDots;
         private static SvgImage? imgApps;
+        private static SvgImage? imgExit;
+        private static SvgImage? imgCalendarPlus;
 
         static KnownSvgImages()
         {
@@ -285,6 +287,36 @@ namespace Alternet.UI
             set
             {
                 imgHeadphones = value;
+            }
+        }
+
+        /// <summary>
+        /// Gets or sets "Calendar Plus" svg image which includes a calendar with a plus icon.
+        /// </summary>
+        public static SvgImage ImgCalendarPlus
+        {
+            get
+            {
+                return imgCalendarPlus ??= CreateMonoSvgImage(KnownSvgUrls.UrlImageCalendarPlus);
+            }
+            set
+            {
+                imgCalendarPlus = value;
+            }
+        }
+
+        /// <summary>
+        /// Gets or sets "Exit" svg image which includes an exit icon.
+        /// </summary>
+        public static SvgImage ImgExit
+        {
+            get
+            {
+                return imgExit ??= CreateMonoSvgImage(KnownSvgUrls.UrlImageExit);
+            }
+            set
+            {
+                imgExit = value;
             }
         }
 
