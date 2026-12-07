@@ -148,6 +148,11 @@ namespace Alternet.UI
         public static string UrlImageUser { get; set; } = GetImageUrl("alternet-user");
 
         /// <summary>
+        /// Gets or sets url used to load "Bolt" svg image.
+        /// </summary>
+        public static string UrlImageBolt { get; set; } = GetImageUrl("alternet-bolt");
+
+        /// <summary>
         /// Gets or sets url used to load "Work Outline" svg image.
         /// </summary>
         public static string UrlImageWorkOutline { get; set; } = GetImageUrl("alternet-work-outline");

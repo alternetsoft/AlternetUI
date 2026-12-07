@@ -169,6 +169,7 @@ namespace Alternet.UI
         private static SvgImage? imgApps;
         private static SvgImage? imgExit;
         private static SvgImage? imgCalendarPlus;
+        private static SvgImage? imgBolt;
 
         static KnownSvgImages()
         {
@@ -302,6 +303,21 @@ namespace Alternet.UI
             set
             {
                 imgCalendarPlus = value;
+            }
+        }
+
+        /// <summary>
+        /// Gets or sets "Bolt" svg image which includes a bolt icon.
+        /// </summary>
+        public static SvgImage ImgBolt
+        {
+            get
+            {
+                return imgBolt ??= CreateMonoSvgImage(KnownSvgUrls.UrlImageBolt);
+            }
+            set
+            {
+                imgBolt = value;
             }
         }
 
