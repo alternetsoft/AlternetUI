@@ -36,14 +36,6 @@ namespace Alternet.UI
         }
 
         /// <inheritdoc/>
-        public virtual SizeI GetDefaultDPI()
-        {
-            if (App.IsIOS || App.IsMacOS)
-                return 72;
-            return 96;
-        }
-
-        /// <inheritdoc/>
         public virtual int GetFromControl(AbstractControl control)
         {
             return 0;
