@@ -11,6 +11,22 @@ namespace Alternet.UI
     public class Display : HandledObject<IDisplayHandler>
     {
         /// <summary>
+        /// Gets or sets a function that coerces the scale factor for a display.
+        /// This may be useful when you need to return integer scale factor instead of a floating-point
+        /// value returned by the system. If you assign this property, you need also to assign
+        /// <see cref="CoerceControlScaleFactor"/> property.
+        /// </summary>
+        internal static Func<Display, float, float>? CoerceScaleFactor;
+
+        /// <summary>
+        /// Gets or sets a function that overrides the scale factor for a control.
+        /// This may be useful when you need to return integer scale factor instead of a floating-point
+        /// value returned by the system. If you assign this property, you need
+        /// also to assign <see cref="CoerceScaleFactor"/> property.
+        /// </summary>
+        internal static Func<Control?, float?, float?>? CoerceControlScaleFactor;
+
+        /// <summary>
         /// Gets or sets maximal phone screen diagonal size.
         /// This value is used in <see cref="IsPhoneScreen"/> and other methods.
         /// </summary>
@@ -25,7 +41,6 @@ namespace Alternet.UI
         private static IDisplayFactoryHandler? factory;
         private static Coord? maxScaleFactor;
         private static Coord? minScaleFactor;
-        private static SizeI? baseDPI;
         private static Display? primary;
 
         private Coord? scaleFactor;
@@ -64,18 +79,6 @@ namespace Alternet.UI
         }
 
         /// <summary>
-        /// Gets whether it is suggested to use large images.
-        /// </summary>
-        public static bool SuggestedLargeImages
-        {
-            [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            get
-            {
-                return MaxScaleFactor > SizeD.One.Width;
-            }
-        }
-
-        /// <summary>
         /// Maximal scale factor value for all displays.
         /// </summary>
         public static Coord MaxScaleFactor
@@ -87,11 +90,11 @@ namespace Alternet.UI
                 {
                     var value = MathUtils.Max(AllScaleFactorsUnsafe());
 
-                    if (value >= 1)
+                    if (value >= 1.0f)
                         maxScaleFactor = value;
                 }
 
-                return maxScaleFactor ?? 1;
+                return maxScaleFactor ?? 1.0f;
             }
         }
 
@@ -107,11 +110,11 @@ namespace Alternet.UI
                 {
                     var value = MathUtils.Min(AllScaleFactorsUnsafe());
 
-                    if (value >= 1)
+                    if (value >= 1.0f)
                         minScaleFactor = value;
                 }
 
-                return minScaleFactor ?? 1;
+                return minScaleFactor ?? 1.0f;
             }
         }
 
@@ -156,23 +159,6 @@ namespace Alternet.UI
             get
             {
                 return Factory.GetCount();
-            }
-        }
-
-        /// <summary>
-        /// Gets base display resolution for the current platform in pixels per inch.
-        /// </summary>
-        /// <remarks>
-        /// Currently the base DPI is the same in both horizontal and vertical
-        /// directions on all platforms and its value is 96 everywhere except under
-        /// Apple devices (those running macOS, iOS, watchOS etc), where it is 72.
-        /// </remarks>
-        public static int BaseDPIValue
-        {
-            [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            get
-            {
-                return BaseDPI.Width;
             }
         }
 
@@ -309,22 +295,6 @@ namespace Alternet.UI
         }
 
         /// <summary>
-        /// Gets default base display resolution for the current platform as <see cref="SizeI"/>.
-        /// </summary>
-        /// <remarks>
-        /// Currently the base DPI is the same in both horizontal and vertical
-        /// directions on all platforms and its value is 96 everywhere except under
-        /// Apple devices (those running macOS, iOS, watchOS etc), where it is 72.
-        /// </remarks>
-        public static SizeI BaseDPI
-        {
-            get
-            {
-                return baseDPI ??= Factory.GetDefaultDPI();
-            }
-        }
-
-        /// <summary>
         /// Gets the display's name.
         /// </summary>
         /// <remarks>Same as <see cref="Name"/></remarks>
@@ -395,6 +365,8 @@ namespace Alternet.UI
         {
             get
             {
+                if (CoerceScaleFactor is not null)
+                    return CoerceScaleFactor(this, Handler.GetScaleFactor());
                 return Handler.GetScaleFactor();
             }
         }
@@ -646,7 +618,6 @@ namespace Alternet.UI
         /// </summary>
         public static void Reset()
         {
-            baseDPI = null;
             maxScaleFactor = null;
             minScaleFactor = null;
             primary = null;
@@ -795,6 +766,16 @@ namespace Alternet.UI
 
                 return result;
             }
+        }
+
+        private static float TestCoerceScaleFactor(Display display, float scaleFactor)
+        {
+            return 1;
+        }
+
+        private static float? TestCoerceControlScaleFactor(Control? control, float? scaleFactor)
+        {
+            return 1;
         }
     }
 }

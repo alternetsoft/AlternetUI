@@ -523,9 +523,21 @@ namespace Alternet.UI
 
         public Coord? GetPixelScaleFactor()
         {
-            if (App.IsWindowsOS && !DisposingOrDisposed)
-                return Native.Control.DrawingDPIScaleFactor(NativeControl.WxWidget);
-            return 1f;
+            /*
+            if (Display.CoerceControlScaleFactor is not null)
+            {
+                return Display.CoerceControlScaleFactor(Control, Internal());
+            }
+            */
+
+            return Internal();
+
+            Coord Internal()
+            {
+                if (App.IsWindowsOS && !DisposingOrDisposed)
+                    return Native.Control.DrawingDPIScaleFactor(NativeControl.WxWidget);
+                return 1f;
+            }
         }
 
         public RectI GetUpdateClientRectI()

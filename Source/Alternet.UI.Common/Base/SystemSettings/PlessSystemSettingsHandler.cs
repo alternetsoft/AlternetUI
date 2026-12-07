@@ -11,7 +11,7 @@ namespace Alternet.UI
     /// <summary>
     /// Implements internal <see cref="ISystemSettingsHandler"/> provider.
     /// </summary>
-    public class PlessSystemSettingsHandler : DisposableObject, ISystemSettingsHandler
+    public abstract class PlessSystemSettingsHandler : DisposableObject, ISystemSettingsHandler
     {
         private static readonly bool[] metricScaled = new bool[(int)SystemSettingsMetric.Max + 1];
 
@@ -96,10 +96,7 @@ namespace Alternet.UI
         }
 
         /// <inheritdoc/>
-        public virtual IDisplayFactoryHandler CreateDisplayFactoryHandler()
-        {
-            return new PlessDisplayFactoryHandler();
-        }
+        public abstract IDisplayFactoryHandler CreateDisplayFactoryHandler();
 
         /// <inheritdoc/>
         public virtual bool GetAppearanceIsDark()

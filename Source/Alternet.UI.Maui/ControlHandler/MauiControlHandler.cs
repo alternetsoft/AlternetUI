@@ -296,12 +296,25 @@ namespace Alternet.UI
 
         public virtual Coord? GetPixelScaleFactor()
         {
-            var result = MauiDisplayHandler.GetDefaultScaleFactor();
-
-            if (result >= 1f)
+            /*
+            if (Display.CoerceControlScaleFactor is not null)
+            {
+                var result = Display.CoerceControlScaleFactor(Control, Internal());
                 return result;
+            }
+            */
 
-            return null;
+            return Internal();
+
+            Coord? Internal()
+            {
+                var result = MauiDisplayHandler.GetDefaultScaleFactor();
+
+                if (result >= 1f)
+                    return result;
+
+                return null;
+            }
         }
 
         public virtual SizeD GetPreferredSize(PreferredSizeContext context)

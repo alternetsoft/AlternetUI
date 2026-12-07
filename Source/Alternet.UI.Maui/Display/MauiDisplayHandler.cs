@@ -42,9 +42,14 @@ namespace Alternet.UI
 
         public bool IsOk => true;
 
+        public static DisplayInfo GetDisplayInfo()
+        {
+            return displayInfo ??= DeviceDisplay.Current.MainDisplayInfo;
+        }
+
         public static Coord GetDefaultScaleFactor()
         {
-            return density ??= (Coord)DeviceDisplay.Current.MainDisplayInfo.Density;
+            return density ??= (Coord)GetDisplayInfo().Density;
         }
 
         public void Log()
@@ -90,7 +95,7 @@ namespace Alternet.UI
 
         public RectI GetGeometry()
         {
-            var info = displayInfo ??= DeviceDisplay.Current.MainDisplayInfo;
+            var info = GetDisplayInfo();
             var width = info.Width;
             var height = info.Height;
             return (0, 0, (int)width, (int)height);

@@ -32,9 +32,6 @@ namespace Alternet.UI
         /// <inheritdoc cref="Display.Count"/>
         int GetCount();
 
-        /// <inheritdoc cref="Display.BaseDPI"/>
-        SizeI GetDefaultDPI();
-
         /// <inheritdoc cref="Display.GetFromPoint(PointI)"/>
         int GetFromPoint(PointI pt);
     }
