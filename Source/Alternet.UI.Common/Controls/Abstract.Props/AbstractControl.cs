@@ -182,6 +182,7 @@ namespace Alternet.UI
         private PreferredSizeMode preferredSizeMode = PreferredSizeMode.Content;
         private bool parentContextMenu = DefaultParentContextMenu;
         private AbstractControl? innerPopupContainer;
+        private LayoutOverflowBehavior overflowBehavior = LayoutOverflowBehavior.NeverHide;
 
         static AbstractControl()
         {

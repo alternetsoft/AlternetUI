@@ -13,8 +13,30 @@ namespace Alternet.UI
         private LayoutManager? layoutManager;
 
         /// <summary>
+        /// Gets or sets the overflow behavior of the control.
+        /// This value determines the order in which the parent layout hides the control
+        /// when there is not enough space to display all child controls.
+        /// The default value is <see cref="LayoutOverflowBehavior.NeverHide"/>.
+        /// Currently only <see cref="LayoutStyle.Horizontal"/> supports this property.
+        /// For other layout styles, the value is ignored.
+        /// </summary>
+        [Browsable(false)]
+        internal virtual LayoutOverflowBehavior OverflowBehavior
+        {
+            get => overflowBehavior;
+            set
+            {
+                if (overflowBehavior == value)
+                    return;
+                overflowBehavior = value;
+                PerformLayout();
+            }
+        }
+
+        /// <summary>
         /// Gets or sets the layout manager responsible for arranging child elements within the container.
-        /// Default is null, which means that the default layout manager will be used. Setting this property to a non-null
+        /// Default is null, which means that the default layout manager will be used.
+        /// Setting this property to a non-null
         /// value allows you to specify a custom layout manager for the control,
         /// which can provide specialized layout behavior for its child controls.
         /// </summary>

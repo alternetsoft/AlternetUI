@@ -51,11 +51,6 @@ namespace Alternet.UI
 
         static ToolBar()
         {
-            DefaultMinItemSize = 32;
-            DefaultItemSize = 32;
-            if (App.IsTabletOrPhoneDevice)
-            {
-            }
         }
 
         /// <summary>

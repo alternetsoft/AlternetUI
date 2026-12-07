@@ -7,7 +7,8 @@ using Alternet.Drawing;
 namespace Alternet.UI
 {
     /// <summary>
-    /// Provides layout management functionality for arranging and sizing controls and items within a container. Supports various
+    /// Provides layout management functionality for arranging and sizing controls
+    /// and items within a container. Supports various
     /// layout styles and alignment options.
     /// </summary>
     /// <remarks>The LayoutManager class offers default implementations for control layout and preferred size
@@ -34,8 +35,48 @@ namespace Alternet.UI
         }
 
         /// <summary>
-        /// Called when the control or item should reposition its child controls.
-        /// This method checks the layout style and calls the appropriate method to perform the layout of child controls.
+        /// Sorts the child controls based on their overflow priority,
+        /// which determines the order in which they should be hidden when there
+        /// is not enough space in the parent control to display all child controls.
+        /// </summary>
+        /// <param name="children">The child controls to sort.</param>
+        /// <returns>The sorted child controls.</returns>
+        protected virtual IEnumerable<ILayoutItem> GetOverflowSorted(IReadOnlyList<ILayoutItem> children)
+        {
+            var sortedChildren = new List<ILayoutItem>(children);
+            sortedChildren.Sort((a, b) => GetOverflowPriority(a).CompareTo(GetOverflowPriority(b)));
+            return sortedChildren;
+        }
+
+        /// <summary>
+        /// Gets the priority of the item for hiding when there is not enough space in the container
+        /// to display all child items. Lower values indicate higher priority for hiding,
+        /// while higher values indicate lower priority for hiding.
+        /// Priorities are determined based on the <see cref="ILayoutItem.OverflowBehavior"/> property.
+        /// <see cref="int.MaxValue"/> is returned for items that should never be hidden.
+        /// </summary>
+        /// <remarks>
+        /// Override this method in derived classes to provide custom logic for determining
+        /// the overflow priority of child items when layout is performed.
+        /// </remarks>
+        /// <param name="control">The item for which to get the overflow priority.</param>
+        /// <returns>The overflow priority of the item.</returns>
+        protected virtual int GetOverflowPriority(ILayoutItem control)
+        {
+            return control.OverflowBehavior switch
+            {
+                LayoutOverflowBehavior.HideFirst => 100,
+                LayoutOverflowBehavior.Hide => 200,
+                LayoutOverflowBehavior.HideLast => 300,
+                LayoutOverflowBehavior.NeverHide => int.MaxValue,
+                _ => 200,
+            };
+        }
+
+        /// <summary>
+        /// Called when the control or item should reposition its child items.
+        /// This method checks the layout style and calls the appropriate
+        /// method to perform the layout of child items.
         /// </summary>
         /// <remarks>
         /// This is a default implementation which is called from
@@ -44,7 +85,7 @@ namespace Alternet.UI
         /// <param name="container">Container control which children will be processed.</param>
         /// <param name="layout">Layout style to use.</param>
         /// <param name="getBounds">Returns rectangle in which layout is performed.</param>
-        /// <param name="items">List of controls to layout.</param>
+        /// <param name="items">List of items to layout.</param>
         public virtual void OnLayout(
             ILayoutItem container,
             LayoutStyle layout,
