@@ -4055,12 +4055,14 @@ namespace Alternet.UI
     public partial class SectionHeaderToolBar : TransparentToolBar
     {
         /// <summary>
-        /// Gets or sets the default image for the collapse button in the <see cref="SectionHeaderToolBar"/> control.
+        /// Gets or sets the default image for the collapse button
+        /// in the <see cref="SectionHeaderToolBar"/> control.
         /// </summary>
         public static SvgImage? DefaultCollapseButtonImage = KnownSvgImages.ImgAnglesDown;
 
         /// <summary>
-        /// Gets or sets the default image for the expand button in the <see cref="SectionHeaderToolBar"/> control.
+        /// Gets or sets the default image for the expand
+        /// button in the <see cref="SectionHeaderToolBar"/> control.
         /// </summary>
         public static SvgImage? DefaultExpandButtonImage = KnownSvgImages.ImgAnglesRight;
 
@@ -4093,6 +4095,11 @@ namespace Alternet.UI
         /// Occurs when the collapse button is clicked.
         /// </summary>
         public event EventHandler? CollapseButtonClick;
+
+        /// <summary>
+        /// Occurs when the collapse button is about to be clicked.
+        /// </summary>  
+        public event CancelEventHandler? CollapseButtonClicking;
 
         /// <summary>
         /// Gets or sets the button image for the collapsed state.
@@ -4204,7 +4211,8 @@ namespace Alternet.UI
         }
 
         /// <summary>
-        /// Gets the image for the collapse button based on the current state of the <see cref="IsCollapsed"/> property.
+        /// Gets the image for the collapse button based on the
+        /// current state of the <see cref="IsCollapsed"/> property.
         /// </summary>
         /// <returns>The <see cref="SvgImage"/> to be used for the collapse button.</returns>
         protected virtual SvgImage? GetCollapseButtonImage()
@@ -4247,6 +4255,14 @@ namespace Alternet.UI
         /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
         protected virtual void OnCollapseButtonClick(object? sender, EventArgs e)
         {
+            if (CollapseButtonClicking is not null)
+            {
+                var args = new CancelEventArgs();
+                CollapseButtonClicking.Invoke(this, args);
+                if (args.Cancel)
+                    return;
+            }
+
             IsCollapsed = !IsCollapsed;
             CollapseButtonClick?.Invoke(this, EventArgs.Empty);
         }

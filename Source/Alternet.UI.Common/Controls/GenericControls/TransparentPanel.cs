@@ -237,6 +237,24 @@ namespace Alternet.UI
         public SectionHeaderToolBar HeaderToolBar => toolBar;
 
         /// <summary>
+        /// Occurs when the collapse button is clicked.
+        /// </summary>
+        public event EventHandler? CollapseButtonClick
+        {
+            add => toolBar.CollapseButtonClick += value;
+            remove => toolBar.CollapseButtonClick -= value;
+        }
+
+        /// <summary>
+        /// Occurs when the collapse button is about to be clicked.
+        /// </summary>  
+        public event CancelEventHandler? CollapseButtonClicking
+        {
+            add => toolBar.CollapseButtonClicking += value;
+            remove => toolBar.CollapseButtonClicking -= value;
+        }
+
+        /// <summary>
         /// Gets or sets a value indicating whether the <see cref="SectionPanel"/> control is collapsed.
         /// </summary>
         public bool IsCollapsed
