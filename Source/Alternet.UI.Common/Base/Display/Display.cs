@@ -10,6 +10,7 @@ namespace Alternet.UI
     /// </summary>
     public class Display : HandledObject<IDisplayHandler>
     {
+#pragma warning disable
         /// <summary>
         /// Gets or sets a function that coerces the scale factor for a display.
         /// This may be useful when you need to return integer scale factor instead of a floating-point
@@ -25,6 +26,7 @@ namespace Alternet.UI
         /// also to assign <see cref="CoerceScaleFactor"/> property.
         /// </summary>
         internal static Func<Control?, float?, float?>? CoerceControlScaleFactor;
+#pragma warning restore
 
         /// <summary>
         /// Gets or sets maximal phone screen diagonal size.
