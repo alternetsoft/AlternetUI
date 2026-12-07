@@ -18,10 +18,12 @@ namespace Alternet.UI
     /// </remarks>
     public interface ILayoutItem
     {
+        /*
         /// <summary>
         /// <inheritdoc cref="AbstractControl.OverflowBehavior"/>
         /// </summary>
         internal LayoutOverflowBehavior OverflowBehavior { get; set; }
+        */
 
         /// <summary>
         /// Gets or sets layout style of the child items.

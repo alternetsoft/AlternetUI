@@ -34,6 +34,7 @@ namespace Alternet.UI
             return !control.Visible || control.IgnoreLayout;
         }
 
+/*
         /// <summary>
         /// Sorts the child controls based on their overflow priority,
         /// which determines the order in which they should be hidden when there
@@ -61,7 +62,7 @@ namespace Alternet.UI
         /// </remarks>
         /// <param name="control">The item for which to get the overflow priority.</param>
         /// <returns>The overflow priority of the item.</returns>
-        protected virtual int GetOverflowPriority(ILayoutItem control)
+        internal virtual int GetOverflowPriority(ILayoutItem control)
         {
             return control.OverflowBehavior switch
             {
@@ -72,6 +73,7 @@ namespace Alternet.UI
                 _ => 200,
             };
         }
+*/
 
         /// <summary>
         /// Called when the control or item should reposition its child items.
