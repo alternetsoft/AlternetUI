@@ -145,7 +145,7 @@ namespace Alternet.UI
 
             var commandName = AsString("-r");
 
-            if (commandName is null)
+            if (commandName is null || commandName.Length == 0)
             {
                 commandName = Command;
             }

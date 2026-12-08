@@ -10,7 +10,7 @@
     },
     "WaitEnter": {
       "commandName": "Project",
-      "commandLineArgs": "-r=waitEnter"
+      "commandLineArgs": "waitEnter"
     },
     "ZipFolder": {
       "commandName": "Project",
