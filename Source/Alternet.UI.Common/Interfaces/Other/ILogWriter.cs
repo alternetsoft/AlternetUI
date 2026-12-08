@@ -29,6 +29,14 @@ namespace Alternet.UI
         /// </summary>
         /// <param name="message">The message to write.</param>
         void WriteLine(string message);
+
+        /// <summary>
+        /// Writes an empty line to the log.
+        /// </summary>
+        public void WriteLine()
+        {
+            WriteLine(string.Empty);
+        }
     }
 
     /// <summary>
