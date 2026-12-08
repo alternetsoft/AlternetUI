@@ -4,6 +4,8 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
+using Alternet.Maui.Extensions;
+
 using Microsoft.Maui;
 using Microsoft.Maui.Controls;
 
@@ -13,7 +15,7 @@ namespace Alternet.Maui
     /// Represents a view that contains a checkbox and a label, allowing the user to toggle
     /// a boolean value and display associated text.
     /// </summary>
-    public partial class CheckBoxWithLabelView : ContentView
+    public partial class CheckBoxWithLabelView : ContentView, Alternet.UI.IRaiseSystemColorsChanged
     {
         private readonly Switch checkBox;
         private readonly Label label;
@@ -106,6 +108,7 @@ namespace Alternet.Maui
 
             checkBox.Toggled += (s, e) =>
             {
+                RaiseSystemColorsChanged();
                 var args = new CheckedChangedEventArgs(e.Value);
                 CheckedChanged?.Invoke(this, args);
             };
@@ -153,7 +156,31 @@ namespace Alternet.Maui
                 }
             };
 
+            RaiseSystemColorsChanged();
+
             Content = grid;
+        }
+
+        /// <inheritdoc/>
+        public void RaiseSystemColorsChanged()
+        {
+            if (Alternet.UI.App.IsAndroidOS)
+            {
+                var accentColor = Alternet.UI.ToggleSwitch.DefaultOnSwitchColor ?? Alternet.Drawing.DefaultColors.AccentColor;
+                var isDark = Alternet.UI.App.IsDark;
+
+                if (IsChecked)
+                    checkBox.ThumbColor = accentColor.GetColor(isDark).ToMaui();
+                else
+                    checkBox.ThumbColor = Alternet.Drawing.Color.Gray.ToMaui();
+
+                var backColor = isDark
+                    ? Alternet.Drawing.Color.FromArgb(0xFF, 0x33, 0x33, 0x33)
+                    : Alternet.Drawing.Color.FromArgb(0xFF, 0xDD, 0xDD, 0xDD);
+
+                checkBox.OffColor = backColor.ToMaui();
+                checkBox.OnColor = backColor.ToMaui();
+            }
         }
     }
 }
