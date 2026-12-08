@@ -156,18 +156,19 @@ namespace Alternet.UI
                 UseSpecialWindowKind = App.IsLinuxOS;
             }
 
-            if(App.PlatformKind == UIPlatformKind.Maui)
+            if (App.PlatformKind == UIPlatformKind.Maui)
             {
                 UseSpecialWindowKind = true;
                 SpecialWindowKind = WindowKind.Control;
-            };
+            }
+            ;
         }
 
         /// <summary>
         /// Gets the type of the main control to be used in the popup window.
         /// </summary>
         /// <returns></returns>
-        protected virtual Type GetContentType() 
+        protected virtual Type GetContentType()
         {
             return contentType ?? typeof(Panel);
         }
@@ -1123,22 +1124,30 @@ namespace Alternet.UI
         {
             control ??= App.MainWindow;
 
-            if (control is null)
-                return;
-
             ControlFactory.PopupEntryHandler?.CloseAllPopupEntries();
 
             PopupOwner = control;
 
-            var posDip = control.ClientToScreen(PointD.Empty);
-            posDip += PopupLocationIncrement;
-            var szDip = control.Size;
-
-            RunWhenIdle(() =>
+            if (control is null)
             {
-                if (!DisposingOrDisposed)
-                    ShowPopup(posDip, szDip, position, control);
-            });
+                RunWhenIdle(() =>
+                {
+                    if (!DisposingOrDisposed)
+                        ShowPopup(null, null, position, null);
+                });
+            }
+            else
+            {
+                var posDip = control.ClientToScreen(PointD.Empty);
+                posDip += PopupLocationIncrement;
+                var szDip = control.Size;
+
+                RunWhenIdle(() =>
+                {
+                    if (!DisposingOrDisposed)
+                        ShowPopup(posDip, szDip, position, control);
+                });
+            }
         }
 
         /// <summary>
