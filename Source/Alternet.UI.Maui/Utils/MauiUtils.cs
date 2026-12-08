@@ -485,41 +485,19 @@ namespace Alternet.UI
         }
 
         /// <summary>
-        /// Creates <see cref="ImageSource"/> from the specified <see cref="SvgImage"/>.
-        /// </summary>
-        /// <param name="svgImage">Svg image.</param>
-        /// <param name="sizeInPixels">Image size in pixels.</param>
-        /// <param name="isDark">Whether background is dark.</param>
-        /// <param name="isDisabled">Whether to use disabled or normal color for the single
-        /// color SVG images.</param>
-        /// <returns></returns>
-        public static SKBitmapImageSource? ImageSourceFromSvg(
-            SvgImage? svgImage,
-            int sizeInPixels,
-            bool isDark,
-            bool isDisabled = false)
-        {
-            Drawing.Image? img;
-
-            if (isDisabled)
-                img = svgImage?.AsDisabledImage(sizeInPixels, isDark);
-            else
-                img = svgImage?.AsNormalImage(sizeInPixels, isDark);
-            return ImageSourceFromImage(img);
-        }
-
-        /// <summary>
         /// Sets the image for a <see cref="Button"/> using the specified SVG image and size.
         /// </summary>
         /// <param name="button">The button to set the image for.</param>
         /// <param name="svg">The SVG image to use.</param>
         /// <param name="size">The size of the image.</param>
         /// <param name="disabled">Whether to use the disabled image.</param>
+        /// <param name="color">The color to apply to the image.</param>
         public static void SetButtonImage(
             Microsoft.Maui.Controls.Button button,
             Drawing.SvgImage? svg,
             int size,
-            bool disabled = false)
+            bool disabled = false,
+            Alternet.Drawing.Color? color = null)
         {
             if (svg is null)
             {
@@ -527,7 +505,7 @@ namespace Alternet.UI
                 return;
             }
 
-            var images = Alternet.UI.MauiUtils.ImageSourceFromSvg(svg, size, disabled);
+            var images = LightDarkImageSourceFromSvg(svg, size, isDisabled: disabled, color: color);
 
             if (images is not null)
             {
@@ -544,7 +522,12 @@ namespace Alternet.UI
         /// <param name="button">The button to set the image for.</param>
         /// <param name="svg">The SVG image to use.</param>
         /// <param name="size">The size of the image.</param>
-        public static void SetButtonImage(ImageButton button, Drawing.SvgImage? svg, int size)
+        /// <param name="color">The color to apply to the image.</param>
+        public static void SetButtonImage(
+            ImageButton button,
+            Drawing.SvgImage? svg,
+            int size,
+            Alternet.Drawing.Color? color = null)
         {
             if (svg is null)
             {
@@ -554,7 +537,11 @@ namespace Alternet.UI
 
             Alternet.UI.App.Invoke(() =>
             {
-                var images = Alternet.UI.MauiUtils.ImageSourceFromSvg(svg, size);
+                var images = Alternet.UI.MauiUtils.LightDarkImageSourceFromSvg(
+                    svg,
+                    size,
+                    isDisabled: false,
+                    color: color);
 
                 if (images is not null)
                 {
@@ -567,6 +554,33 @@ namespace Alternet.UI
         }
 
         /// <summary>
+        /// Creates <see cref="ImageSource"/> from the specified <see cref="SvgImage"/>.
+        /// </summary>
+        /// <param name="svgImage">Svg image.</param>
+        /// <param name="sizeInPixels">Image size in pixels.</param>
+        /// <param name="isDark">Whether background is dark.</param>
+        /// <param name="isDisabled">Whether to use disabled or normal color for the single
+        /// color SVG images.</param>
+        /// <param name="color">Color of the image. Optional</param>
+        /// <returns></returns>
+        public static SKBitmapImageSource? ImageSourceFromSvg(
+            SvgImage? svgImage,
+            int sizeInPixels,
+            bool isDark,
+            bool isDisabled = false,
+            Alternet.Drawing.Color? color = null)
+        {
+            Drawing.Image? img;
+
+            if (isDisabled)
+                img = svgImage?.AsDisabledImage(sizeInPixels, color, isDark);
+            else
+                img = svgImage?.AsNormalImage(sizeInPixels, color, isDark);
+            return ImageSourceFromImage(img);
+        }
+
+
+        /// <summary>
         /// Creates <see cref="ImageSource"/> with disabled images
         /// from the specified <see cref="SvgImage"/>.
         /// </summary>
@@ -576,10 +590,12 @@ namespace Alternet.UI
         /// dark <see cref="SKBitmapImageSource"/> with disabled images.</returns>
         /// <param name="isDisabled">Whether to use disabled or normal color for the single
         /// color SVG images.</param>
-        public static (SKBitmapImageSource Light, SKBitmapImageSource Dark)? ImageSourceFromSvg(
+        /// <param name="color">Color of the image. Optional</param>
+        public static (SKBitmapImageSource Light, SKBitmapImageSource Dark)? LightDarkImageSourceFromSvg(
             SvgImage? svgImage,
             int sizeInPixels,
-            bool isDisabled = false)
+            bool isDisabled = false,
+            Alternet.Drawing.Color? color = null)
         {
             if (svgImage is null)
                 return null;
@@ -588,12 +604,14 @@ namespace Alternet.UI
                 svgImage,
                 sizeInPixels,
                 isDark: true,
-                isDisabled);
+                isDisabled,
+                color);
             var lightImage = ImageSourceFromSvg(
                 svgImage,
                 sizeInPixels,
                 isDark: false,
-                isDisabled);
+                isDisabled,
+                color);
 
             if (darkImage is null || lightImage is null)
                 return null;
