@@ -9,8 +9,8 @@ using Microsoft.Maui.Layouts;
 
 public partial class ToolBarTestPage : ContentPage
 {
-    private Alternet.Maui.AppContainer appContainer = new();
-    private Alternet.UI.PopupListBox popupListBox = new();
+    private readonly Alternet.Maui.AppContainer appContainer = new();
+    private readonly Alternet.UI.PopupListBox popupListBox = new();
 
     public ToolBarTestPage()
     {
