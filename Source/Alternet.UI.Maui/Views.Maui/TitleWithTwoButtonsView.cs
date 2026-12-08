@@ -49,6 +49,7 @@ namespace Alternet.Maui
         {
             Margin = DefaultButtonMargin,
             FontAttributes = FontAttributes.Bold,
+            VerticalTextAlignment = TextAlignment.Center,
         };
 
         private readonly ImageButton backButton = new()
