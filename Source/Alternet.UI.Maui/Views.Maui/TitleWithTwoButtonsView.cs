@@ -16,6 +16,8 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
+using Alternet.Maui.Extensions;
+
 using Microsoft.Maui;
 using Microsoft.Maui.Controls;
 using Microsoft.Maui.Graphics;
@@ -28,31 +30,52 @@ namespace Alternet.Maui
     /// </summary>
     public partial class TitleWithTwoButtonsView : BaseContentView
     {
+        /// <summary>
+        /// Gets or sets default padding for the buttons in the title view.
+        /// </summary>
+        public static Thickness DefaultButtonPadding = new(5, 5, 5, 5);
+
+        /// <summary>
+        /// Gets or sets default margin for the buttons in the title view.
+        /// </summary>
+        public static Thickness DefaultButtonMargin = new(5, 5, 5, 5);
+
+        /// <summary>
+        /// Gets or sets default margin for the grid in the title view.
+        /// </summary>
+        public static Thickness DefaultGridMargin = new(5, 5, 5, 5);
+
         private readonly Label label = new()
         {
-            Margin = new Thickness(5, 5, 5, 5),
+            Margin = DefaultButtonMargin,
             FontAttributes = FontAttributes.Bold,
         };
 
         private readonly ImageButton backButton = new()
         {
-            Margin = new Thickness(5, 5, 5, 5),
+            Margin = DefaultButtonMargin,
+            Padding = DefaultButtonPadding,
             IsVisible = true,
         };
 
         private readonly ImageButton settingsButton = new()
         {
-            Margin = new Thickness(5, 5, 5, 5),
+            Margin = DefaultButtonMargin,
+            Padding = DefaultButtonPadding,
             IsVisible = false,
         };
 
         private readonly ImageButton keyboardButton = new()
         {
-            Margin = new Thickness(5, 5, 5, 5),
+            Margin = DefaultButtonMargin,
+            Padding = DefaultButtonPadding,
             IsVisible = false,
         };
 
-        private readonly Grid grid = new();
+        private readonly Grid grid = new()
+        {
+            Margin = DefaultGridMargin,
+        };
 
         static TitleWithTwoButtonsView()
         {
@@ -83,39 +106,28 @@ namespace Alternet.Maui
                 new ColumnDefinition { Width = new GridLength(1, GridUnitType.Auto) },
             };
 
-            int size = SimpleToolBarView.GetDefaultImageSize();
-
             grid.Children.Add(label);
 
             label.VerticalOptions = LayoutOptions.Center;
 
             ToolTipProperties.SetText(settingsButton, "Show settings");
 
+            settingsButton.BorderWidth = 0;
             settingsButton.Aspect = Aspect.Center;
-            settingsButton.BackgroundColor = Colors.Transparent;
-            Alternet.UI.MauiUtils
-                .SetButtonImage(settingsButton, Alternet.UI.KnownSvgImages.ImgGear, size);
             settingsButton.HorizontalOptions = LayoutOptions.End;
             settingsButton.VerticalOptions = LayoutOptions.Center;
-            grid.Children.Add(settingsButton);
 
             ToolTipProperties.SetText(keyboardButton, "Toggle keyboard visibility");
             keyboardButton.Aspect = Aspect.Center;
-            keyboardButton.BackgroundColor = Colors.Transparent;
-            Alternet.UI.MauiUtils
-                .SetButtonImage(keyboardButton, Alternet.UI.KnownSvgImages.ImgKeyboard, size);
+            keyboardButton.BorderWidth = 0;
             keyboardButton.HorizontalOptions = LayoutOptions.End;
             keyboardButton.VerticalOptions = LayoutOptions.Center;
-            grid.Children.Add(keyboardButton);
 
             ToolTipProperties.SetText(backButton, "Return to the previous page");
             backButton.Aspect = Aspect.Center;
-            backButton.BackgroundColor = Colors.Transparent;
-            Alternet.UI.MauiUtils
-                .SetButtonImage(backButton, Alternet.UI.KnownSvgImages.ImgArrowLeft, size);
+            backButton.BorderWidth = 0;
             backButton.HorizontalOptions = LayoutOptions.End;
             backButton.VerticalOptions = LayoutOptions.Center;
-            grid.Children.Add(backButton);
 
             BackButton.Clicked += (s, e) =>
             {
@@ -126,7 +138,29 @@ namespace Alternet.Maui
                 }
             };
 
+            SetButtonImages();
+
+            grid.Children.Add(settingsButton);
+            grid.Children.Add(keyboardButton);
+            grid.Children.Add(backButton);
+
             Content = grid;
+        }
+
+        /// <summary>
+        /// Sets the images for the buttons in the title view.
+        /// </summary>
+        /// <param name="color">The color to apply to the images.</param>
+        public virtual void SetButtonImages(Alternet.Drawing.Color? color = null)
+        {
+            int size = SimpleToolBarView.GetDefaultImageSize() + 8;
+
+            Alternet.UI.MauiUtils
+                .SetButtonImage(keyboardButton, Alternet.UI.KnownSvgImages.ImgKeyboard, size, color: color);
+            Alternet.UI.MauiUtils
+                .SetButtonImage(backButton, Alternet.UI.KnownSvgImages.ImgArrowLeft, size, color: color);
+            Alternet.UI.MauiUtils
+                .SetButtonImage(settingsButton, Alternet.UI.KnownSvgImages.ImgGear, size, color: color);
         }
 
         /// <summary>
