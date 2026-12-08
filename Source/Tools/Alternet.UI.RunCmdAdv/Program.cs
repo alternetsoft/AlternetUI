@@ -5,7 +5,7 @@ using System.IO;
 
 var application = new Application();
 
-Commands.RunApplication(args, adv: true);
+Commands.RunAdvApplication(args);
 
 application.Dispose();
 

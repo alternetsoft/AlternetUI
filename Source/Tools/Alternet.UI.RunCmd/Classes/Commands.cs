@@ -14,70 +14,25 @@ namespace Alternet.UI
 {
     public static partial class Commands
     {
+        public static bool UseAdvCommands { get; set; } = false;
+
         static Commands()
         {
         }
 
-        public static void RunApplication(string[] args, bool adv = false)
+        public static void RunAdvApplication(string[] args)
         {
-            RegisterCommands(adv);
+            CommandLineArgs.RunOptions runOptions = new ();
+            runOptions.AppName = "Alternet.UI.RunCmdAdv";
+            RegisterCommands(true);
+            CommandLineArgs.Default.WriteWelcomeAndRunCommand(args, runOptions);
+        }
 
-            Console.WriteLine();
-
-            CommandLineArgs.Default.Parse(args);
-
-            var commandNames = CommandLineArgs.Default.AsString("-r");
-
-            if (CommandLineArgs.Default.HasArgument("-hr"))
-            {
-                Console.WriteLine("==================================================");
-            }
-
-            var appName = adv ? "Alternet.UI.RunCmdAdv" : "Alternet.UI.RunCmd";
-            Console.WriteLine($"{appName} (c) 2023-{DateTime.Now.Year} AlterNET Software");
-
-            Console.WriteLine();
-
-            if (string.IsNullOrWhiteSpace(commandNames))
-            {
-                Console.WriteLine("No commands are specified.");
-                Console.WriteLine();
-                Console.WriteLine("Known commands:");
-                Console.WriteLine();
-
-                var commands = CommandLineArgs.Default.CommandNames;
-
-                foreach (var command in commands)
-                {
-                    Console.WriteLine(command);
-                }
-
-                Console.WriteLine();
-                Console.WriteLine("Usage:");
-                Console.WriteLine("Alternet.UI.RunCmd.exe -r=<CommandName> [Parameters]");
-
-                Console.WriteLine();
-                Console.WriteLine("Usage example:");
-                Console.WriteLine("Alternet.UI.RunCmd.exe -r=zipFolder Folder=\"d:\\testFolder\" Result=\"d:\\result.zip\"");
-
-                return;
-            }
-
-            if (CommandLineArgs.Default.HasArgument("-details"))
-            {
-                Console.WriteLine($"Commands: {commandNames}");
-                Console.WriteLine();
-                Console.WriteLine("Arguments:");
-
-                foreach (var a in args)
-                {
-                    Console.WriteLine($"[{a}]");
-                }
-
-                Console.WriteLine();
-            }
-
-            CommandLineArgs.Default.RunCommand(commandNames);
+        public static void RunApplication(string[] args)
+        {
+            CommandLineArgs.RunOptions runOptions = new();
+            RegisterCommands(false);
+            CommandLineArgs.Default.WriteWelcomeAndRunCommand(args, runOptions);
         }
 
         public static void CmdDownload(CommandLineArgs args)
