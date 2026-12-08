@@ -273,6 +273,39 @@ namespace Alternet.Drawing
         }
 
         /// <summary>
+        /// Gets svg image as <see cref="Image"/> with the specified size, color and color theme.
+        /// </summary>
+        /// <param name="size">Image size in pixels.</param>
+        /// <param name="color">Color of the image.</param>
+        /// <param name="isDark">Whether color theme is dark.</param>
+        /// <returns></returns>
+        public virtual Image AsNormalImage(int size, Color? color, bool? isDark)
+        {
+            if (color is not null)
+                return ImageWithColor(size, color);
+            if (isDark is not null)
+                return AsNormalImage(size, isDark.Value);
+            return AsNormalImage(size, App.IsDark);
+        }
+
+        /// <summary>
+        /// Gets svg image as <see cref="Image"/> in the disabled state
+        /// with the specified size, color and color theme.
+        /// </summary>
+        /// <param name="size">Image size in pixels.</param>
+        /// <param name="color">Color of the image.</param>
+        /// <param name="isDark">Whether color theme is dark.</param>
+        /// <returns></returns>
+        public virtual Image AsDisabledImage(int size, Color? color, bool? isDark)
+        {
+            if (color is not null)
+                return ImageWithColor(size, color).ToGrayScaleCached();
+            if (isDark is not null)
+                return AsDisabledImage(size, isDark.Value);
+            return AsDisabledImage(size, App.IsDark);
+        }
+
+        /// <summary>
         /// Gets the normal image representation for a control using it's scale factor and
         /// color theme settings.
         /// This function caches the result, so subsequent calls with the same size and color theme will be faster.
