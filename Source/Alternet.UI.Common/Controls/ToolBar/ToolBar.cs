@@ -2748,7 +2748,8 @@ namespace Alternet.UI
         /// Creates and adds a button representing the specified character to the interface.
         /// </summary>
         /// <param name="ch">The character to display on the button.</param>
-        /// <param name="action">An optional event handler that is invoked when the button is clicked. If null, no action is assigned.</param>
+        /// <param name="action">An optional event handler that is invoked when the button is clicked.
+        /// If null, no action is assigned.</param>
         /// <returns>A SpeedButton instance representing the added character button.</returns>
         public virtual SpeedButton AddCharBtnCore(char ch, EventHandler? action = null)
         {
@@ -3804,21 +3805,11 @@ namespace Alternet.UI
             if (!AutoUpdateColors)
                 return false;
 
-            if (App.IsMaui)
-            {
-                ParentBackColor = false;
-                ParentForeColor = false;
-                BackgroundColor = DefaultColors.MauiToolBar.BackColor;
-                ForegroundColor = DefaultColors.MauiToolBar.TextColor;
-            }
-            else
-            {
-                if (ParentBackColor && ParentForeColor)
-                    return false;
+            if (ParentBackColor && ParentForeColor)
+                return false;
 
-                ParentBackColor = true;
-                ParentForeColor = true;
-            }
+            ParentBackColor = true;
+            ParentForeColor = true;
 
             return true;
         }
