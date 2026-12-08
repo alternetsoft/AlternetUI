@@ -9,10 +9,14 @@ using Microsoft.Maui.Controls;
 
 namespace Alternet.Maui
 {
+    /*
+    Made internal as Picker doesn't work properly on iOS.
+    */
+
     /// <summary>
     /// Displays a list of enum members, from which the user can select a value.
     /// </summary>
-    public partial class EnumPickerView : BasePickerView
+    internal partial class EnumPickerView : BasePickerView
     {
         /// <summary>
         /// Defines bindable property for enum type.

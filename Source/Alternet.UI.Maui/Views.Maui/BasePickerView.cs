@@ -8,6 +8,10 @@ using Microsoft.Maui.Controls;
 
 namespace Alternet.Maui
 {
+    /*
+    Made internal as Picker doesn't work properly on iOS.
+    */
+
     /// <summary>
     /// Represents a base class for a picker view in the library.
     /// </summary>

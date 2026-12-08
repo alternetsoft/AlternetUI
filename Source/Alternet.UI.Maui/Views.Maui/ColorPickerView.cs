@@ -14,7 +14,7 @@ namespace Alternet.Maui
     /// <summary>
     /// Displays a list of colors, from which the user can select a color.
     /// </summary>
-    public partial class ColorPickerView : BasePickerView
+    public partial class ColorPickerView : Picker
     {
         private readonly ObservableCollection<ColorPickerItem> colors = new();
 
