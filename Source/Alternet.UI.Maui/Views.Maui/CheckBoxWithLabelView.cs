@@ -13,7 +13,7 @@ namespace Alternet.Maui
     /// Represents a view that contains a checkbox and a label, allowing the user to toggle
     /// a boolean value and display associated text.
     /// </summary>
-    public class CheckBoxWithLabelView : ContentView
+    public partial class CheckBoxWithLabelView : ContentView
     {
         private readonly Switch checkBox;
         private readonly Label label;
