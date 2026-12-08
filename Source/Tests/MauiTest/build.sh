@@ -1,1 +1,1 @@
-dotnet build -f net10.0-maccatalyst
+dotnet build -f net11.0-maccatalyst
