@@ -425,15 +425,15 @@ namespace Alternet.UI
 
                     selectedCells.AddRange(item.Cells.Where(c => InternalCellSelected(c, index)));
                 }
-                
+
                 return selectedCells;
 
                 bool InternalCellSelected(ListControlItem cell, int rowItemIndex)
                 {
-                    ListControlItem.ItemCellContext context = new (this, rowItemIndex, cell);
+                    ListControlItem.ItemCellContext context = new(this, rowItemIndex, cell);
 
                     return IsSelectedCell(cell, context);
-                }   
+                }
             }
 
             set
@@ -967,6 +967,33 @@ namespace Alternet.UI
 
             UpdateScrollBars(true);
             return true;
+        }
+
+        /// <summary>
+        /// Scrolls the control to show the last row at the bottom of the control.
+        /// </summary>
+        /// <returns>True if the control was scrolled, False if nothing was done.</returns>
+        public virtual bool ScrollAfterLastRow()
+        {
+            var oldFirstVisibleItem = firstVisibleItem;
+
+            if (Count <= 2)
+            {
+                firstVisibleItem = 0;
+            }
+            else
+            {
+                firstVisibleItem = FindFirstVisibleFromLast(Count - 1, true);
+                firstVisibleItem += 2;
+            }
+
+            if (firstVisibleItem != oldFirstVisibleItem)
+            {
+                UpdateScrollBars(true);
+                return true;
+            }
+
+            return false;
         }
 
         /// <summary>
@@ -1658,8 +1685,8 @@ namespace Alternet.UI
         /// <inheritdoc/>
         public override bool EnsureVisible(int index)
         {
-            if (index < 0 || index >= Count)
-                return false;
+            index = Math.Max(0, index);
+            index = Math.Min(Count - 1, index);
 
             if (IsItemVisibleOnScreen(index))
             {
