@@ -17,9 +17,10 @@ namespace Alternet.UI
     {
         private static CommandLineArgs? defaultInstance;
 
-        private readonly Dictionary<string, string> args = new();
-        private readonly Dictionary<string, Action<CommandLineArgs>> commands = new();
+        private readonly BaseDictionary<string, string> args = new();
+        private readonly BaseDictionary<string, Action<CommandLineArgs>> commands = new();
         private readonly List<string> originalCommandNames = new();
+        private string[]? originalCommandLine;
 
         /// <summary>
         /// Occurs when exception is raised.
@@ -43,6 +44,51 @@ namespace Alternet.UI
         }
 
         /// <summary>
+        /// Gets the command name specified in the command line arguments, or null if no command is specified.
+        /// </summary>
+        public virtual string? Command
+        {
+            get
+            {
+                return originalCommandLine?.Length > 0 ? Coerce(originalCommandLine[0]) : null;
+
+                string Coerce(string arg)
+                {
+                    arg = arg.Trim();
+
+                    if (arg.StartsWith("-r="))
+                        arg = arg.Substring(3);
+
+                    arg = arg.Trim();
+
+                    return arg.Trim().Trim('"', '\'');
+                }
+            }
+        }
+
+        /// <summary>
+        /// Gets a value indicating whether the first command line argument is a command.
+        /// </summary>
+        public virtual bool IsCommandSpecified
+        {
+            get
+            {
+                var s = Command;
+
+                if (string.IsNullOrEmpty(s))
+                    return false;
+
+                return commands.TryGetValue(s, out _);
+            }
+        }
+
+        /// <summary>
+        /// Gets the original command line arguments as an array of strings,
+        /// or null if no arguments have been parsed.
+        /// </summary>
+        public string[]? CommandLine => originalCommandLine;
+
+        /// <summary>
         /// Gets the collection of command names associated with this instance.
         /// </summary>
         public List<string> CommandNames
@@ -51,6 +97,80 @@ namespace Alternet.UI
             {
                 return originalCommandNames;
             }
+        }
+
+        /// <summary>
+        /// Represents options for running the application, including the application name
+        /// to be displayed in the welcome message.
+        /// </summary>
+        public class RunOptions
+        {
+            /// <summary>
+            /// Gets or sets the name of the application to be displayed in the welcome message.
+            /// </summary>
+            public string AppName { get; set; } = "Alternet.UI.RunCmd";
+
+            /// <summary>
+            /// Gets or sets the log writer for outputting log messages.
+            /// </summary>
+            public IStructuredTextWriter? Output { get; set; }
+
+            /// <summary>
+            /// Gets the log writer for outputting log messages,
+            /// returning a default console log writer if none is specified in <see cref="Output"/> property.
+            /// </summary>
+            public IStructuredTextWriter SafeOutput
+            {
+                get
+                {
+                    return Output ?? LogWriter.Console;
+                }
+            }
+        }
+
+        /// <summary>
+        /// Parses the command line arguments, displays a welcome message,
+        /// and executes the specified command if provided.
+        /// </summary>
+        /// <param name="args">The command line arguments.</param>
+        /// <param name="options">The options for running the application.</param>
+        public virtual void WriteWelcomeAndRunCommand(string[] args, RunOptions options)
+        {
+            var appName = options.AppName;
+            var console = options.SafeOutput;
+
+            console.WriteLine();
+
+            Parse(args);
+
+            var commandName = AsString("-r");
+
+            if (commandName is null)
+            {
+                commandName = Command;
+            }
+
+            if (HasArgument("-hr"))
+            {
+                Console.WriteLine("==================================================");
+            }
+
+            console.WriteLine($"{appName} (c) 2023-{DateTime.Now.Year} AlterNET Software");
+
+            console.WriteLine();
+
+            if (string.IsNullOrWhiteSpace(commandName))
+            {
+                LogKnownCommands(options);
+                return;
+            }
+
+            if (HasArgument("-details"))
+            {
+                LogCommandArguments(commandName, args, options);
+            }
+
+            RunCommand(commandName);
         }
 
         /// <summary>
@@ -65,7 +185,8 @@ namespace Alternet.UI
 
         /// <summary>
         /// Parses the command line arguments to determine the '-IsDark' option value.
-        /// If the '-IsDark' argument is present and can be parsed as a boolean, its value is returned; otherwise, null is returned.
+        /// If the '-IsDark' argument is present and can be parsed as a boolean, its value is returned;
+        /// otherwise, null is returned.
         /// </summary>
         /// <returns>The nullable boolean value of the '-IsDark' argument, or null
         /// if the argument is not present or cannot be parsed.</returns>
@@ -90,7 +211,7 @@ namespace Alternet.UI
         /// Parses command line args of the application and gets
         /// value of the argument specified by the name.
         /// </summary>
-        /// <returns></returns>
+        /// <returns>True if the argument exists and can be parsed as a boolean, otherwise false.</returns>
         /// <param name="prmName">Command line argument name. Example: -IsDark.</param>
         public static bool ParseAndGetBool(string prmName)
         {
@@ -106,8 +227,10 @@ namespace Alternet.UI
         /// the Default.Parse() method is called prior to invoking this method to initialize any necessary
         /// state.</remarks>
         /// <param name="prmName">The name of the parameter to parse and evaluate as a boolean value.</param>
-        /// <returns>Returns a nullable boolean value: <see langword="true"/> if the parameter is set to <see langword="true"/>,
-        /// <see langword="false"/> if set to <see langword="false"/>, or <see langword="null"/> if the parameter is not
+        /// <returns>Returns a nullable boolean value: <see langword="true"/>
+        /// if the parameter is set to <see langword="true"/>,
+        /// <see langword="false"/> if set to <see langword="false"/>,
+        /// or <see langword="null"/> if the parameter is not
         /// found or cannot be parsed.</returns>
         public static bool? ParseAndGetBoolOrNull(string prmName)
         {
@@ -120,7 +243,7 @@ namespace Alternet.UI
         /// Gets whether argument with the specified name exists in the command line.
         /// </summary>
         /// <param name="argName">Argument name.</param>
-        /// <returns></returns>
+        /// <returns>True if the argument exists, otherwise false.</returns>
         public virtual bool HasArgument(string argName)
         {
             if (args.TryGetValue(argName, out _))
@@ -146,7 +269,8 @@ namespace Alternet.UI
         /// representation.
         /// </summary>
         /// <remarks>If the argument is not present or its value does not match a valid Boolean
-        /// representation, the method returns <see langword="null"/>. Any exceptions encountered during conversion are
+        /// representation, the method returns <see langword="null"/>.
+        /// Any exceptions encountered during conversion are
         /// handled by invoking the OnError method.</remarks>
         /// <param name="argName">The name of the command-line argument whose value is to be converted.
         /// The argument's value is expected to be
@@ -178,13 +302,16 @@ namespace Alternet.UI
         }
 
         /// <summary>
-        /// Attempts to execute a command by its name, returning a value that indicates whether the command was found
+        /// Attempts to execute a command by its name, returning a value
+        /// that indicates whether the command was found
         /// and executed successfully.
         /// </summary>
         /// <remarks>If the specified command name does not match any registered command, or if an error
-        /// occurs during execution, the method returns false. Command names are matched in a case-insensitive manner
+        /// occurs during execution, the method returns false.
+        /// Command names are matched in a case-insensitive manner
         /// after trimming whitespace and surrounding quotes.</remarks>
-        /// <param name="originalName">The name of the command to execute. Leading and trailing whitespace and quotes are ignored. The comparison
+        /// <param name="originalName">The name of the command to execute.
+        /// Leading and trailing whitespace and quotes are ignored. The comparison
         /// is case-insensitive. Cannot be null or whitespace.</param>
         /// <returns>true if the command was found and executed without error; otherwise, false.</returns>
         public virtual bool RunCommand(string? originalName)
@@ -216,14 +343,18 @@ namespace Alternet.UI
         }
 
         /// <summary>
-        /// Registers a new command with the specified name and associated action to be executed when the command is
+        /// Registers a new command with the specified name and associated
+        /// action to be executed when the command is
         /// invoked.
         /// </summary>
         /// <remarks>If a command with the same name (case-insensitive) is already registered, it will be
         /// overwritten. Use this method to extend the set of available commands at runtime.</remarks>
-        /// <param name="name">The name of the command to register. Cannot be null or empty. Command names are case-insensitive.</param>
-        /// <param name="action">The action to execute when the command is invoked. The action receives the parsed command-line arguments.</param>
-        /// <param name="example">An optional example string demonstrating how to use the command. May be null if no example is provided.</param>
+        /// <param name="name">The name of the command to register. Cannot be null or empty.
+        /// Command names are case-insensitive.</param>
+        /// <param name="action">The action to execute when the command is invoked.
+        /// The action receives the parsed command-line arguments.</param>
+        /// <param name="example">An optional example string demonstrating how to use the command.
+        /// May be null if no example is provided.</param>
         public virtual void RegisterCommand(string name, Action<CommandLineArgs> action, string? example = null)
         {
             originalCommandNames.Add(name);
@@ -302,11 +433,15 @@ namespace Alternet.UI
         /// Retrieves the value associated with the specified argument name and converts it to an integer.
         /// </summary>
         /// <remarks>If the argument is not present or cannot be converted to an integer, the method
-        /// returns the provided default value. Errors encountered during conversion are handled internally and do not
+        /// returns the provided default value. Errors encountered during
+        /// conversion are handled internally and do not
         /// propagate to the caller.</remarks>
-        /// <param name="argName">The name of the argument to retrieve and convert to an integer. Cannot be null.</param>
-        /// <param name="defaultValue">The value to return if the argument is not found or cannot be converted to an integer. The default is 0.</param>
-        /// <returns>The integer value of the specified argument if found and convertible; otherwise, the specified default
+        /// <param name="argName">The name of the argument to retrieve
+        /// and convert to an integer. Cannot be null.</param>
+        /// <param name="defaultValue">The value to return if the argument
+        /// is not found or cannot be converted to an integer. The default is 0.</param>
+        /// <returns>The integer value of the specified argument if found and convertible;
+        /// otherwise, the specified default
         /// value.</returns>
         public virtual int AsInt(string argName, int defaultValue = default)
         {
@@ -328,8 +463,10 @@ namespace Alternet.UI
         /// value if the argument is not found or cannot be converted.
         /// </summary>
         /// <param name="argName">The name of the argument to retrieve from the argument collection.</param>
-        /// <param name="defaultValue">The value to return if the argument is not found or cannot be converted to a byte. The default is 0.</param>
-        /// <returns>The byte value of the specified argument if found and convertible; otherwise, the specified default value.</returns>
+        /// <param name="defaultValue">The value to return if the argument
+        /// is not found or cannot be converted to a byte. The default is 0.</param>
+        /// <returns>The byte value of the specified argument if found and convertible;
+        /// otherwise, the specified default value.</returns>
         public virtual byte AsByte(string argName, byte defaultValue = default)
         {
             try
@@ -373,8 +510,10 @@ namespace Alternet.UI
         /// <remarks>If the argument is present but cannot be converted to a float, the method returns the
         /// specified default value and may trigger error handling logic.</remarks>
         /// <param name="argName">The name of the argument to retrieve. Cannot be null.</param>
-        /// <param name="defaultValue">The value to return if the argument is not found or cannot be converted to a float. The default is 0.</param>
-        /// <returns>The argument value converted to a float if found and convertible; otherwise, the specified default value.</returns>
+        /// <param name="defaultValue">The value to return if the argument is not found
+        /// or cannot be converted to a float. The default is 0.</param>
+        /// <returns>The argument value converted to a float if found and convertible;
+        /// otherwise, the specified default value.</returns>
         public virtual float AsFloat(string argName, float defaultValue = default)
         {
             try
@@ -422,6 +561,7 @@ namespace Alternet.UI
         /// </summary>
         public virtual void Reset()
         {
+            originalCommandLine = null;
             args.Clear();
         }
 
@@ -431,6 +571,8 @@ namespace Alternet.UI
         /// <param name="args">Command line arguments.</param>
         public virtual void Parse(string[] args)
         {
+            originalCommandLine = args;
+
             void ParseArg(string arg)
             {
                 string[] words = arg.Trim().Split('=');
@@ -477,6 +619,61 @@ namespace Alternet.UI
             {
                 OnError(e);
             }
+        }
+
+        /// <summary>
+        /// Logs known commands and usage information to the console, including the application name,
+        /// available commands, and an example of how to use the application with command-line arguments.
+        /// </summary>
+        /// <param name="options"></param>
+        protected virtual void LogKnownCommands(RunOptions options)
+        {
+            var appName = options.AppName;
+            var console = options.SafeOutput;
+
+            console.WriteLine("No commands are specified.");
+            console.WriteLine();
+            console.WriteLine("Known commands:");
+            console.WriteLine();
+
+            var commands = CommandNames;
+
+            foreach (var command in commands)
+            {
+                console.WriteLine(command);
+            }
+
+            string ext = App.IsWindowsOS ? ".exe" : string.Empty;
+
+            console.WriteLine();
+            console.WriteLine("Usage:");
+            console.WriteLine($"{appName}{ext} -r=<CommandName> [Parameters]");
+
+            console.WriteLine();
+            console.WriteLine("Usage example:");
+            console.WriteLine($"{appName}{ext} -r=zipFolder Folder=\"d:\\testFolder\" Result=\"d:\\result.zip\"");
+        }
+
+        /// <summary>
+        /// Logs the details of the specified command, including its name and the associated command-line arguments,
+        /// </summary>
+        /// <param name="commandName">The name of the command.</param>
+        /// <param name="args">The command-line arguments.</param>
+        /// <param name="options">The run options.</param>
+        protected virtual void LogCommandArguments(string commandName, string[] args, RunOptions options)
+        {
+            var console = options.SafeOutput;
+
+            console.WriteLine($"Commands: {commandName}");
+            console.WriteLine();
+            console.WriteLine("Arguments:");
+
+            foreach (var a in args)
+            {
+                console.WriteLine($"[{a}]");
+            }
+
+            console.WriteLine();
         }
 
         /// <summary>
