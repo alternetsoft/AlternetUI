@@ -10,60 +10,68 @@ using Microsoft.Maui.Controls;
 namespace Alternet.Maui
 {
     /// <summary>
-    /// Implements <see cref="CheckBox"/> with <see cref="Label"/>.
+    /// Represents a view that contains a checkbox and a label, allowing the user to toggle
+    /// a boolean value and display associated text.
     /// </summary>
-    public partial class CheckBoxWithLabelView : HorizontalStackLayout
+    public class CheckBoxWithLabelView : ContentView
     {
-        private readonly CheckBox checkBox = new();
-        private readonly Label label = new();
+        private readonly Switch checkBox;
+        private readonly Label label;
+        private readonly Grid grid;
 
-        static CheckBoxWithLabelView()
+        /// <summary>
+        /// Defines bindable property for text.
+        /// </summary>
+        public static readonly BindableProperty TextProperty =
+            BindableProperty.Create(
+                nameof(Text),
+                typeof(string),
+                typeof(CheckBoxWithLabelView),
+                string.Empty);
+
+        /// <summary>
+        /// Defines bindable property for checked state.
+        /// </summary>
+        public static readonly BindableProperty IsCheckedProperty =
+            BindableProperty.Create(
+                nameof(IsChecked),
+                typeof(bool),
+                typeof(CheckBoxWithLabelView),
+                false,
+                BindingMode.TwoWay);
+
+        /// <summary>
+        /// Gets or sets the text displayed next to the checkbox.
+        /// </summary>
+        public string Text
         {
-#if WINDOWS
-            Microsoft.Maui.Handlers.CheckBoxHandler.Mapper.AppendToMapping(
-                "ReduceSpacing",
-                (handler, view) =>
-                {
-                    handler.PlatformView.Padding = new Microsoft.UI.Xaml.Thickness(0);
-                    handler.PlatformView.Margin = new Microsoft.UI.Xaml.Thickness(0);
-                });
-#endif
+            get => (string)GetValue(TextProperty);
+            set => SetValue(TextProperty, value);
         }
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="CheckBoxWithLabelView"/> class.
+        /// Gets or sets a value indicating whether the checkbox is checked.
         /// </summary>
-        public CheckBoxWithLabelView()
+        public bool IsChecked
         {
-            label.Margin = 0;
-            checkBox.Margin = 0;
-            label.Padding = 0;
-            Padding = 0;
-            Margin = 0;
-
-            checkBox.HeightRequest = 24;
-            checkBox.WidthRequest = 24;
-
-            var ho = checkBox.VerticalOptions;
-            ho.Alignment = LayoutAlignment.Center;
-            checkBox.VerticalOptions = ho;
-
-            ho = label.VerticalOptions;
-            ho.Alignment = LayoutAlignment.Center;
-            label.VerticalOptions = ho;
-
-            Children.Add(checkBox);
-            Children.Add(label);
+            get => (bool)GetValue(IsCheckedProperty);
+            set => SetValue(IsCheckedProperty, value);
         }
 
         /// <summary>
-        /// Occurs when checked state of the inner checkbox is changed.
+        /// Gets inner <see cref="Switch"/> control.
         /// </summary>
-        public event EventHandler<CheckedChangedEventArgs> CheckedChanged
-        {
-            add => checkBox.CheckedChanged += value;
-            remove => checkBox.CheckedChanged -= value;
-        }
+        public Switch CheckBox => checkBox;
+
+        /// <summary>
+        /// Gets inner label control.
+        /// </summary>
+        public Label Label => label;
+
+        /// <summary>
+        /// Gets inner grid control.
+        /// </summary>
+        public Grid Container => grid;
 
         /// <summary>
         /// Gets or sets tooltip.
@@ -83,45 +91,69 @@ namespace Alternet.Maui
         }
 
         /// <summary>
-        /// Gets or sets whether inner checkbox is checked.
+        /// Occurs when the checked state of the checkbox changes.
         /// </summary>
-        public virtual bool IsChecked
+        public event EventHandler<CheckedChangedEventArgs>? CheckedChanged;
+
+        /// <summary>
+        /// Initializes a new instance of the <see cref="CheckBoxWithLabelView"/> class.
+        /// </summary>
+        public CheckBoxWithLabelView()
         {
-            get
+            checkBox = new Switch();
+            checkBox.SetBinding(Switch.IsToggledProperty,
+                new Binding(nameof(IsChecked), source: this, mode: BindingMode.TwoWay));
+
+            checkBox.Toggled += (s, e) =>
             {
-                return checkBox.IsChecked;
-            }
+                var args = new CheckedChangedEventArgs(e.Value);
+                CheckedChanged?.Invoke(this, args);
+            };
 
-            set
+            label = new Label();
+
+            label.SetBinding(Label.TextProperty,
+                new Binding(nameof(Text), source: this));
+
+            var tapGesture = new TapGestureRecognizer();
+            tapGesture.Tapped += (s, e) =>
             {
-                checkBox.IsChecked = value;
-            }
-        }
+                IsChecked = !IsChecked;
+            };
 
-        /// <summary>
-        /// Gets inner <see cref="CheckBox"/> control.
-        /// </summary>
-        public CheckBox CheckBox => checkBox;
+            label.GestureRecognizers.Add(tapGesture);
 
-        /// <summary>
-        /// Gets inner label control.
-        /// </summary>
-        public Label Label => label;
+            checkBox.VerticalOptions = LayoutOptions.Center;
+            checkBox.HorizontalOptions = LayoutOptions.Start;
 
-        /// <summary>
-        /// Gets or sets label text.
-        /// </summary>
-        public virtual string Text
-        {
-            get
+            label.VerticalOptions = LayoutOptions.Center;
+            label.HorizontalOptions = LayoutOptions.Start;
+            label.LineBreakMode = LineBreakMode.WordWrap;
+
+            Grid.SetColumn(checkBox, 1);
+            Grid.SetRow(checkBox, 0);
+
+            Grid.SetColumn(label, 0);
+            Grid.SetRow(label, 0);
+
+            grid = new Grid
             {
-                return label.Text;
-            }
+                ColumnDefinitions =
+                {
+                    new ColumnDefinition { Width = GridLength.Star },
+                    new ColumnDefinition { Width = GridLength.Auto },
+                },
 
-            set
-            {
-                label.Text = value;
-            }
+                ColumnSpacing = 5,
+
+                Children =
+                {
+                    checkBox,
+                    label,
+                }
+            };
+
+            Content = grid;
         }
     }
 }
