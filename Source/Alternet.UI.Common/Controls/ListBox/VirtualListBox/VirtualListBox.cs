@@ -410,6 +410,7 @@ namespace Alternet.UI
         /// <summary>
         /// Gets the collection of selected cells in the control.
         /// </summary>
+        [Browsable(false)]
         public virtual IEnumerable<ListControlItem> SelectedCells
         {
             get

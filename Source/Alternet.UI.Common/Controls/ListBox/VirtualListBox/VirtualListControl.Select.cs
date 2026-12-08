@@ -354,9 +354,16 @@ namespace Alternet.UI
                 DoInsideSuspendedSelectionEvents(() =>
                 {
                     selectionMode = value;
-                    if (value == ListBoxSelectionMode.Multiple)
+
+                    switch (value)
                     {
-                        ClearSelectedExcept(SelectedIndex);
+                        case ListBoxSelectionMode.None:
+                            ClearSelected();
+                            break;
+                        case ListBoxSelectionMode.Single:
+                        case ListBoxSelectionMode.Multiple:
+                            ClearSelectedExcept(SelectedIndex);
+                            break;
                     }
                 });
 
