@@ -517,6 +517,18 @@ namespace Alternet.UI
         }
 
         /// <summary>
+        /// Sets the colors of the navigation bar for the specified <see cref="NavigationPage"/>.
+        /// </summary>
+        /// <param name="page">The navigation page to set the colors for.</param>
+        public static void SetNavigationPageBarColors(NavigationPage page)
+        {
+            var isDark = Alternet.UI.App.IsDark;
+
+            page.BarBackgroundColor = Alternet.Drawing.DefaultColors.WindowBackColor.GetColor(isDark).ToMaui();
+            page.BarTextColor = Alternet.Drawing.DefaultColors.WindowForeColor.GetColor(isDark).ToMaui();
+        }
+
+        /// <summary>
         /// Sets the image for a <see cref="ImageButton"/> using the specified SVG image and size.
         /// </summary>
         /// <param name="button">The button to set the image for.</param>
