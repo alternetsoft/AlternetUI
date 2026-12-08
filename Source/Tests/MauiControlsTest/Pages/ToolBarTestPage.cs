@@ -5,9 +5,13 @@ namespace AllQuickStarts;
 using Microsoft.Maui.Controls;
 
 using Alternet.Maui;
+using Microsoft.Maui.Layouts;
 
 public partial class ToolBarTestPage : ContentPage
 {
+    private Alternet.Maui.AppContainer appContainer = new();
+    private Alternet.UI.PopupListBox popupListBox = new();
+
     public ToolBarTestPage()
     {
        
@@ -45,6 +49,27 @@ public partial class ToolBarTestPage : ContentPage
             btn1.IsEnabled = !btn1.IsEnabled;
         };
 
+
+        var showPopupButton = toolbar.AddButton("Show Popup", null, Alternet.UI.KnownSvgImages.ImgFolderEllipsis);
+
+        popupListBox.MainControl.Items.Add(new("Item 1", "id1"));
+        popupListBox.MainControl.Items.Add(new("Item 2", "id2"));
+        popupListBox.MainControl.Items.Add(new("Item 3", "id3"));
+        popupListBox.MainControl.Items.Add(new("Item 4", "id4"));
+
+        showPopupButton.Clicked += (s, e) =>
+        {
+            popupListBox.ShowPopup(null, Alternet.UI.HVDropDownAlignment.Center);
+        };
+
+        popupListBox.AfterHide += (s, e) =>
+        {
+            if (popupListBox.PopupResult != Alternet.UI.ModalResult.Accepted)
+                return;
+
+            DisplayAlertAsync("Popup Closed", $"Item selected: {popupListBox.MainControl.SelectedItem?.Value}", "OK");
+        };
+
         toolbar.Remove(bold3);
 
         toolbar.AddExpandingSpace();
@@ -78,6 +103,11 @@ public partial class ToolBarTestPage : ContentPage
         var tab2 = tabControl.Add("Tab with ToolBar", () => panel1);
         tabControl.SelectedTab = tab2;
 
-        Content = tabControl;
+        AbsoluteLayout.SetLayoutFlags(tabControl, AbsoluteLayoutFlags.All);
+        AbsoluteLayout.SetLayoutBounds(tabControl, new Rect(0, 0, 1, 1));
+
+        appContainer.AbsoluteLayout.Children.Add(tabControl);
+
+        Content = appContainer;
     }
 }
