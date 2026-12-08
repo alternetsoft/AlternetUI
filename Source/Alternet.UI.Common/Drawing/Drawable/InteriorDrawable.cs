@@ -475,7 +475,8 @@ namespace Alternet.Drawing
         /// <summary>
         /// Sets whether the interior drawable should use thin scrollbars.
         /// </summary>
-        /// <param name="thin">If set to <c>true</c>, thin scrollbars are used; otherwise, default scrollbars are used.</param>
+        /// <param name="thin">If set to <c>true</c>, thin scrollbars are used;
+        /// otherwise, default scrollbars are used.</param>
         public virtual void SetThinScrollBars(bool thin = true)
         {
             if (thin)

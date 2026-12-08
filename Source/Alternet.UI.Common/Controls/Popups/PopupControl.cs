@@ -556,12 +556,14 @@ namespace Alternet.UI
             if (setBoundsCounter > 0)
                 return;
             setBoundsCounter++;
-            
+
             try
             {
                 var pos = Mouse.CoercePosition(position, container);
 
-                var containerRect = GetContainerRect();
+                var excludeScrollBar = align is not null && align.Value.Horizontal == DropDownAlignment.Center;
+
+                var containerRect = GetContainerRect(excludeScrollBar: excludeScrollBar);
 
                 if (containerRect is null)
                     return;
@@ -736,9 +738,9 @@ namespace Alternet.UI
         /// <returns>A <see cref="RectD"/> representing the container's location and size,
         /// or <see langword="null"/> if the
         /// container or size is not available.</returns>
-        public virtual RectD? GetContainerRect()
+        public virtual RectD? GetContainerRect(bool? excludeScrollBar = null)
         {
-            var size = GetMaxPopupSize();
+            var size = GetMaxPopupSize(excludeScrollBar);
             var container = GetContainer();
 
             if (size is null || container is null)
@@ -762,7 +764,7 @@ namespace Alternet.UI
         /// </summary>
         /// <returns>The maximal size of the popup as a <see cref="SizeD"/> value,
         /// or <see langword="null"/> if the size is not limited.</returns>
-        public virtual SizeD? GetMaxPopupSize()
+        public virtual SizeD? GetMaxPopupSize(bool? excludeScrollBar = null)
         {
             if (ContainerSizeOverride is not null)
                 return ContainerSizeOverride;
@@ -774,7 +776,13 @@ namespace Alternet.UI
             if (p is null || p.Size == SizeD.Empty)
                 return null;
 
-            var cornerSize = FitParentScrollbars ? GetContainerScrollbarSize() : 0;
+            SizeD cornerSize;
+
+            if (excludeScrollBar is not null)
+                cornerSize = 0;
+            else
+                cornerSize = FitParentScrollbars ? GetContainerScrollbarSize() : 0;
+
             var result = p.GetOverlayRectangle().Size - cornerSize;
             result.Width -= cornerSize.Width;
 
