@@ -607,6 +607,32 @@ namespace PropertyGridSample
             };
         }
 
+        public static void InitSectionPanel(SectionPanel control)
+        {
+            control.Padding = 5;
+            control.Title = "SectionPanel";
+            AddButtons(control, "SectionPanel");
+        }
+
+        private static void AddButtons(AbstractControl? container, string s)
+        {
+            for (int i = 1; i < 4; i++)
+            {
+                var button = new XButton()
+                {
+                    Text = s + " Button " + i.ToString(),
+                    Margin = 5,
+                };
+                container?.Children.Add(button);
+                button.Click += Button_Click;
+            }
+
+            static void Button_Click(object? sender, EventArgs e)
+            {
+                App.Log($"Button '{(sender as XButton)?.Text}' Click");
+            }
+        }
+
         private static StackPanel CreatePanelWithButtons(string s)
         {
             VerticalStackPanel panel = new()
@@ -617,23 +643,9 @@ namespace PropertyGridSample
                 ParentForeColor = true,
             };
 
-            for (int i = 1; i < 4; i++)
-            {
-                var button = new XButton()
-                {
-                    Text = s + " Button " + i.ToString(),
-                    Margin = 5,
-                };
-                panel.Children.Add(button);
-                button.Click += Button_Click;
-            }
+            AddButtons(panel, s);
 
             return panel;
-
-            static void Button_Click(object? sender, EventArgs e)
-            {
-                App.Log($"Button '{(sender as XButton)?.Text}' Click");
-            }
         }
 
         public static IEnumerable<object> GetTenItems()

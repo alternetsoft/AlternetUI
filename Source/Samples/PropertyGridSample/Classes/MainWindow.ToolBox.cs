@@ -16,60 +16,6 @@ namespace PropertyGridSample
 
         readonly List<Type> LimitedTypes = new();
 
-        private T? GetSelectedControl<T>()
-        {
-            if (ToolBox.SelectedItem is not ControlListBoxItem item)
-                return default;
-            if (item.Instance is T control)
-                return control;
-            return default;
-        }
-
-        void ReorderButtonsTest()
-        {
-            var control = GetSelectedControl<PanelOkCancelButtons>();
-            if (control is null)
-                return;
-            control.SetChildIndex(control.CancelButton, 0);
-            control.SetChildIndex(control.OkButton, -1);
-        }
-
-        void ToolBoxAdd<T>()
-        {
-            LimitedTypes.Add(typeof(T));
-        }
-
-        void ToolBoxAddComponent<T>(Action<T> action)
-        {
-            LimitedTypes.Add(typeof(T));
-            ObjectInit.AddAction<T>(action);
-        }
-
-        void ToolBoxAdd<T>(Action<T> action)
-            where T : AbstractControl
-        {
-            LimitedTypes.Add(typeof(T));
-            ObjectInit.AddAction<T>(action);
-
-            AddControlAction<T>("ColorMode = null", (c) =>
-            {
-                c.ColorMode = null;
-                c.Invalidate();
-            });
-
-            AddControlAction<T>("ColorMode = Light", (c) =>
-            {
-                c.ColorMode = ControlColorMode.Light;
-                c.Invalidate();
-            });
-
-            AddControlAction<T>("ColorMode = Dark", (c) =>
-            {
-                c.ColorMode = ControlColorMode.Dark;
-                c.Invalidate();
-            });
-        }
-
         private void InitToolBox()
         {
             InitTestsAll();
@@ -138,6 +84,7 @@ namespace PropertyGridSample
                 ToolBoxAdd<ScrollablePanelSettings>(ObjectInit.InitScrollablePanelSettings);
                 ToolBoxAdd<ScrollableRepeatPatternPicker>(ObjectInit.InitRepeatPatternPicker);
                 ToolBoxAdd<ScrollViewer>(ObjectInit.InitScrollViewer);
+                ToolBoxAdd<SectionPanel>(ObjectInit.InitSectionPanel);
                 ToolBoxAdd<ShapeControl>(ObjectInit.InitShapeControl);
                 ToolBoxAdd<SideBarPanel>(ObjectInit.InitSideBarPanel);
                 ToolBoxAdd<SnoozeSpeedButton>(ObjectInit.InitSnoozeSpeedButton);
@@ -301,6 +248,60 @@ namespace PropertyGridSample
                     Text = "Options",
                 };
                 ToolBox.Add(item);
+            });
+        }
+
+        private T? GetSelectedControl<T>()
+        {
+            if (ToolBox.SelectedItem is not ControlListBoxItem item)
+                return default;
+            if (item.Instance is T control)
+                return control;
+            return default;
+        }
+
+        void ReorderButtonsTest()
+        {
+            var control = GetSelectedControl<PanelOkCancelButtons>();
+            if (control is null)
+                return;
+            control.SetChildIndex(control.CancelButton, 0);
+            control.SetChildIndex(control.OkButton, -1);
+        }
+
+        void ToolBoxAdd<T>()
+        {
+            LimitedTypes.Add(typeof(T));
+        }
+
+        void ToolBoxAddComponent<T>(Action<T> action)
+        {
+            LimitedTypes.Add(typeof(T));
+            ObjectInit.AddAction<T>(action);
+        }
+
+        void ToolBoxAdd<T>(Action<T> action)
+            where T : AbstractControl
+        {
+            LimitedTypes.Add(typeof(T));
+            ObjectInit.AddAction<T>(action);
+
+            AddControlAction<T>("ColorMode = null", (c) =>
+            {
+                c.ColorMode = null;
+                c.Invalidate();
+            });
+
+            AddControlAction<T>("ColorMode = Light", (c) =>
+            {
+                c.ColorMode = ControlColorMode.Light;
+                c.Invalidate();
+            });
+
+            AddControlAction<T>("ColorMode = Dark", (c) =>
+            {
+                c.ColorMode = ControlColorMode.Dark;
+                c.Invalidate();
             });
         }
 
