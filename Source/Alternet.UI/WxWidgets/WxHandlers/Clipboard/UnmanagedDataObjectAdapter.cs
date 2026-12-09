@@ -23,7 +23,8 @@ namespace Alternet.UI
             {
                 if (format == DataFormats.Text)
                 {
-                    return NativeStringSpan.InvokeWithResult(format, dataObject.GetStringData);
+                    var s = NativeStringSpan.InvokeWithResult(format, dataObject.GetStringData);
+                    return s.ToString();
                 }
 
                 if (format == DataFormats.Files)

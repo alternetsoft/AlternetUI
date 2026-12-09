@@ -61,7 +61,7 @@ namespace Alternet.UI
         /// </summary>
         public static bool ContainsText()
         {
-            return ContainsData(DataFormats.Text);
+            return ContainsData(DataFormats.Text) || HasFormat(ClipboardDataFormatId.Text);
         }
 
         /// <summary>
@@ -72,7 +72,7 @@ namespace Alternet.UI
         {
             if (format == TextDataFormat.Text || format == TextDataFormat.UnicodeText)
             {
-                var result = ContainsData(DataFormats.Text);
+                var result = ContainsData(DataFormats.Text) || HasFormat(ClipboardDataFormatId.Text);
                 return result;
             }
 
