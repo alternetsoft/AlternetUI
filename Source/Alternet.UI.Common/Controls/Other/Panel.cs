@@ -145,13 +145,53 @@ namespace Alternet.UI
         /// <summary>
         /// Gets the header toolbar of the <see cref="SectionPanel"/> control.
         /// </summary>
+        [Browsable(false)]
         public SectionHeaderToolBar HeaderToolBar => toolBar;
 
         /// <summary>
-        /// Gets or sets the title format of the <see cref="GenericSectionPanel"/> control.
+        /// Gets or sets a value indicating whether the <see cref="SectionPanel"/> control can be collapsed.
+        /// </summary>
+        public bool CanCollapse
+        {
+            get => toolBar.CanCollapse;
+            set => toolBar.CanCollapse = value;
+        }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether the <see cref="SectionPanel"/> control can be expanded.
+        /// </summary>
+        public bool CanExpand
+        {
+            get => toolBar.CanExpand;
+            set => toolBar.CanExpand = value;
+        }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether the title of the
+        /// <see cref="SectionPanel"/> control is visible.
+        /// </summary>
+        public virtual bool IsTitleVisible
+        {
+            get => toolBar.Visible;
+            set => toolBar.Visible = value;
+        }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether the collapse button of the
+        /// <see cref="SectionPanel"/> control is visible.
+        /// </summary>
+        public virtual bool IsCollapseButtonVisible
+        {
+            get => toolBar.CollapseButton.Visible;
+            set => toolBar.CollapseButton.Visible = value;
+        }
+
+        /// <summary>
+        /// Gets or sets the title format of the <see cref="SectionPanel"/> control.
         /// This format is used to construct the title in the header toolbar.
         /// Title format is specified in the same way as in <see cref="string.Format(string, object[])"/>.
         /// </summary>
+        [Browsable(false)]
         public virtual string? TitleFormat
         {
             get;
@@ -166,9 +206,11 @@ namespace Alternet.UI
         }
 
         /// <summary>
-        /// Gets or sets the format arguments for the title of the <see cref="GenericSectionPanel"/> control.
-        /// These arguments are used in conjunction with the <see cref="TitleFormat"/> property to construct the title.
+        /// Gets or sets the format arguments for the title of the <see cref="SectionPanel"/> control.
+        /// These arguments are used in conjunction with the
+        /// <see cref="TitleFormat"/> property to construct the title.
         /// </summary>
+        [Browsable(false)]
         public virtual object[]? TitleFormatArgs
         {
             get;
@@ -189,9 +231,10 @@ namespace Alternet.UI
         }
 
         /// <summary>
-        /// Updates the title of the <see cref="GenericSectionPanel"/>
+        /// Updates the title of the <see cref="SectionPanel"/>
         /// control based on the current title and format arguments.
-        /// By default, <see cref="TitleFormat"/> and <see cref="TitleFormatArgs"/> are used to construct the title
+        /// By default, <see cref="TitleFormat"/> and
+        /// <see cref="TitleFormatArgs"/> are used to construct the title
         /// using the same formatting rules as in <see cref="string.Format(string, object[])"/>.
         /// Override this method to customize the title update behavior.
         /// </summary>
