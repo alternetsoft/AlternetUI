@@ -234,6 +234,7 @@ namespace Alternet.UI
         /// <summary>
         /// Gets the header toolbar of the <see cref="GenericSectionPanel"/> control.
         /// </summary>
+        [Browsable(false)]
         public SectionHeaderToolBar HeaderToolBar => toolBar;
 
         /// <summary>
@@ -255,7 +256,25 @@ namespace Alternet.UI
         }
 
         /// <summary>
-        /// Gets or sets a value indicating whether the <see cref="SectionPanel"/> control is collapsed.
+        /// Gets or sets a value indicating whether the <see cref="GenericSectionPanel"/> control can be collapsed.
+        /// </summary>
+        public bool CanCollapse
+        {
+            get => toolBar.CanCollapse;
+            set => toolBar.CanCollapse = value;
+        }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether the <see cref="GenericSectionPanel"/> control can be expanded.
+        /// </summary>
+        public bool CanExpand
+        {
+            get => toolBar.CanExpand;
+            set => toolBar.CanExpand = value;
+        }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether the <see cref="GenericSectionPanel"/> control is collapsed.
         /// </summary>
         public bool IsCollapsed
         {
@@ -264,10 +283,31 @@ namespace Alternet.UI
         }
 
         /// <summary>
+        /// Gets or sets a value indicating whether the title of the
+        /// <see cref="GenericSectionPanel"/> control is visible.
+        /// </summary>
+        public virtual bool IsTitleVisible
+        {
+            get => toolBar.Visible;
+            set => toolBar.Visible = value;
+        }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether the collapse button of the
+        /// <see cref="GenericSectionPanel"/> control is visible.
+        /// </summary>
+        public virtual bool IsCollapseButtonVisible
+        {
+            get => toolBar.CollapseButton.Visible;
+            set => toolBar.CollapseButton.Visible = value;
+        }
+
+        /// <summary>
         /// Gets or sets the title format of the <see cref="GenericSectionPanel"/> control.
         /// This format is used to construct the title in the header toolbar.
         /// Title format is specified in the same way as in <see cref="string.Format(string, object[])"/>.
         /// </summary>
+        [Browsable(false)]
         public virtual string? TitleFormat
         {
             get;
@@ -286,6 +326,7 @@ namespace Alternet.UI
         /// These arguments are used in conjunction with
         /// the <see cref="TitleFormat"/> property to construct the title.
         /// </summary>
+        [Browsable(false)]
         public virtual object[]? TitleFormatArgs
         {
             get;
