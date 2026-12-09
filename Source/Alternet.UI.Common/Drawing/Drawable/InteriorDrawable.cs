@@ -767,8 +767,11 @@ namespace Alternet.Drawing
             return false;
         }
 
-        /// <inheritdoc/>
-        protected override void OnDraw(AbstractControl control, Graphics dc)
+        /// <summary>
+        /// Updates the bounds of the interior drawable's parts based on the specified control.
+        /// </summary>
+        /// <param name="control">The control to use for updating the parts' bounds.</param>
+        public virtual void UpdatePartsBounds(AbstractControl control)
         {
             if (!Visible)
                 return;
@@ -778,30 +781,59 @@ namespace Alternet.Drawing
             if (Background is not null && Background.Visible)
             {
                 Background.Bounds = Bounds;
-                Background.Draw(control, dc);
             }
 
             if (HasCorner)
             {
                 Corner!.Bounds = rectangles[HitTestResult.Corner];
-                Corner!.Draw(control, dc);
             }
 
             if (VertVisible)
             {
                 VertScrollBar!.Bounds = rectangles[HitTestResult.VertScrollBar];
-                VertScrollBar!.Draw(control, dc);
             }
 
             if (HorzVisible)
             {
                 HorzScrollBar!.Bounds = rectangles[HitTestResult.HorzScrollBar];
-                HorzScrollBar!.Draw(control, dc);
             }
 
             if (Border is not null && Border.Visible)
             {
                 Border!.Bounds = Bounds;
+            }
+        }
+
+        /// <inheritdoc/>
+        protected override void OnDraw(AbstractControl control, Graphics dc)
+        {
+            if (!Visible)
+                return;
+
+            UpdatePartsBounds(control);
+
+            if (Background is not null && Background.Visible)
+            {
+                Background.Draw(control, dc);
+            }
+
+            if (HasCorner)
+            {
+                Corner!.Draw(control, dc);
+            }
+
+            if (VertVisible)
+            {
+                VertScrollBar!.Draw(control, dc);
+            }
+
+            if (HorzVisible)
+            {
+                HorzScrollBar!.Draw(control, dc);
+            }
+
+            if (Border is not null && Border.Visible)
+            {
                 Border.Draw(control, dc);
             }
         }

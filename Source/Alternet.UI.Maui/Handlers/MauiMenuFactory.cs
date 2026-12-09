@@ -56,6 +56,7 @@ namespace Alternet.Maui
             else
             {
                 UI.MauiUtils.ShowContextMenu(menu, view, new(pos.Value));
+                view?.Invalidate();
             }
         }
     }
