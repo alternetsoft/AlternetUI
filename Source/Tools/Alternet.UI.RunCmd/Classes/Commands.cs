@@ -14,8 +14,6 @@ namespace Alternet.UI
 {
     public static partial class Commands
     {
-        public static bool UseAdvCommands { get; set; } = false;
-
         static Commands()
         {
         }

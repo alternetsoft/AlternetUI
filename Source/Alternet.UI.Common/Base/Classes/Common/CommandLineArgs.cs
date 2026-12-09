@@ -106,6 +106,11 @@ namespace Alternet.UI
         public class RunOptions
         {
             /// <summary>
+            /// Gets or sets a value indicating whether to show usage example in the welcome message.
+            /// </summary>
+            public bool ShowUsageExample { get; set; } = true;
+
+            /// <summary>
             /// Gets or sets the name of the application to be displayed in the welcome message.
             /// </summary>
             public string AppName { get; set; } = "Alternet.UI.RunCmd";
@@ -649,9 +654,12 @@ namespace Alternet.UI
             console.WriteLine("Usage:");
             console.WriteLine($"{appName}{ext} -r=<CommandName> [Parameters]");
 
-            console.WriteLine();
-            console.WriteLine("Usage example:");
-            console.WriteLine($"{appName}{ext} -r=zipFolder Folder=\"d:\\testFolder\" Result=\"d:\\result.zip\"");
+            if(options.ShowUsageExample)
+            {
+                console.WriteLine();
+                console.WriteLine("Usage example:");
+                console.WriteLine($"{appName}{ext} -r=zipFolder Folder=\"d:\\testFolder\" Result=\"d:\\result.zip\"");
+            }
         }
 
         /// <summary>
