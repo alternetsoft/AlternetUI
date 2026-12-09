@@ -66,6 +66,12 @@ namespace Alternet.UI
             }
         }
 
+        /// <inheritdoc/>
+        public bool HasContainer
+        {
+            get => false;
+        }
+
         /// <inheritdoc cref="AbstractControl.HasBorder"/>
         public virtual bool HasBorder
         {

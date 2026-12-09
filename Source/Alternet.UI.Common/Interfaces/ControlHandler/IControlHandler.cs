@@ -27,6 +27,11 @@ namespace Alternet.UI
         bool HasBorder { get; set; }
 
         /// <summary>
+        /// Gets a value indicating whether the control has a container.
+        /// </summary>
+        bool HasContainer { get; }
+
+        /// <summary>
         /// Gets whether control is visible on screen.
         /// </summary>
         bool VisibleOnScreen { get; }

@@ -138,6 +138,11 @@ namespace Alternet.UI
             }
         }
 
+        public virtual bool HasContainer
+        {
+            get => container is not null;
+        }
+
         public virtual View? Container
         {
             get => container;

@@ -34,6 +34,8 @@ namespace Alternet.UI
 
         bool IControlHandler.CanSelect { get; }
 
+        bool IControlHandler.HasContainer { get; }
+
         bool IControlHandler.IsFocused
         {
             get => false;
