@@ -1,3 +1,38 @@
+# 1.2.6 (2026 December 9)
+
+- Maui: implement support for popup windows.
+- SectionPanel and GenericSectionPanel: CanCollapse, CanExpand, IsTitleVisible, IsCollapseButtonVisible.
+- Maui: Redo ColorPickerView. Previous version was inherited from Picker and it doesn't work properly on iOS.
+- VirtualListBox: Add ScrollAfterLastRow and clamp EnsureVisible indices to list bounds.
+- CheckBoxWithLabelView: Replace labeled checkbox with bindable switch.
+- PopupWindow: Allow showing popup without owner control.
+- MauiControlsTest: Add PopupWindow show sample.
+- VirtualListBox: Fix selection cleanup when changing modes.
+- TooolBar: do not change default colors on maui.
+- PopupControl: ignore scroll bar if popup is center aligned.
+- Add CollapseButtonClicking event to section panels.
+- Increase default list item height on mobile.
+- Increase default toolbar item size to 32 dips.
+- TabControl: Set default minimum tab size to 32 dips.
+- XIntPicker: Fixed regression in background painting.
+- MAUI: Add platform-specific beep playback and feedback options.
+- TextFormat: Expose whitespace and control-character replacement settings for text rendering.
+- DrawText: Normalize whitespace and control characters in labels.
+- DrawLabelFlags: Add flags for replacing whitespace and control characters with spaces.
+- Support null color in ColorListBox and ColorPicker.
+- PanelSettings: support ThemedColor values.
+- Fix word-wrapped label paint when word is too long.
+- DialogFactory: Declare an action sheet method with button options and a callback for the selected caption.
+- Maui: Create AppContainer. Use this view as a root container for the application content.
+- Fix PopupWindow{T} regression.
+- MessageBox: Fix Esc and Enter.
+- SkiaGraphics: Route bitmap and canvas graphics creation through factory methods with optional overrides.
+- RepeatPatternPicker and CalendarItemPicker: speed up painting on Maui platform.
+- Add XCardPanel.
+- CommandLineArgs: Command, IsCommandSpecified, CommandLine, WriteWelcomeAndRunCommand.
+
+---
+
 # 1.2.5 (2026 December 3)
 
 - Add side panel buttons to CardPanelHeader.
