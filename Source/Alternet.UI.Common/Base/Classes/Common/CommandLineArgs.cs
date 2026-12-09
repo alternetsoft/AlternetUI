@@ -367,6 +367,34 @@ namespace Alternet.UI
         }
 
         /// <summary>
+        /// Gets command line argument as enum value.
+        /// </summary>
+        /// <typeparam name="TEnum"> The type of the enum.</typeparam>
+        /// <param name="argName">The name of the argument.</param>
+        /// <param name="defaultValue">The default value to return
+        /// if the argument is not found or cannot be parsed.</param>
+        /// <returns>The parsed enum value or the default value.</returns>
+        public virtual TEnum AsEnum<TEnum>(string argName, TEnum defaultValue = default)
+            where TEnum : struct
+        {
+            try
+            {
+                if (args.TryGetValue(argName, out string? value))
+                {
+                    if (Enum.TryParse<TEnum>(value, true, out var result))
+                        return result;
+                }
+
+                return defaultValue;
+            }
+            catch (Exception e)
+            {
+                OnError(e);
+                return defaultValue;
+            }
+        }
+
+        /// <summary>
         /// Gets command line argument as boolean.
         /// </summary>
         /// <param name="argName">Argument name.</param>
@@ -464,7 +492,8 @@ namespace Alternet.UI
         }
 
         /// <summary>
-        /// Retrieves the value associated with the specified argument name as a byte, or returns the specified default
+        /// Retrieves the value associated with the specified argument name
+        /// as a byte, or returns the specified default
         /// value if the argument is not found or cannot be converted.
         /// </summary>
         /// <param name="argName">The name of the argument to retrieve from the argument collection.</param>
@@ -510,7 +539,8 @@ namespace Alternet.UI
         }
 
         /// <summary>
-        /// Retrieves the value associated with the specified argument name as a single-precision floating-point number.
+        /// Retrieves the value associated with the specified argument
+        /// name as a single-precision floating-point number.
         /// </summary>
         /// <remarks>If the argument is present but cannot be converted to a float, the method returns the
         /// specified default value and may trigger error handling logic.</remarks>
