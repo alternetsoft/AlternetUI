@@ -29,6 +29,11 @@ namespace Alternet.UI
         public virtual VirtualKeyboardFlags? VirtualKeyboardFlags { get; set; }
 
         /// <summary>
+        /// Gets or sets minimum width of the input dialog.
+        /// </summary>
+        public virtual float MinimumWidth { get; set; } = 0;
+
+        /// <summary>
         /// Gets or sets dialog message.
         /// </summary>
         public virtual string? Message { get; set; }

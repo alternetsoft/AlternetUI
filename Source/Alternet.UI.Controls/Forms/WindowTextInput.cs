@@ -358,6 +358,7 @@ namespace Alternet.UI
 
             TextPicker.TextEditedAction = null;
             TextPicker.TextEditingAction = null;
+            MinWidth = prm.MinimumWidth;
         }
     }
 }

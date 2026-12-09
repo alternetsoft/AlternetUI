@@ -218,6 +218,7 @@
       <BuildDependency Project="../../Alternet.UI.Pal/Alternet.UI.Pal.vcxproj" />
       <Platform Solution="*|x64" Project="x64" />
     </Project>
+    <Project Path="../../../../AlternetStudio/Demo/Scripter.AlternetUI/QuickStarts/Debugger/ScriptRun/ScriptRun.csproj" />
     <Project Path="../../Alternet.UI.Common/Alternet.UI.Common.csproj" />
     <Project Path="../../Alternet.UI.Controls/Alternet.UI.Controls.csproj" />
     <Project Path="../../Alternet.UI.Generator/Alternet.UI.Generator.csproj" />
