@@ -219,10 +219,24 @@ namespace Alternet.UI
         }
 
         /// <summary>
+        /// Sets the thin scroll bar style for the control's interior and optionally
+        /// ignores mouse interactions with the scroll bars.
+        /// </summary>
+        /// <param name="thin">Indicates whether the scroll bars should be thin.</param>
+        /// <param name="ignoreMouse">Indicates whether the scroll bars should ignore mouse input.</param>
+        public virtual void SetThinScrollBars(bool thin, bool ignoreMouse)
+        {
+            Interior.SetThinScrollBars(thin);
+            Interior.IgnoreMouse = ignoreMouse;
+            PerformLayoutAndInvalidate();
+        }
+
+        /// <summary>
         /// Updates the scroll bar information and optionally refreshes the control if changes are detected.
         /// </summary>
         /// <param name="refresh">Whether to refresh the control if scroll bar information has changed.</param>
-        /// <returns><see langword="true"/> if the scroll bar information changed; otherwise, <see langword="false"/>.</returns>
+        /// <returns><see langword="true"/> if the scroll bar information changed;
+        /// otherwise, <see langword="false"/>.</returns>
         public virtual bool UpdateScrollBars(bool refresh)
         {
             if (DisposingOrDisposed)
@@ -315,7 +329,8 @@ namespace Alternet.UI
         /// <summary>
         /// Retrieves the bounding rectangle of the horizontal scroll bar, if present.
         /// </summary>
-        /// <returns>A <see cref="RectD"/> representing the bounds of the horizontal scroll bar, or <see langword="null"/> if the
+        /// <returns>A <see cref="RectD"/> representing the bounds
+        /// of the horizontal scroll bar, or <see langword="null"/> if the
         /// scroll bar is not available.</returns>
         protected virtual RectD? GetHorzScrollBarRectangle()
         {
@@ -332,7 +347,9 @@ namespace Alternet.UI
         /// in the calculations. Default is <see langword="true"/>.</param>
         /// <returns>An <see cref="InteriorScrollableAreaRects"/> object containing
         /// the rectangles for each scroll bar visibility state.</returns>
-        protected virtual InteriorScrollableAreaRects GetInteriorScrollableAreaRectangles(bool allowHorz = true, bool allowVert = true)
+        protected virtual InteriorScrollableAreaRects GetInteriorScrollableAreaRectangles(
+            bool allowHorz = true,
+            bool allowVert = true)
         {
             InteriorScrollableAreaRects result = new()
             {
@@ -507,7 +524,8 @@ namespace Alternet.UI
         /// over a scroll bar or thumb within the control.
         /// </summary>
         /// <remarks>This method checks if the control has its own interior and performs a hit test to
-        /// determine whether the mouse pointer is over a scroll bar or thumb. Override this method to customize the
+        /// determine whether the mouse pointer is over a scroll bar or thumb.
+        /// Override this method to customize the
         /// behavior for detecting mouse interactions with scrollable elements.</remarks>
         /// <returns><see langword="true"/> if the mouse pointer is over a scroll bar or thumb; otherwise, <see
         /// langword="false"/>.</returns>
@@ -613,7 +631,8 @@ namespace Alternet.UI
         public readonly struct InteriorScrollableAreaRects
         {
             /// <summary>
-            /// Defines the types of rectangles that can be retrieved from the <see cref="InteriorScrollableAreaRects"/> structure
+            /// Defines the types of rectangles that can be retrieved from
+            /// the <see cref="InteriorScrollableAreaRects"/> structure
             /// based on the visibility of the scroll bars.
             /// </summary>
             public enum RectKind
@@ -629,23 +648,27 @@ namespace Alternet.UI
                 BothHidden,
 
                 /// <summary>
-                /// Represents the rectangle when only the vertical scroll bar is visible and the horizontal scroll bar is hidden.
+                /// Represents the rectangle when only the vertical scroll bar
+                /// is visible and the horizontal scroll bar is hidden.
                 /// </summary>
                 VerticalOnly,
 
                 /// <summary>
-                /// Represents the rectangle when only the horizontal scroll bar is visible and the vertical scroll bar is hidden.
+                /// Represents the rectangle when only the horizontal scroll
+                /// bar is visible and the vertical scroll bar is hidden.
                 /// </summary>
                 HorizontalOnly,
             }
 
             /// <summary>
-            /// Gets the rectangle representing the content viewport when both vertical and horizontal scroll bars are visible.
+            /// Gets the rectangle representing the content viewport when both
+            /// vertical and horizontal scroll bars are visible.
             /// </summary>
             public RectD BothVisible { get; init; }
 
             /// <summary>
-            /// Gets the rectangle representing the content viewport when both vertical and horizontal scroll bars are hidden.
+            /// Gets the rectangle representing the content viewport when both
+            /// vertical and horizontal scroll bars are hidden.
             /// </summary>
             public RectD BothHidden { get; init; }
 
