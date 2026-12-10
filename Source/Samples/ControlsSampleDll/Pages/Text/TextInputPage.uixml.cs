@@ -106,6 +106,13 @@ namespace ControlsSample
 
                 ControlUtils.AddContextMenuItemsForThemeSelection(panelSettings, scrollViewer);
 
+                panelSettings.ContextMenu.AddSeparator();
+                panelSettings.ContextMenu.Add("Toggle is password", () =>
+                {
+                    textBox.IsPassword = !textBox.IsPassword;
+                    panelSettings.UpdateEditorValues();
+                });
+
                 textBox.EnterPressed += (s, e) =>
                 {
                     App.Log("TextBox: Enter pressed");
