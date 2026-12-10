@@ -177,11 +177,12 @@ namespace Alternet.UI
         {
             get
             {
-                return label;
+                return EditorLabel?.Text ?? label;
             }
 
-            internal set
+            set
             {
+                EditorLabel?.SetText(value?.ToString() ?? string.Empty);
                 label = value;
             }
         }

@@ -101,6 +101,9 @@ namespace ControlsSample
                 // Sample of how to change visibility of a panel item control.
                 readOnlyItem?.IsVisible = true;
 
+                // Sample of how to change label of a panel item control.
+                readOnlyItem?.Label = "Read Only";
+
                 ControlUtils.AddContextMenuItemsForThemeSelection(panelSettings, scrollViewer);
 
                 textBox.EnterPressed += (s, e) =>
@@ -173,6 +176,9 @@ namespace ControlsSample
 
                 // Sample of how to enable/disable a panel item control.
                 textAlignItem?.IsEnabled = true;
+
+                // Sample of how to change label of a panel item control.
+                textAlignItem?.Label = "Text Alignment";
 
                 // Third group of settings
 
