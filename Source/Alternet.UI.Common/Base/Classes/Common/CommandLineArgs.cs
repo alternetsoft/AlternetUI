@@ -44,6 +44,56 @@ namespace Alternet.UI
         }
 
         /// <summary>
+        /// Gets a value indicating whether the command line arguments contain two hyphens ("--").
+        /// </summary>
+        public virtual bool HasTwoHyphens
+        {
+            get
+            {
+                if (originalCommandLine is null)
+                    return false;
+                foreach (var arg in originalCommandLine)
+                {
+                    if (arg.Trim() == "--")
+                        return true;
+                }
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// Gets the command line arguments that appear after two hyphens ("--"), if present.
+        /// </summary>
+        public virtual IEnumerable<string> ArgsAfterTwoHyphens
+        {
+            get
+            {
+                if (originalCommandLine is null)
+                    yield break;
+                var ignore = true;
+                foreach (var arg in originalCommandLine)
+                {
+                    if (arg.Trim() == "--")
+                    {
+                        ignore = false;
+                        continue;
+                    }
+
+                    if (!ignore)
+                    {
+                        yield return arg;
+                    }
+                }
+            }
+        }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether to stop parsing arguments
+        /// on encountering two hyphens ("--").
+        /// </summary>
+        public virtual bool StopOnTwoHyphens { get; set; } = false;
+
+        /// <summary>
         /// Gets the command name specified in the command line arguments, or null if no command is specified.
         /// </summary>
         public virtual string? Command
@@ -627,6 +677,9 @@ namespace Alternet.UI
             {
                 try
                 {
+                    if (StopOnTwoHyphens && arg.Trim() == "--")
+                        break;
+
                     ParseArg(arg);
                 }
                 catch (Exception e)
@@ -684,7 +737,7 @@ namespace Alternet.UI
             console.WriteLine("Usage:");
             console.WriteLine($"{appName}{ext} -r=<CommandName> [Parameters]");
 
-            if(options.ShowUsageExample)
+            if (options.ShowUsageExample)
             {
                 console.WriteLine();
                 console.WriteLine("Usage example:");
