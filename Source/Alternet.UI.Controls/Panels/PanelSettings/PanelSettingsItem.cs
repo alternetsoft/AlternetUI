@@ -129,10 +129,11 @@ namespace Alternet.UI
         [Browsable(false)]
         public virtual bool IsVisible
         {
-            get => isVisible;
+            get => EditorContainer?.IsVisible ?? isVisible;
 
-            internal set
+            set
             {
+                EditorContainer?.SetVisible(value);
                 isVisible = value;
             }
         }
@@ -145,7 +146,7 @@ namespace Alternet.UI
         {
             get
             {
-                return isEnabled;
+                return EditorContainer?.IsEnabled ?? isEnabled;
             }
 
             set

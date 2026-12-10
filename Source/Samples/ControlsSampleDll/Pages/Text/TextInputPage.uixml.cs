@@ -98,8 +98,8 @@ namespace ControlsSample
                         nameof(TextBox.AllowDefaultContextMenu));
                 });
 
-                // Sample of how to enable/disable a panel item control.
-                readOnlyItem?.IsEnabled = true;
+                // Sample of how to change visibility of a panel item control.
+                readOnlyItem?.IsVisible = true;
 
                 ControlUtils.AddContextMenuItemsForThemeSelection(panelSettings, scrollViewer);
 
@@ -171,6 +171,7 @@ namespace ControlsSample
                     panelSettings.AddInput("Log Text", this, nameof(LogText));
                 });
 
+                // Sample of how to enable/disable a panel item control.
                 textAlignItem?.IsEnabled = true;
 
                 // Third group of settings
