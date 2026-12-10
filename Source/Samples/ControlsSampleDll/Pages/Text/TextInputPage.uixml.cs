@@ -78,9 +78,11 @@ namespace ControlsSample
 
                 App.DebugLogIf("Adding TextBox settings inputs...", false);
 
+                PanelSettingsItem? readOnlyItem = null;
+
                 panelSettings.RoundBorder("Flags", container =>
                 {
-                    panelSettings.AddInput<bool>(
+                    readOnlyItem = panelSettings.AddInput<bool>(
                                 "ReadOnly",
                                 () => textBox.ReadOnly,
                                 (value) => textBox.ReadOnly = value,
@@ -96,6 +98,9 @@ namespace ControlsSample
                         nameof(TextBox.AllowDefaultContextMenu));
                 });
 
+                // Sample of how to enable/disable a panel item control.
+                readOnlyItem?.IsEnabled = true;
+
                 ControlUtils.AddContextMenuItemsForThemeSelection(panelSettings, scrollViewer);
 
                 textBox.EnterPressed += (s, e) =>
@@ -105,9 +110,11 @@ namespace ControlsSample
 
                 // Second group of settings
 
+                PanelSettingsItem? textAlignItem = null;
+
                 panelSettings.RoundBorder("Text", container =>
                 {
-                    panelSettings.AddInput("Text Align", textBox, nameof(TextPicker.TextAlign));
+                    textAlignItem = panelSettings.AddInput("Text Align", textBox, nameof(TextPicker.TextAlign));
 
                     CustomEventArgs lengthArgs = new("IsRequired", "CheckBoxInLabel");
 
@@ -163,6 +170,8 @@ namespace ControlsSample
 
                     panelSettings.AddInput("Log Text", this, nameof(LogText));
                 });
+
+                textAlignItem?.IsEnabled = true;
 
                 // Third group of settings
 

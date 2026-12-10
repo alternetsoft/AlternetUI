@@ -143,10 +143,14 @@ namespace Alternet.UI
         [Browsable(false)]
         public virtual bool IsEnabled
         {
-            get => isEnabled;
-
-            internal set
+            get
             {
+                return isEnabled;
+            }
+
+            set
+            {
+                EditorContainer?.SetEnabled(value);
                 isEnabled = value;
             }
         }
@@ -234,7 +238,8 @@ namespace Alternet.UI
         /// Gets editors for the specified items.
         /// </summary>
         /// <param name="items">The collection of <see cref="PanelSettingsItem"/> objects.</param>
-        /// <returns>An enumerable collection of <see cref="AbstractControl"/> objects. Each item is not null.</returns>
+        /// <returns>An enumerable collection of <see cref="AbstractControl"/> objects.
+        /// Each item is not null.</returns>
         public static IEnumerable<AbstractControl> GetEditors(IEnumerable<PanelSettingsItem>? items)
         {
             if (items is null)
