@@ -1,0 +1,9 @@
+https://github.com/lerocha/chinook-database/releases
+
+https://northwind.demodb.dev/downloads/
+
+https://learn.microsoft.com/en-us/sql/samples/adventureworks-install-configure
+(has no sqlite)
+
+A handy tool for browsing these databases is DB Browser for SQLite, 
+which lets you open .db, .sqlite, and .sqlite3 files and inspect tables visually.

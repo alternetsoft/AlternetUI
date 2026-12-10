@@ -28,11 +28,6 @@ namespace Alternet.Common.Skia
     public static class SkiaHelper
     {
         /// <summary>
-        /// Gets the operating system on which the application is currently running.
-        /// </summary>
-        public static readonly OperatingSystems BackendOS;
-
-        /// <summary>
         /// Gets <see cref="MathF.PI"/> divided by 180f.
         /// </summary>
         public const float DegToRadF = MathF.PI / 180f;
@@ -48,6 +43,11 @@ namespace Alternet.Common.Skia
         /// <remarks>This constant is typically used as an identifier or key for referencing the
         /// "sk_canvas_draw_points" method in SkiaSharp, a 2D graphics library.</remarks>
         public const string SKCanvasDrawPointsName = "sk_canvas_draw_points";
+
+        /// <summary>
+        /// Gets the operating system on which the application is currently running.
+        /// </summary>
+        public static readonly OperatingSystems BackendOS;
 
         /// <summary>
         /// Gets or sets default value for <see cref="SKPaint.IsAntialias"/> property
