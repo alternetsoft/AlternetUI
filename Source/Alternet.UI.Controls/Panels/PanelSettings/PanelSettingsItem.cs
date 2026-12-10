@@ -275,6 +275,24 @@ namespace Alternet.UI
         }
 
         /// <summary>
+        /// Updates the editor control with the current value of the item
+        /// and raises the <see cref="ValueChanged"/> event.
+        /// </summary>
+        public PanelSettingsItem UpdateEditorValue()
+        {
+            return RaiseValueChanged(EventArgs.Empty);
+        }
+
+        /// <summary>
+        /// Resets <see cref="ValueChanged"/> event and <see cref="ValueChangedAction"/> delegate to null.
+        /// </summary>
+        public void ResetValueChanged()
+        {
+            ValueChanged = null;
+            ValueChangedAction = null;
+        }
+
+        /// <summary>
         /// Raises <see cref="ValueChanged"/> event.
         /// </summary>
         public virtual PanelSettingsItem RaiseValueChanged(EventArgs e)
