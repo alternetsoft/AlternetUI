@@ -123,6 +123,5 @@
 
   <!-- ================================================= -->
 
-  <Import Project="$(MSBuildThisFileDirectory)\..\Alternet.UI.Common\SignDll.proj" />
-  <Import Project="$(MSBuildThisFileDirectory)\..\Alternet.UI.Common\OutputVars.proj" />
+  <Import Project="$(MSBuildThisFileDirectory)\..\Alternet.UI.Common\OutputVars.proj" Condition="false"/>
 </Project>

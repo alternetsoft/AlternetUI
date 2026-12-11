@@ -62,6 +62,4 @@
     <EmbeddedResource Include="Resources\Svg\CodeCompletionSymbols\Property.svg" />
   </ItemGroup>
 
-  <Import Project="$(MSBuildThisFileDirectory)\SignDll.proj" />
-
 </Project>
