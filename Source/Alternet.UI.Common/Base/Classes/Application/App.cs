@@ -2022,6 +2022,11 @@ namespace Alternet.UI
             Alternet.UI.Threading.BackgroundWorkManager.Default.TaskQueue.Enqueue(task);
         }
 
+        internal static void RunAction(Action? action)
+        {
+            action?.Invoke();
+        }
+
         /// <summary>
         /// Schedules the specified action to run in the background.
         /// Action is called using <see cref="BaseObject.Invoke(Action)"/>.
