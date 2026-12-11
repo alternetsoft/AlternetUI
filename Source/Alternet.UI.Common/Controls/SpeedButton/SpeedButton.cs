@@ -19,6 +19,12 @@ namespace Alternet.UI
         IValidatorReporter, INotifyDataErrorInfo
     {
         /// <summary>
+        /// Gets or sets the default color of the key gesture text displayed on the right side of the control.
+        /// </summary>
+        public static ThemedColor DefaultKeyGestureColor =
+            new(Color.FromArgb(0xFF, 0x80, 0x80, 0x80), Color.FromArgb(0xFF, 0xC0, 0xC0, 0xC0));
+
+        /// <summary>
         /// Gets or sets whether to show debug corners when control is painted.
         /// </summary>
         public static bool ShowDebugCorners = false;
@@ -59,6 +65,8 @@ namespace Alternet.UI
         private bool useTextColorForSvg;
         private bool? hasVisibleTextOverride;
         private bool ignoreImagePaint;
+        private ThemedColor? keyGestureTextColor = DefaultKeyGestureColor;
+        private ThemedColor? rightSideTextColor;
 
         static SpeedButton()
         {
@@ -484,6 +492,41 @@ namespace Alternet.UI
                 isNormalTransparent = value;
 
                 if (Enabled)
+                    Invalidate();
+            }
+        }
+
+        /// <summary>
+        /// Gets or sets the color of the key gesture text displayed on the right side of the control.
+        /// </summary>
+        [Browsable(false)]
+        public virtual ThemedColor? KeyGestureTextColor
+        {
+            get => keyGestureTextColor;
+            set
+            {
+                if (keyGestureTextColor == value)
+                    return;
+                keyGestureTextColor = value;
+                if(RightSideElement == RightSideElementKind.KeyGesture
+                    || RightSideElement == RightSideElementKind.KeyGestureFormatted)
+                    Invalidate();
+            }
+        }
+
+        /// <summary>
+        /// Gets or sets the color of the text displayed on the right side of the control.
+        /// </summary>
+        [Browsable(false)]
+        public virtual ThemedColor? RightSideTextColor
+        {
+            get => rightSideTextColor;
+            set
+            {
+                if (rightSideTextColor == value)
+                    return;
+                rightSideTextColor = value;
+                if (RightSideElement == RightSideElementKind.Text)
                     Invalidate();
             }
         }
@@ -2252,20 +2295,33 @@ namespace Alternet.UI
         /// cref="RightSideText"/> if <see cref="RightSideElementKind"/> is <see
         /// cref="RightSideElementKind.Text"/>.</description></item>
         /// </list></returns>
-        protected virtual object? GetRightSideElement()
+        protected virtual RightSideElementSettings? GetRightSideElement()
         {
-            return rightSideElementKind switch
+            RightSideElementSettings result = new();
+
+            switch (RightSideElement)
             {
-                RightSideElementKind.None => null,
-                RightSideElementKind.KeyGesture
-                    => GetShortcutText(useTemplate: false) ?? string.Empty,
-                RightSideElementKind.KeyGestureFormatted
-                    => GetShortcutText(useTemplate: true) ?? string.Empty,
-                RightSideElementKind.Text => RightSideText ?? string.Empty,
-                RightSideElementKind.Image
-                    => IsEnabled ? RightSideImage : RightSideDisabledImage ?? RightSideImage,
-                _ => null,
-            };
+                case RightSideElementKind.None:
+                default:
+                    return null;
+                case RightSideElementKind.KeyGesture:
+                    result.Element = GetShortcutText(useTemplate: false) ?? string.Empty;
+                    result.ForeColor = KeyGestureTextColor?.GetColor(this);
+                    break;
+                case RightSideElementKind.KeyGestureFormatted:
+                    result.Element = GetShortcutText(useTemplate: true) ?? string.Empty;
+                    result.ForeColor = KeyGestureTextColor?.GetColor(this);
+                    break;
+                case RightSideElementKind.Text:
+                    result.Element = RightSideText ?? string.Empty;
+                    result.ForeColor = RightSideTextColor?.GetColor(this);
+                    break;
+                case RightSideElementKind.Image:
+                    result.Element = IsEnabled ? RightSideImage : RightSideDisabledImage ?? RightSideImage;
+                    break;
+            }
+
+            return result;
         }
 
         /// <summary>
@@ -2317,14 +2373,23 @@ namespace Alternet.UI
             if (rightSide is null)
                 return null;
 
+            var rightSideElement = rightSide.Value.Element;
+
             Graphics.DrawElementParams element;
 
-            if (rightSide is string s)
+            if (rightSideElement is string s)
             {
-                element = Graphics.DrawElementParams.CreateTextElement(ref prm, s);
+                Graphics.DrawLabelParamsOverrides overrides = new();
+
+                if(Enabled)
+                    overrides.ForegroundColor = rightSide.Value.ForeColor;
+
+                overrides.Text = s;
+
+                element = Graphics.DrawElementParams.CreateTextElement(ref prm, overrides);
             }
             else
-                if (rightSide is Image img)
+                if (rightSideElement is Image img)
                 {
                     element = Graphics.DrawElementParams.CreateImageElement(ref prm, img);
                 }
@@ -2720,6 +2785,39 @@ namespace Alternet.UI
         {
             if (ShowDebugCorners)
                 BorderSettings.DrawDesignCorners(e.Graphics, e.ClientRectangle, IsDarkBackground);
+        }
+
+        /// <summary>
+        /// Represents the settings for an element displayed on the right side of the control.
+        /// </summary>
+        public struct RightSideElementSettings
+        {
+            /// <summary>
+            /// Gets or sets the element to be displayed on the right side of the control.
+            /// </summary>
+            public object? Element;
+
+            /// <summary>
+            /// Gets or sets the foreground color to be used for the right-side element.
+            /// </summary>
+            public Color? ForeColor;
+
+            /// <summary>
+            /// Initializes a new instance of the <see cref="RightSideElementSettings"/> struct
+            /// with the specified element.
+            /// </summary>
+            /// <param name="element">The element to be displayed on the right side of the control.</param>
+            public RightSideElementSettings(object? element)
+            {
+                Element = element;
+            }
+
+            /// <summary>
+            /// Initializes a new instance of the <see cref="RightSideElementSettings"/> struct.
+            /// </summary>
+            public RightSideElementSettings()
+            {
+            }
         }
 
         /// <summary>
