@@ -515,7 +515,8 @@ namespace Alternet.UI
         /// <summary>
         /// Gets sub-folder path in the application folder.
         /// </summary>
-        /// <param name="subFolder">Name of the sub folder.</param>
+        /// <param name="subFolder">Name of the sub folder. If <c>null</c> or empty,
+        /// the application folder is returned.</param>
         /// <param name="create">Specifies whether to create sub-folder if it doesn't exist.</param>
         /// <remarks>
         /// Application folder is combined with the <paramref name="subFolder"/>
@@ -524,9 +525,13 @@ namespace Alternet.UI
         /// If result path doesn't exist, an application folder is returned.
         /// </remarks>
         /// <returns></returns>
-        public static string GetAppSubFolder(string subFolder, bool create = false)
+        public static string GetAppSubFolder(string? subFolder, bool create = false)
         {
             var appFolder = GetAppFolder();
+
+            if (string.IsNullOrEmpty(subFolder))
+                return appFolder;
+
             var result = Path.Combine(appFolder, subFolder);
             result = PathUtils.AddDirectorySeparatorChar(result);
             result = Path.GetFullPath(result);
