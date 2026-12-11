@@ -220,8 +220,11 @@ namespace Alternet.Drawing
             /// structure containing the parameters for drawing of the label.</param>
             /// <param name="imageOverride">The <see cref="Image"/> to use as the image for the element,
             /// overriding any image specified in <paramref name="labelPrm"/>.</param>
-            /// <returns>A <see cref="DrawElementParams"/> object representing the image element to be drawn.</returns>
-            public static DrawElementParams CreateImageElement(ref DrawLabelParams labelPrm, Image? imageOverride = null)
+            /// <returns>A <see cref="DrawElementParams"/> object
+            /// representing the image element to be drawn.</returns>
+            public static DrawElementParams CreateImageElement(
+                ref DrawLabelParams labelPrm,
+                Image? imageOverride = null)
             {
                 return CreateImageElement(ref labelPrm, ref labelPrm.ImageParams, imageOverride);
             }
@@ -329,22 +332,22 @@ namespace Alternet.Drawing
             /// <param name="prm">A reference to the <see cref="DrawLabelParams"/>
             /// structure containing the text, font, colors, alignment,
             /// and other rendering options.</param>
-            /// <param name="textOverride">The <see langword="string"/> to use as the text
-            /// content for the element, overriding any text specified in <paramref name="prm"/>.</param>
+            /// <param name="overrides">An optional <see cref="DrawLabelParamsOverrides"/> object
+            /// containing values that override the corresponding properties in <paramref name="prm"/>.</param>
             /// <returns>An <see cref="DrawElementParams"/> object that encapsulates
             /// the logic for measuring and drawing the text
             /// element, including alignment and font styles.</returns>
             public static DrawElementParams CreateTextElement(
                 ref DrawLabelParams prm,
-                string? textOverride = null)
+                DrawLabelParamsOverrides? overrides = null)
             {
                 var image = prm.Image;
                 var minTextWidth = prm.MinTextWidth;
                 var indexAccel = prm.IndexAccel;
-                var s = textOverride ?? prm.Text;
+                var s = overrides?.Text ?? prm.Text;
                 string[]? splitText = null;
                 var font = prm.Font;
-                var foreColor = prm.ForegroundColor;
+                var foreColor = overrides?.ForegroundColor ?? prm.ForegroundColor;
                 var backColor = prm.BackgroundColor;
                 var isVertical = prm.IsVertical;
                 var isVerticalText = prm.IsVerticalText;
@@ -391,7 +394,7 @@ namespace Alternet.Drawing
 
                 TextAndFontStyle[][]? parsedLines = prm.TextAndFontStyle is null ? null : new[] { prm.TextAndFontStyle };
 
-                if (textOverride is null)
+                if (overrides?.Text is null)
                 {
                     if (parsedLines is null)
                     {
@@ -620,6 +623,23 @@ namespace Alternet.Drawing
                         ImageVerticalAlignment ?? VerticalAlignment.Center);
                 }
             }
+        }
+
+        /// <summary>
+        /// Contains parameters for overriding draw label method parameters.
+        /// </summary>
+        public struct DrawLabelParamsOverrides
+        {
+            /// <summary>
+            /// Gets or sets text to draw. If Null, <see cref="DrawLabelParams.Text"/> is used.
+            /// </summary>
+            public string? Text;
+
+            /// <summary>
+            /// Gets or sets the foreground color to be used when drawing the element.
+            /// If Null, <see cref="DrawLabelParams.ForegroundColor"/> is used.
+            /// </summary>
+            public Color? ForegroundColor;
         }
 
         /// <summary>
