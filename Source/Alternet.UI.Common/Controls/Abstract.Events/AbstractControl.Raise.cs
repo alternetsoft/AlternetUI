@@ -1440,6 +1440,7 @@ namespace Alternet.UI
 
             if (ForEachParent(e, (control, e) => control.OnBeforeChildMouseWheel(this, e)))
                 return;
+            ForEachVisibleChild(e, (control, e) => control.OnBeforeParentMouseWheel(this, e));
 
             MouseWheel?.Invoke(this, e);
 
