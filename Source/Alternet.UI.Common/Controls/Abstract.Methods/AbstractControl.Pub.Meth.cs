@@ -304,6 +304,20 @@ namespace Alternet.UI
         }
 
         /// <summary>
+        /// Cancels the in-place editor of the control and its child controls, if any.
+        /// </summary>
+        public virtual void CancelInplaceEditor()
+        {
+            if (HasChildren)
+            {
+                foreach (var child in GetVisibleChildren())
+                {
+                    child.CancelInplaceEditor();
+                }
+            }
+        }
+
+        /// <summary>
         /// Gets whether the control currently requires mouse wheel events.
         /// This method is called by the scrollable container controls to determine
         /// if the control should receive mouse wheel events or they can be passed to the parent control.

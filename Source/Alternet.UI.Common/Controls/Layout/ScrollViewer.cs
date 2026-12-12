@@ -207,6 +207,8 @@ namespace Alternet.UI
                 || !IsScrolledWithMouseWheel)
                 return;
 
+            CancelInplaceEditor();
+
             var sign = Math.Sign(e.Delta);
             var isVert = !Keyboard.IsShiftPressed;
             var delta = GetDefaultScrollWheelDelta(MeasureCanvas, RealFont, isVert);

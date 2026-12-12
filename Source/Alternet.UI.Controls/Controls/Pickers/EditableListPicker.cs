@@ -437,6 +437,15 @@ namespace Alternet.UI
         }
 
         /// <summary>
+        /// <inheritdoc/>
+        /// </summary>
+        public override void CancelInplaceEditor()
+        {
+            CancelEdit();
+            base.CancelInplaceEditor();
+        }
+
+        /// <summary>
         /// Cancels the editing of the text in the control.
         /// </summary>
         public virtual void CancelEdit()
