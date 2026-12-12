@@ -58,6 +58,8 @@ namespace Alternet.UI
             platformView.CapturedPointer += HandleAndroidPlatformCapturedPointer;
             platformView.GenericMotion += HandleAndroidPlatformGenericMotion;
             platformView.LongClick += HandleAndroidPlatformLongClick;
+
+            platformView.IsTextEditor = IsTextEditor;
         }
 
         protected virtual void HandleAndroidPlatformLongClick(

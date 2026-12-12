@@ -98,9 +98,11 @@ namespace Alternet.UI
             return base.OnKeyUp(keyCode, e);
         }
 
+        public virtual bool IsTextEditor { get; set; }
+
         public override bool OnCheckIsTextEditor()
         {
-            return true;
+            return IsTextEditor;
         }
 
         public override bool OnKeyLongPress(Keycode keyCode, KeyEvent? e)

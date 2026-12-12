@@ -230,6 +230,8 @@ namespace Alternet.UI
             GestureRecognizers.Add(panGesture);
         }
 
+        protected virtual bool IsTextEditor => false;
+
         /// <summary>
         /// Registers to receive double tap gestures.
         /// </summary>
