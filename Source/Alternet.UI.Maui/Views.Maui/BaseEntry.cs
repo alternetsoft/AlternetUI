@@ -5,6 +5,8 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
+using Alternet.Maui.Extensions;
+
 using Microsoft.Maui;
 using Microsoft.Maui.Controls;
 using Microsoft.Maui.Handlers;
@@ -20,13 +22,46 @@ namespace Alternet.Maui
     /// <summary>
     /// Represents a custom entry control that extends the functionality of the <see cref="Entry"/> class.
     /// </summary>
-    public partial class BaseEntry : Entry
+    public partial class BaseEntry : Entry, Alternet.UI.IRaiseSystemColorsChanged
     {
+        /// <summary>
+        /// Gets or sets a value indicating whether the default behavior of setting caret colors
+        /// is enabled for entry controls. If set to true, the caret color will be
+        /// set to <see cref="DefaultCaretColor"/> when the control is focused.
+        /// </summary>
+        public static bool DefaultSetCaretColor { get; set; } = false;
+
+        /// <summary>
+        /// Gets or sets a value indicating whether the default behavior of setting handle colors
+        /// is enabled for entry controls. If set to true, the handle color will be
+        /// set to <see cref="DefaultHandleColor"/> when the control is in an appropriate state.
+        /// </summary>
+        public static bool DefaultSetHandleColor { get; set; } = false;
+
+        /// <summary>
+        /// Gets or sets the default caret color for entry controls.
+        /// This color is used when <see cref="DefaultSetCaretColor"/> is set to true.
+        /// </summary>
+        public static Alternet.Drawing.ThemedColor DefaultCaretColor { get; set; } = new(
+            Alternet.Drawing.Color.FromArgb(0xFF, 0x00, 0x00, 0x00),
+            Alternet.Drawing.Color.FromArgb(0xFF, 0xFF, 0xFF, 0xFF));
+
+        /// <summary>
+        /// Gets or sets the default handle color for entry controls.
+        /// This color is used when <see cref="DefaultSetHandleColor"/> is set to true.
+        /// </summary>
+        public static Alternet.Drawing.ThemedColor DefaultHandleColor { get; set; } = Alternet.Drawing.ThemedColors.Red;
+
         private static Alternet.UI.WeakReferenceValue<BaseEntry> focusedEntry = new();
         private bool wantTab;
 
         static BaseEntry()
         {
+            if (Alternet.UI.App.IsAndroidOS)
+            {
+                DefaultSetCaretColor = true;
+                DefaultSetHandleColor = true;
+            }
         }
 
         /// <summary>
@@ -69,6 +104,7 @@ namespace Alternet.Maui
                 else
                 {
 #if ANDROID
+                    SetCursorColors();
 #endif
 
 #if IOS || MACCATALYST
@@ -198,6 +234,68 @@ namespace Alternet.Maui
         public virtual bool WantEscape { get; set; }
 
         /// <summary>
+        /// Sets the colors of the caret and selection handles in the entry control based on the specified theme.
+        /// This method uses the default caret and handle colors defined in the class and applies
+        /// them if the corresponding flags are set.
+        /// Use <see cref="DefaultSetCaretColor"/>, <see cref="DefaultSetHandleColor"/>,
+        /// <see cref="DefaultCaretColor"/>, and <see cref="DefaultHandleColor"/>
+        /// in order to customize the default behavior for all instances of <see cref="BaseEntry"/>.  
+        /// </summary>
+        /// <param name="isDark">A value indicating whether the dark theme is applied.</param>
+        public virtual void SetCursorColors(bool? isDark = null)
+        {
+            var drk = isDark ?? Alternet.UI.App.IsDark;
+
+            Alternet.Drawing.Color? caretColor = DefaultSetCaretColor ? DefaultCaretColor.GetColor(drk) : null;
+            Alternet.Drawing.Color? handleColor = DefaultSetHandleColor ? DefaultHandleColor.GetColor(drk) : null;
+            SetCursorColors(caretColor, handleColor);
+        }
+
+        /// <summary>
+        /// Sets the colors of the caret and selection handles in the entry control.
+        /// Currently implemented only for Android platform.
+        /// </summary>
+        /// <param name="caretColor">The color of the caret.</param>
+        /// <param name="handleColor">The color of the selection handles.</param>
+        public virtual void SetCursorColors(
+            Alternet.Drawing.Color? caretColor,
+            Alternet.Drawing.Color? handleColor)
+        {
+#if ANDROID
+            if (Handler?.PlatformView is not Android.Widget.EditText editText)
+                return;
+
+            Android.Graphics.Drawables.Drawable? TintDrawable(
+                   Android.Graphics.Drawables.Drawable? drawable,
+                   Alternet.Drawing.Color color)
+            {
+                if (drawable == null)
+                    return null;
+
+                drawable = drawable.Mutate();
+                drawable.SetTint(color.ToMaui().ToPlatform());
+                return drawable;
+            }
+
+            if (caretColor is not null)
+            {
+                editText.TextCursorDrawable = TintDrawable(
+                        editText.TextCursorDrawable, caretColor);
+            }
+
+            if (handleColor is not null)
+            {
+                editText.TextSelectHandle = TintDrawable(
+                    editText.TextSelectHandle, handleColor);
+                editText.TextSelectHandleLeft = TintDrawable(
+                    editText.TextSelectHandleLeft, handleColor);
+                editText.TextSelectHandleRight = TintDrawable(
+                    editText.TextSelectHandleRight, handleColor);
+            }
+#endif
+        }
+
+        /// <summary>
         /// Selects all the text in the entry field.
         /// Sets the cursor position to the start and the selection length to the full text length.
         /// </summary>
@@ -269,7 +367,7 @@ namespace Alternet.Maui
         /// <param name="font">The font to apply to the entry control.</param>
         public virtual void SetFont(Alternet.Drawing.Font? font)
         {
-            MauiFontInfo fi = new (font);
+            MauiFontInfo fi = new(font);
 
             FontFamily = fi.FontFamily;
             FontSize = fi.FontSize;
@@ -281,6 +379,11 @@ namespace Alternet.Maui
         {
             base.OnTextChanged(oldValue, newValue);
             TextChangedAction?.Invoke(oldValue, newValue);
+        }
+
+        /// <inheritdoc/>
+        public virtual void RaiseSystemColorsChanged()
+        {
         }
 
 #if WINDOWS
