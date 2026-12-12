@@ -20,6 +20,12 @@ namespace Alternet.Maui
     public partial class MauiPopupEntryHandler : IPopupEntryHandler
     {
         /// <summary>
+        /// Gets or sets a value indicating whether the default behavior of selecting all text
+        /// on focus is enabled for popup entry controls.
+        /// </summary>
+        public static bool DefaultSelectAllOnFocus { get; set; } = false;
+
+        /// <summary>
         /// Gets default height of the popup entry control. This value is used when
         /// it is not possible to get height of the popup entry control dynamically.
         /// </summary>
@@ -32,6 +38,14 @@ namespace Alternet.Maui
         public static readonly BaseDictionary<Alternet.Drawing.Font, float> PopupEntryHeights = new();
 
         private readonly List<WeakReferenceValue<BasePopupEntry>> activeEntries = new();
+
+        static MauiPopupEntryHandler()
+        {
+            if (App.IsAndroidOS)
+            {
+                DefaultSelectAllOnFocus = false;
+            }
+        }
 
         /// <inheritdoc/>
         public virtual bool CloseActivePopupEntry(ObjectUniqueId id, ModalResult result)
@@ -104,9 +118,9 @@ namespace Alternet.Maui
             AbsoluteLayout? absLayout = null;
 
             absLayout = MauiUtils.GetObjectAbsoluteLayout(control);
-            
+
             absLayout ??= MauiUtils.GetObjectAbsoluteLayout(MauiUtils.FirstWindow?.Page);
- 
+
             if (absLayout is null)
                 return DefaultPopupEntryHeight;
 
@@ -195,10 +209,26 @@ namespace Alternet.Maui
             entry.EscapeClickedAction = OnEntryEscapeClicked;
             entry.TabClickedAction = OnEntryTabClicked;
             entry.UnfocusedAction = OnEntryUnfocused;
-            entry.BackgroundColor = prm.BackColor?.GetColor(uiControl).ToMaui();
+
+            var backColor = prm.BackColor?.GetColor(uiControl);
+            var foreColor = prm.ForeColor?.GetColor(uiControl);
+
+            if (foreColor is null || backColor is null)
+            {
+                foreColor = Alternet.Drawing.DefaultColors.ControlForeColor.GetColor(uiControl);
+                backColor = Alternet.Drawing.DefaultColors.ControlBackColor.GetColor(uiControl);
+            }
+
+            entry.BackgroundColor = backColor.ToMaui();
+            entry.TextColor = foreColor.ToMaui();
+
+            var isDark = backColor.IsDark();
+
+            entry.SetCursorColors(isDark);
+
             entry.Text = prm.GetItemText?.Invoke();
             entry.Placeholder = prm.EmptyTextHint;
-            entry.SelectAllOnFocus = true;
+            entry.SelectAllOnFocus = DefaultSelectAllOnFocus;
 
             if (entry.Height > 0)
             {
@@ -211,10 +241,11 @@ namespace Alternet.Maui
 
             entry.IsVisible = true;
             entry.Focus();
-            
+
             BaseObject.Post(() =>
             {
-                entry.SelectAll();
+                if (DefaultSelectAllOnFocus)
+                    entry.SelectAll();
             });
 
             return true;
@@ -286,7 +317,7 @@ namespace Alternet.Maui
 
             public BasePopupEntry()
             {
-                this.prm = new ();
+                this.prm = new();
             }
 
             public BasePopupEntry(PopupEntryParams prm)
@@ -305,13 +336,13 @@ namespace Alternet.Maui
                 get;
                 set;
             }
-            
+
             int? IPopupEntry.SelectionLength
             {
                 get;
                 set;
             }
-            
+
             PointI? IPopupEntry.CaretPosition
             {
                 get;
