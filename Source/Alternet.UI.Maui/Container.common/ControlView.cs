@@ -230,6 +230,10 @@ namespace Alternet.UI
             GestureRecognizers.Add(panGesture);
         }
 
+        /// <summary>
+        /// Gets a value indicating whether the current control is a text editor.
+        /// This is used on Android to determine if the control should show the keyboard.
+        /// </summary>
         protected virtual bool IsTextEditor => false;
 
         /// <summary>
