@@ -224,7 +224,9 @@ namespace Alternet.UI
         {
             toolBar = new ();
             toolBar.Label.ParentForeColor = false;
-            toolBar.Label.ForegroundColor = DefaultTitleColor;
+            var color = DefaultTitleColor;
+            toolBar.Label.ForegroundColor = color;
+            toolBar.CollapseButton.SvgColor = color;
             toolBar.Parent = this;
         }
 

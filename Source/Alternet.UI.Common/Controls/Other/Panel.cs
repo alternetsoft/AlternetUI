@@ -103,7 +103,9 @@ namespace Alternet.UI
         {
             toolBar = new();
             toolBar.Label.ParentForeColor = false;
-            toolBar.Label.ForegroundColor = GenericSectionPanel.DefaultTitleColor;
+            var color = GenericSectionPanel.DefaultTitleColor;
+            toolBar.Label.ForegroundColor = color;
+            toolBar.CollapseButton.SvgColor = color;
             toolBar.Parent = this;
         }
 
