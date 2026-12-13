@@ -209,6 +209,12 @@ namespace Alternet.UI
     /// </summary>
     public partial class GenericSectionPanel : GenericRoundBorder
     {
+        /// <summary>
+        /// Gets or sets the default title color for the <see cref="GenericSectionPanel"/> control.
+        /// </summary>
+        public static ThemedColor DefaultTitleColor = 
+            new(Color.FromArgb(0xFF, 0x75, 0x75, 0x75), Color.FromArgb(0xFF, 0xB0, 0xB0, 0xB0));
+
         private readonly SectionHeaderToolBar toolBar;
 
         /// <summary>
@@ -217,6 +223,8 @@ namespace Alternet.UI
         public GenericSectionPanel()
         {
             toolBar = new ();
+            toolBar.Label.ParentForeColor = false;
+            toolBar.Label.ForegroundColor = DefaultTitleColor;
             toolBar.Parent = this;
         }
 

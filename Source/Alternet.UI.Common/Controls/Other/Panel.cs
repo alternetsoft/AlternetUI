@@ -102,6 +102,8 @@ namespace Alternet.UI
         public SectionPanel()
         {
             toolBar = new();
+            toolBar.Label.ParentForeColor = false;
+            toolBar.Label.ForegroundColor = GenericSectionPanel.DefaultTitleColor;
             toolBar.Parent = this;
         }
 
