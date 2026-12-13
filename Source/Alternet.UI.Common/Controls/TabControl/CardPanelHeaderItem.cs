@@ -83,7 +83,7 @@ namespace Alternet.UI
         /// <summary>
         /// Gets or sets tab svg color.
         /// </summary>
-        public virtual Color? SvgColor
+        public virtual ThemedColor? SvgColor
         {
             get => HeaderButton?.SvgColor;
             set

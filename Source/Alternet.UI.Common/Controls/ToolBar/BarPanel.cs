@@ -189,7 +189,7 @@ namespace Alternet.UI
         /// <summary>
         /// Gets or sets the color of the svg image.
         /// </summary>
-        public virtual Color? SvgColor
+        public virtual ThemedColor? SvgColor
         {
             get
             {
@@ -701,7 +701,7 @@ namespace Alternet.UI
             public ImageSet? DisabledImageSet;
             public object? ToolTip;
             public SvgImage? SvgImage;
-            public Color? SvgColor;
+            public ThemedColor? SvgColor;
             public int? SvgSize;
             public Image? Image;
             public Image? DisabledImage;

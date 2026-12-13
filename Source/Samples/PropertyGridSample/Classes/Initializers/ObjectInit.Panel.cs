@@ -26,7 +26,7 @@ namespace PropertyGridSample
             tabControl.Add("Panel 2", () => { return Internal("Panel 2"); });
             tabControl.Add("Panel 3", () => { return Internal("Panel 3"); });
 
-            tabControl.SetTabSvg(0, KnownSvgImages.ImgGear, null, ThemedColors.Blue.GetColor(tabControl));
+            tabControl.SetTabSvg(0, KnownSvgImages.ImgGear, null, ThemedColors.Blue);
             tabControl.SetTabSvg(1, MessageBoxSvg.Error);
             tabControl.SetTabSvg(2, MessageBoxSvg.Information);
 

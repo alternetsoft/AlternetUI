@@ -53,7 +53,7 @@ namespace ControlsSample
                 }
 
                 tabControl.SetTabImage(0, image);
-                tabControl.SetTabSvg(2, KnownSvgImages.ImgGear, null, ThemedColors.Blue.GetColor(this));
+                tabControl.SetTabSvg(2, KnownSvgImages.ImgGear, null, ThemedColors.Blue);
 
                 tabControl.TabSizeChanged += TabControl_TabSizeChanged;
                 tabControl.SelectedIndexChanged += TabControl_SelectedIndexChanged;

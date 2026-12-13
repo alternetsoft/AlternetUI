@@ -36,6 +36,7 @@ namespace Alternet.UI
         private bool isTransparent = true;
         private TemplateControls.RichToolTipTemplate? toolTipTemplate;
         private Action? clickAction;
+        private ThemedColor? svgColor;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="PictureBox"/> class.
@@ -312,15 +313,15 @@ namespace Alternet.UI
         /// </summary>
         /// <remarks>Setting this property triggers an invalidation of the control
         /// if the image is visible.</remarks>
-        public virtual Color? SvgColor
+        public virtual ThemedColor? SvgColor
         {
-            get => primitive.SvgColor;
+            get => svgColor;
 
             set
             {
-                if (primitive.SvgColor == value)
+                if (svgColor == value)
                     return;
-                primitive.SvgColor = value;
+                svgColor = value;
                 RaiseImageChanged(EventArgs.Empty);
                 if (ImageVisible)
                     Invalidate();
@@ -906,6 +907,7 @@ namespace Alternet.UI
             primitive.VisualState = Enabled ? state : VisualControlState.Disabled;
 
             primitive.Bounds = (rect.Location + Padding.LeftTop, rect.Size - Padding.Size);
+            primitive.SvgColor = SvgColor?.GetColor(this);
             primitive.Draw(this, dc);
         }
 

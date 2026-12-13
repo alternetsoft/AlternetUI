@@ -1645,7 +1645,7 @@ namespace Alternet.UI
         /// defaults will be used.</param>
         /// <param name="color">Color of the svg image. Optional. If not specified,
         /// default svg color is used.</param>
-        public virtual bool SetTabSvg(int? index, SvgImage? svg, int? size = null, Color? color = null)
+        public virtual bool SetTabSvg(int? index, SvgImage? svg, int? size = null, ThemedColor? color = null)
         {
             if (index is null)
                 return false;

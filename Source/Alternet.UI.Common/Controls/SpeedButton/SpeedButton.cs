@@ -67,6 +67,7 @@ namespace Alternet.UI
         private bool ignoreImagePaint;
         private ThemedColor? keyGestureTextColor = DefaultKeyGestureColor;
         private ThemedColor? rightSideTextColor;
+        private ThemedColor? svgColor;
 
         static SpeedButton()
         {
@@ -601,15 +602,15 @@ namespace Alternet.UI
         /// </summary>
         /// <remarks>Setting this property triggers an invalidation
         /// of the control if the image is visible.</remarks>
-        public virtual Color? SvgColor
+        public virtual ThemedColor? SvgColor
         {
-            get => drawable.SvgColor;
+            get => svgColor;
 
             set
             {
-                if (drawable.SvgColor == value)
+                if (svgColor == value)
                     return;
-                drawable.SvgColor = value;
+                svgColor = value;
                 if (ImageVisible && SvgImage is not null)
                     Invalidate();
             }
@@ -2210,20 +2211,17 @@ namespace Alternet.UI
 
                 drawable.VisualState = Enabled ? VisualState : VisualControlState.Disabled;
 
-                var savedSvgColor = drawable.SvgColor;
-
                 if (UseTextColorForSvg)
                 {
                     drawable.SvgColor = labelTextColor?.GetColor(this);
                 }
+                else
+                {
+                    drawable.SvgColor = SvgColor?.GetColor(this);
+                }
 
                 drawable.Bounds = PictureBoxSpacer.Bounds;
                 drawable.Draw(this, e.Graphics);
-
-                if (UseTextColorForSvg)
-                {
-                    drawable.SvgColor = savedSvgColor;
-                }
             }
 
             DrawDefaultBackground(e, DrawDefaultBackgroundFlags.DrawBorder);
