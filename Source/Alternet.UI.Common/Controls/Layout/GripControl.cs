@@ -51,7 +51,7 @@ namespace Alternet.UI
         private bool resizing = false;
         private PointD mouseDownPos;
         private GripImageKind imageKind = GripImageKind.SizingGripRight;
-        private Color? svgColor;
+        private ThemedColor? svgColor;
         private bool isBackgroundPainted = true;
         private bool isForegroundPainted = true;
 
@@ -350,7 +350,7 @@ namespace Alternet.UI
         /// </summary>
         /// <remarks>Setting this property triggers a layout update and invalidates the control if the
         /// image is visible.</remarks>
-        public virtual Color? SvgColor
+        public virtual ThemedColor? SvgColor
         {
             get => svgColor;
 
@@ -783,7 +783,7 @@ namespace Alternet.UI
         {
             primitive.Bounds = (rect.Location + Padding.LeftTop, rect.Size - Padding.Size);
             primitive.SvgImage = GetEffectiveSvgImage();
-            primitive.SvgColor = svgColor ?? ForeColor;
+            primitive.SvgColor = SvgColor?.GetColor(this) ?? ForeColor;
             primitive.Draw(this, dc);
         }
 
