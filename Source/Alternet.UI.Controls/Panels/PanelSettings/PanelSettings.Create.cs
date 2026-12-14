@@ -64,12 +64,10 @@ namespace Alternet.UI
                     if (item.Value is bool isChecked)
                     {
                         checkBox.Checked = isChecked;
-                        checkBox.Enabled = true;
                     }
                     else
                     {
                         checkBox.Checked = false;
-                        checkBox.Enabled = false;
                     }
                 });
             }
@@ -327,6 +325,8 @@ namespace Alternet.UI
                     else
                         if (item.Value is TimeOnly timeOnlyValue)
                             timeEditor.AsTimeOnly = timeOnlyValue;
+                        else
+                            timeEditor.Value = DateTime.Now;
                 });
             }
 
@@ -412,8 +412,7 @@ namespace Alternet.UI
 
                 guard.Execute(() =>
                 {
-                    if (item.Value is int intValue)
-                        intPicker.Value = intValue;
+                    intPicker.Value = IntUtils.AsInt(item.Value) ?? 0;
                 });
             }
 
@@ -491,6 +490,8 @@ namespace Alternet.UI
                     else
                         if (item.Value is DateOnly dateOnlyValue)
                             dateEditor.AsDateOnly = dateOnlyValue;
+                        else
+                            dateEditor.Value = null;
                 });
             }
 
@@ -550,6 +551,8 @@ namespace Alternet.UI
                 {
                     if (item.Value is DateTime dateTimeValue)
                         editor.Value = dateTimeValue;
+                    else
+                        editor.Value = null;
                 });
             }
 
