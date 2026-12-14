@@ -470,7 +470,8 @@ namespace Alternet.UI
         /// <param name="asm">The assembly from which to retrieve types. Can be null.</param>
         /// <param name="onlyExported">true to return only types that are exported from the assembly; otherwise,
         /// false to return all types.</param>
-        /// <returns>An array of Type objects representing the types defined in the assembly. Returns an empty array if the
+        /// <returns>An array of Type objects representing the types defined in the assembly.
+        /// Returns an empty array if the
         /// assembly is null or contains no matching types.</returns>
         public static Type[] GetTypesSafe(Assembly? asm, bool onlyExported)
         {
@@ -566,7 +567,8 @@ namespace Alternet.UI
         /// Gets the most descriptive name available for the specified type, or null if the type is null.
         /// </summary>
         /// <remarks>This method attempts to provide the most informative name for the type, preferring
-        /// the assembly-qualified name when available. This can be useful for logging, diagnostics, or serialization
+        /// the assembly-qualified name when available. This can be useful
+        /// for logging, diagnostics, or serialization
         /// scenarios where a fully qualified type identifier is needed.</remarks>
         /// <param name="type">The type for which to retrieve the name. Can be null.</param>
         /// <returns>A string containing the assembly-qualified name,
