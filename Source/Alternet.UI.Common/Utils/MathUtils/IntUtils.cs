@@ -11,6 +11,62 @@ namespace Alternet.UI
     public static class IntUtils
     {
         /// <summary>
+        /// Attempts to convert the specified object to an integer.
+        /// If the conversion is successful, returns the integer value; otherwise, returns null.
+        /// </summary>
+        /// <param name="value">The object to convert to an integer.</param>
+        /// <returns>The integer value if the conversion is successful; otherwise, null.</returns>
+        /// 
+        public static int? AsInt(object? value)
+        {
+            switch (value)
+            {
+                case null:
+                    return null;
+
+                case int i:
+                    return i;
+
+                case byte b:
+                    return b;
+
+                case sbyte sb:
+                    return sb;
+
+                case short s:
+                    return s;
+
+                case ushort us:
+                    return us;
+
+                case uint ui when ui <= int.MaxValue:
+                    return (int)ui;
+
+                case long l when l >= int.MinValue && l <= int.MaxValue:
+                    return (int)l;
+
+                case ulong ul when ul <= int.MaxValue:
+                    return (int)ul;
+
+                case float f when float.IsFinite(f)
+                    && f >= int.MinValue && f < 2147483648.0f:
+                    return (int)f;
+
+                case double d when double.IsFinite(d)
+                    && d >= int.MinValue && d < 2147483648.0:
+                    return (int)d;
+
+                case decimal m when m >= int.MinValue && m <= int.MaxValue:
+                    return (int)m;
+
+                default:
+                    return int.TryParse(value.ToString(), out int result)
+                        ? result
+                        : null;
+            }
+        }
+
+        /// <summary>
         /// Determines whether two integers have the same evenness (both even or both odd).
         /// </summary>
         /// <param name="a">The first integer to compare.</param>
