@@ -1,3 +1,27 @@
+# 1.2.7 (2026 December 14)
+
+- PanelSettings: Reset settings controls for invalid values.
+- SectionPanel: Match collapse button color to panel title.
+- Change SvgColor property type to ThemedColor in SpeedButton, PictureBox and other places.
+- Set default title color for section panels.
+- MAUI: Improve popup entry colors and focus behavior.
+- MAUI: Add themed cursor colors to BaseEntry.
+- Cancel in-place editors on mouse wheel scroll.
+- Add OnBeforeParentMouseWheel hook to control.
+- DrawElementParams: Add label text and foreground color overrides.
+- Add themed colors for SpeedButton right-side text.
+- PanelSettingsItem.UpdateEditorValue() and PanelSettings.UpdateEditorValues().
+- PanelSettingsItem: Make Label setter public.
+- PanelSettingsItem: Propagate settings item visible and enabled states.
+- CommandLineArgs: StopOnTwoHyphens, ArgsAfterTwoHyphens, HasTwoHyphens.
+- Upgrade used .NET package versions.
+- Fix clipboard regression.
+- Add minimum width to input dialog parameters.
+- ScrollableGenericControl: Add thin scrollbar configuration.
+- Add enum parsing for CommandLineArgs, with case-insensitive matching and default value fallback.
+
+---
+
 # 1.2.6 (2026 December 9)
 
 - Maui: implement support for popup windows.
