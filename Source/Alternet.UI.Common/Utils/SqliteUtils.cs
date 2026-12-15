@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 
 using Microsoft.Data.Sqlite;
@@ -107,40 +108,120 @@ ORDER BY name;
             }
         }
 
-        private static void SampleUpdateRecord(SqliteConnection connection)
+        /// <summary>
+        /// Converts a column name to a parameter name by replacing spaces and special
+        /// characters with underscores and adding a prefix.
+        /// </summary>
+        /// <param name="columnName">The name of the column.</param>
+        /// <param name="prefix">The prefix to use for the parameter name. Optional. Default is "$".</param>
+        /// <returns>The parameter name.</returns>
+        /// <exception cref="ArgumentException">Thrown when the column name is null or empty.</exception>
+        public static string ColumnNameToParameterName(string columnName, string prefix = "$")
         {
-            using var command = connection.CreateCommand();
-            command.CommandText =
-            """
-UPDATE Persons
-SET Name = $name,
-    Age = $age
-WHERE Id = $id;
-""";
-
-            command.Parameters.AddWithValue("$id", 1);
-            command.Parameters.AddWithValue("$name", "John Smith");
-            command.Parameters.AddWithValue("$age", 35);
-
-            var rowsAffected = command.ExecuteNonQuery();
-
-            Console.WriteLine($"Updated rows: {rowsAffected}");
+            if (string.IsNullOrEmpty(columnName))
+                throw new ArgumentException("Column name cannot be null or empty.", nameof(columnName));
+            var parameterName = columnName.Replace(" ", "_").Replace("-", "_");
+            return $"{prefix}{parameterName}";
         }
 
-        private static void SampleDeleteRecord(SqliteConnection connection)
+        /// <summary>
+        /// Represents the parameters for updating a record in a SQLite table.
+        /// </summary>
+        /// <param name="TableName">The name of the table.</param>
+        /// <param name="Columns">The columns to update.</param>
+        /// <param name="Values">The values to update the columns with.</param>
+        /// <param name="WhereColumns">The columns to use in the WHERE clause.</param>
+        /// <param name="WhereValues">The values to use in the WHERE clause.</param>
+        public record UpdateRecordParameters(
+            string TableName,
+            string[] Columns,
+            object?[] Values,
+            string[] WhereColumns,
+            object?[] WhereValues);
+
+        /// <summary>
+        /// Adds parameters with values to the specified <see cref="SqliteParameterCollection" />.
+        /// </summary>
+        /// <param name="parameters">The parameter collection to add the parameters to.</param>
+        /// <param name="columns">The columns to use as parameter names.</param>
+        /// <param name="values">The values to assign to the parameters.</param>
+        public static void AddWithValue(
+            SqliteParameterCollection parameters,
+            string[] columns,
+            object?[] values)
         {
+            for (int i = 0; i < columns.Length; i++)
+            {
+                parameters.AddWithValue(
+                    ColumnNameToParameterName(columns[i]), values[i] ?? DBNull.Value);
+            }
+        }
+
+        /// <summary>
+        /// Updates a record in the specified SQLite table.
+        /// </summary>
+        /// <param name="connection">The SQLite connection.</param>
+        /// <param name="prm">The parameters for the update operation.</param>
+        /// <returns>The number of rows affected.</returns>
+        public static int UpdateRecord(
+            SqliteConnection connection,
+            UpdateRecordParameters prm)
+        {
+            string setClause = string.Join(", ", prm.Columns
+                .Select((col, index) => $"{col} = {ColumnNameToParameterName(col)}"));
+            string whereClause = string.Join(" AND ", prm.WhereColumns
+                .Select((col, index) => $"{col} = {ColumnNameToParameterName(col)}"));
+
             using var command = connection.CreateCommand();
             command.CommandText =
-            """
-DELETE FROM Persons
-WHERE Id = $id;
+$"""
+UPDATE {prm.TableName}
+SET
+    {setClause}
+WHERE
+    {whereClause};
 """;
 
-            command.Parameters.AddWithValue("$id", 1);
+            AddWithValue(command.Parameters, prm.Columns, prm.Values);
+            AddWithValue(command.Parameters, prm.WhereColumns, prm.WhereValues);
 
             var rowsAffected = command.ExecuteNonQuery();
+            return rowsAffected;
+        }
 
-            Console.WriteLine($"Deleted rows: {rowsAffected}");
+        /// <summary>
+        /// Represents the parameters for deleting a record from a SQLite table.
+        /// </summary>
+        /// <param name="TableName">The name of the table to delete the record from.</param>
+        /// <param name="WhereColumns">The columns to use in the WHERE clause.</param>
+        /// <param name="WhereValues">The values to use in the WHERE clause.</param>
+        public record DeleteRecordParameters(
+            string TableName,
+            string[] WhereColumns,
+            object?[] WhereValues);
+
+        /// <summary>
+        /// Deletes a record from the specified SQLite table based on the provided parameters.
+        /// </summary>
+        /// <param name="connection">The SQLite connection.</param>
+        /// <param name="prm">The parameters for the delete operation.</param>
+        /// <returns>The number of rows affected.</returns>
+        public static int DeleteRecord(SqliteConnection connection, DeleteRecordParameters prm)
+        {
+            string whereClause = string.Join(" AND ", prm.WhereColumns
+                .Select((col, index) => $"{col} = {ColumnNameToParameterName(col)}"));
+
+            using var command = connection.CreateCommand();
+            command.CommandText =
+$"""
+DELETE FROM {prm.TableName}
+WHERE {whereClause};
+""";
+
+            AddWithValue(command.Parameters, prm.WhereColumns, prm.WhereValues);
+
+            var rowsAffected = command.ExecuteNonQuery();
+            return rowsAffected;
         }
 
         private static void SampleInsertAndGetGeneratedId(SqliteConnection connection)
