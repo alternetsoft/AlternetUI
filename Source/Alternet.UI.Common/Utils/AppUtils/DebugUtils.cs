@@ -161,6 +161,54 @@ namespace Alternet.UI
         }
 
         /// <summary>
+        /// Writes the specified string to the debug output in yellow color.
+        /// This method requires Visual Studio 2026 or later,
+        /// or terminal that supports ANSI colors in the Output window.
+        /// This feature is disabled by default in Visual Studio and must be enabled in visual-experience settings.
+        /// </summary>
+        /// <param name="s">The string to write to the debug output.</param>
+        public static void DebugWriteLineYellow(string s)
+        {
+            Debug.WriteLine($"\x1b[33m{s}\x1b[0m");
+        }
+
+        /// <summary>
+        /// Writes the specified string to the debug output in red color.
+        /// This method requires Visual Studio 2026 or later,
+        /// or terminal that supports ANSI colors in the Output window.
+        /// This feature is disabled by default in Visual Studio and must be enabled in visual-experience settings.
+        /// </summary>
+        /// <param name="s">The string to write to the debug output.</param>
+        public static void DebugWriteLineRed(string s)
+        {
+            Debug.WriteLine($"\x1b[31m{s}\x1b[0m");
+        }
+
+        /// <summary>
+        /// Writes the specified string to the debug output in green color.
+        /// This method requires Visual Studio 2026 or later,
+        /// or terminal that supports ANSI colors in the Output window.
+        /// This feature is disabled by default in Visual Studio and must be enabled in visual-experience settings.
+        /// </summary>
+        /// <param name="s">The string to write to the debug output.</param>
+        public static void DebugWriteLineGreen(string s)
+        {
+            Debug.WriteLine($"\x1b[32m{s}\x1b[0m");
+        }
+
+        /// <summary>
+        /// Writes the specified string to the debug output in blue color.
+        /// This method requires Visual Studio 2026 or later,
+        /// or terminal that supports ANSI colors in the Output window.
+        /// This feature is disabled by default in Visual Studio and must be enabled in visual-experience settings.
+        /// </summary>
+        /// <param name="s">The string to write to the debug output.</param>
+        public static void DebugWriteLineBlue(string s)
+        {
+            Debug.WriteLine($"\x1b[34m{s}\x1b[0m");
+        }
+
+        /// <summary>
         /// Gets whether exceptions of the specified type are ignored in the exception logger.
         /// </summary>
         /// <param name="t">Type of the exception.</param>
