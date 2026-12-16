@@ -8,7 +8,85 @@ using Microsoft.Data.Sqlite;
 namespace Alternet.UI
 {
     /// <summary>
+    /// Represents a column to order by in a SQLite query, along with its sort direction, null sort order, and collation.
+    /// </summary>
+    /// <param name="ColumnName">The name of the column.</param>
+    /// <param name="SortDirection">The sort direction.</param>
+    /// <param name="NullSortOrder">The sort order for NULL values.</param>
+    /// <param name="Collation">The collation sequence.</param>
+    public record SqliteOrderByColumn(
+        string ColumnName,
+        SqliteSortDirection SortDirection = SqliteSortDirection.Ascending,
+        SqliteNullSortOrder NullSortOrder = SqliteNullSortOrder.NotSpecified,
+        SqliteCollation Collation = SqliteCollation.NotSpecified);
+
+    /// <summary>
+    /// Specifies the sort direction for SQLite queries.
+    /// </summary>
+    public enum SqliteSortDirection
+    {
+        /// <summary>
+        /// Specifies ascending sort order.
+        /// </summary>
+        Ascending,
+
+        /// <summary>
+        /// Specifies descending sort order.
+        /// </summary>
+        Descending,
+    }
+
+    /// <summary>
+    /// Specifies the sort order for NULL values in SQLite queries.
+    /// </summary>
+    public enum SqliteNullSortOrder
+    {
+        /// <summary>
+        /// No specific sort order for NULL values is specified, and the default behavior will be used.
+        /// </summary>
+        NotSpecified,
+
+        /// <summary>
+        /// Specifies that NULL values should be sorted first in the result set.
+        /// </summary>
+        First,
+
+        /// <summary>
+        /// Specifies that NULL values should be sorted last in the result set.
+        /// </summary>
+        Last,
+    }
+
+    /// <summary>
+    /// Specifies the collation sequence to use for sorting and comparing text in SQLite queries.
+    /// </summary>
+    public enum SqliteCollation
+    {
+        /// <summary>
+        /// No specific collation sequence is specified, and the default collation will be used.
+        /// </summary>
+        NotSpecified,
+
+        /// <summary>
+        /// Specifies binary collation, which compares text based on the numeric values of the characters.
+        /// </summary>
+        Binary,
+
+        /// <summary>
+        /// Specifies case-insensitive collation, which compares text without regard to case.
+        /// </summary>
+        NoCase,
+        
+        /// <summary>
+        /// Specifies collation that ignores trailing spaces when comparing text.
+        /// </summary>
+        RTrim,
+    }
+
+    /// <summary>
     /// Provides utility methods for working with SQLite databases.
+    /// <br/>
+    /// Sqlite docs: <see href="https://www.sqlite.org/docs.html"/>.
     /// </summary>
     public static class SqliteUtils
     {
@@ -224,62 +302,142 @@ WHERE {whereClause};
             return rowsAffected;
         }
 
-        private static void SampleInsertAndGetGeneratedId(SqliteConnection connection)
-        {
-            using var command = connection.CreateCommand();
-            command.CommandText =
-            """
-INSERT INTO Persons (Name, Age)
-VALUES ($name, $age);
+        /// <summary>
+        /// Represents the parameters for inserting a record into a SQLite table.
+        /// </summary>
+        /// <param name="TableName">The name of the table.</param>
+        /// <param name="Columns">The columns to insert values into.</param>
+        /// <param name="Values">The values to insert into the columns.</param>
+        public record InsertRecordParameters(
+            string TableName,
+            string[] Columns,
+            object?[] Values);
 
+        /// <summary>
+        /// Inserts a record into the specified SQLite table and returns the last inserted row ID.
+        /// </summary>
+        /// <param name="connection">The SQLite connection.</param>
+        /// <param name="prm">The parameters for the insert operation.</param>
+        /// <returns>The last inserted row ID.</returns>
+        public static long? InsertRecordAndGetId(SqliteConnection connection, InsertRecordParameters prm)
+        {
+            string valuesClause = string.Join(", ", prm.Columns
+                .Select((col, index) => $"{ColumnNameToParameterName(col)}"));
+
+            using var command = connection.CreateCommand();
+
+            command.CommandText =
+$"""
+INSERT INTO {prm.TableName} ({string.Join(", ", prm.Columns)})
+VALUES ({valuesClause});
 SELECT last_insert_rowid();
 """;
-
-            command.Parameters.AddWithValue("$name", "John");
-            command.Parameters.AddWithValue("$age", 30);
+            AddWithValue(command.Parameters, prm.Columns, prm.Values);
 
             var id = command.ExecuteScalar() as long?;
-
-            Console.WriteLine($"New Id = {id}");
+            return id;
         }
 
-        private static void SampleAddRecord(SqliteConnection connection)
+        /// <summary>
+        /// Inserts a record into the specified SQLite table and returns the number of rows affected.
+        /// </summary>
+        /// <param name="connection">The SQLite connection.</param>
+        /// <param name="prm">The parameters for the insert operation.</param>
+        /// <returns>The number of rows affected.</returns>
+        public static int InsertRecord(SqliteConnection connection, InsertRecordParameters prm)
         {
+            string valuesClause = string.Join(", ", prm.Columns
+                .Select((col, index) => $"{ColumnNameToParameterName(col)}"));
+
             using var command = connection.CreateCommand();
+
             command.CommandText =
-            """
-INSERT INTO Persons (Name, Age)
-VALUES ($name, $age);
+$"""
+INSERT INTO {prm.TableName} ({string.Join(", ", prm.Columns)})
+VALUES ({valuesClause});
 """;
-
-            command.Parameters.AddWithValue("$name", "John");
-            command.Parameters.AddWithValue("$age", 30);
-
+            AddWithValue(command.Parameters, prm.Columns, prm.Values);
             var rowsAffected = command.ExecuteNonQuery();
 
-            Console.WriteLine($"Inserted rows: {rowsAffected}");
+            return rowsAffected;
         }
 
-        private static void SampleQueryWithParameters(SqliteConnection connection)
+        /// <summary>
+        /// Represents the parameters for querying data from a SQLite table.
+        /// </summary>
+        /// <param name="TableName">The name of the table to query.</param>
+        /// <param name="Columns">The columns to select.</param>
+        /// <param name="OrderByColumns">The columns to order the results by.</param>
+        public record QueryDataParameters(
+            string TableName,
+            string[] Columns,
+            SqliteOrderByColumn[] OrderByColumns);
+
+        /// <summary>
+        /// Gets the SQL representation of the specified <see cref="SqliteOrderByColumn" />.
+        /// </summary>
+        /// <param name="columnt">The column to get the SQL representation for.</param>
+        /// <returns>The SQL representation of the column.</returns>
+        public static string GetSQL(SqliteOrderByColumn columnt)
+        {
+            var sb = new StringBuilder();
+            sb.Append(columnt.ColumnName);
+
+            if (columnt.Collation != SqliteCollation.NotSpecified)
+            {
+                sb.Append($" COLLATE {columnt.Collation.ToString().ToUpperInvariant()}");
+            }
+
+            if (columnt.SortDirection != SqliteSortDirection.Ascending)
+            {
+                sb.Append($" {columnt.SortDirection.ToString().ToUpperInvariant()}");
+            }
+
+            if (columnt.NullSortOrder != SqliteNullSortOrder.NotSpecified)
+            {
+                sb.Append($" NULLS {columnt.NullSortOrder.ToString().ToUpperInvariant()}");
+            }
+
+            return sb.ToString();
+        }
+
+        /// <summary>
+        /// Queries data from the specified SQLite table based on the provided parameters
+        /// and returns a <see cref="SqliteDataReader" />.
+        /// <br/>
+        /// More info about SELECT statement: <see href="https://www.sqlite.org/lang_select.html"/>
+        /// </summary>
+        /// <param name="connection">The SQLite connection.</param>
+        /// <param name="prm">The parameters for the query operation.</param>
+        /// <returns>A <see cref="SqliteDataReader" /> containing the query results.</returns>
+        public static SqliteDataReader QueryData(SqliteConnection connection, QueryDataParameters prm)
         {
             var command = connection.CreateCommand();
-            command.CommandText =
-            """
-SELECT Id, Name, Age
-FROM Persons
-WHERE Age >= $minAge;
+            var s =
+$"""
+SELECT {string.Join(", ", prm.Columns)}
+FROM {prm.TableName}
 """;
 
-            command.Parameters.AddWithValue("$minAge", 18);
+            if(prm.OrderByColumns.Length > 0)
+            {
+                string orderByColumns = string.Join(", ", prm.OrderByColumns
+                    .Select((col, index) => $"{GetSQL(col)}"));
 
-            using var reader = command.ExecuteReader();
+                s += $"ORDER BY {orderByColumns}";
+            }
+
+            command.CommandText = s;
+
+            var reader = command.ExecuteReader();
+            return reader;
         }
 
         private static void SampleQueryData(SqliteConnection connection)
         {
             using var command = connection.CreateCommand();
             command.CommandText =
-            """
+$"""
 SELECT Id, Name, Age
 FROM Persons
 ORDER BY Name;
@@ -326,7 +484,7 @@ CREATE TABLE Persons
     Name TEXT NOT NULL,
     Age INTEGER NOT NULL
 );
-
+        SqliteType
         */
     }
 }
