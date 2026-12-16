@@ -339,6 +339,46 @@ namespace Alternet.UI
         }
 
         /// <summary>
+        /// Gets whether the specified character is English char or dot.
+        /// </summary>
+        /// <param name="c">The character to check.</param>
+        /// <returns>True if the character is an English letter or a dot; otherwise, false.</returns>
+        public static bool IsEnglishCharOrDot(char c)
+        {
+            return c == '.' || (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z');
+        }
+
+        /// <summary>
+        /// Gets whether the specified character is an English letter or a digit.
+        /// </summary>
+        /// <param name="c">The character to check.</param>
+        /// <returns>True if the character is an English letter or a digit; otherwise, false.</returns>
+        public static bool IsEnglishCharOrDigit(char c)
+        {
+            return IsEnglishChar(c) || IsDigit(c);
+        }
+
+        /// <summary>
+        /// Gets whether the specified character is a digit.
+        /// </summary>
+        /// <param name="c">The character to check.</param>
+        /// <returns>True if the character is a digit; otherwise, false.</returns>
+        public static bool IsDigit(char c)
+        {
+            return (c >= '0' && c <= '9');
+        }
+
+        /// <summary>
+        /// Gets whether the specified character is English char.
+        /// </summary>
+        /// <param name="c">The character to check.</param>
+        /// <returns>True if the character is an English letter; otherwise, false.</returns>
+        public static bool IsEnglishChar(char c)
+        {
+            return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z');
+        }
+
+        /// <summary>
         /// Replaces characters in the input span according to the provided character map.
         /// </summary>
         /// <param name="input">The input span to process.</param>
