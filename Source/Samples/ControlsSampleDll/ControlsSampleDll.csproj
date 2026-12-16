@@ -22,6 +22,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Content Include="Databases\northwind.sqlite">
+      <CopyToOutputDirectory>IfDifferent</CopyToOutputDirectory>
+    </Content>
+
     <Content Include="Edge\readme.txt">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>

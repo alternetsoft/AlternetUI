@@ -8,7 +8,45 @@ using Microsoft.Data.Sqlite;
 namespace Alternet.UI
 {
     /// <summary>
-    /// Represents a column to order by in a SQLite query, along with its sort direction, null sort order, and collation.
+    /// Represents the parameters for deleting a record from a SQLite table.
+    /// </summary>
+    /// <param name="TableName">The name of the table to delete the record from.</param>
+    /// <param name="WhereColumns">The columns to use in the WHERE clause.</param>
+    /// <param name="WhereValues">The values to use in the WHERE clause.</param>
+    public record SqliteDeleteRecordParameters(
+        string TableName,
+        string[] WhereColumns,
+        object?[] WhereValues);
+
+    /// <summary>
+    /// Represents the parameters for updating a record in a SQLite table.
+    /// </summary>
+    /// <param name="TableName">The name of the table.</param>
+    /// <param name="Columns">The columns to update.</param>
+    /// <param name="Values">The values to update the columns with.</param>
+    /// <param name="WhereColumns">The columns to use in the WHERE clause.</param>
+    /// <param name="WhereValues">The values to use in the WHERE clause.</param>
+    public record SqliteUpdateRecordParameters(
+        string TableName,
+        string[] Columns,
+        object?[] Values,
+        string[] WhereColumns,
+        object?[] WhereValues);
+
+    /// <summary>
+    /// Represents the parameters for inserting a record into a SQLite table.
+    /// </summary>
+    /// <param name="TableName">The name of the table.</param>
+    /// <param name="Columns">The columns to insert values into.</param>
+    /// <param name="Values">The values to insert into the columns.</param>
+    public record SqliteInsertRecordParameters(
+        string TableName,
+        string[] Columns,
+        object?[] Values);
+
+    /// <summary>
+    /// Represents a column to order by in a SQLite query, along with
+    /// its sort direction, null sort order, and collation.
     /// </summary>
     /// <param name="ColumnName">The name of the column.</param>
     /// <param name="SortDirection">The sort direction.</param>
@@ -76,7 +114,7 @@ namespace Alternet.UI
         /// Specifies case-insensitive collation, which compares text without regard to case.
         /// </summary>
         NoCase,
-        
+
         /// <summary>
         /// Specifies collation that ignores trailing spaces when comparing text.
         /// </summary>
@@ -88,15 +126,20 @@ namespace Alternet.UI
     /// <br/>
     /// Sqlite docs: <see href="https://www.sqlite.org/docs.html"/>.
     /// </summary>
-    public static class SqliteUtils
+    public partial class SqliteHelper
     {
+        /// <summary>
+        /// Gets the singleton instance of the <see cref="SqliteHelper" /> class.
+        /// </summary>
+        public static SqliteHelper Instance { get; set; } = new SqliteHelper();
+
         /// <summary>
         /// Gets the connection string for the specified SQLite database path.
         /// </summary>
         /// <param name="databasePath">The path to the SQLite database file.</param>
         /// <param name="mode">The SQLite open mode.</param>
         /// <returns>The connection string.</returns>
-        public static string GetConnectionString(
+        public virtual string GetConnectionString(
             string? databasePath,
             SqliteOpenMode mode = SqliteOpenMode.ReadWriteCreate)
         {
@@ -111,7 +154,7 @@ namespace Alternet.UI
         /// <param name="databasePath">The path to the SQLite database file.</param>
         /// <param name="mode">The SQLite open mode.</param>
         /// <returns>A new <see cref="SqliteConnectionStringBuilder" /> instance.</returns>
-        public static SqliteConnectionStringBuilder CreateConnectionStringBuilder(
+        public virtual SqliteConnectionStringBuilder CreateConnectionStringBuilder(
             string? databasePath,
             SqliteOpenMode mode = SqliteOpenMode.ReadWriteCreate)
         {
@@ -134,7 +177,7 @@ namespace Alternet.UI
         /// </summary>
         /// <param name="cacheMode">The SQLite cache mode.</param>
         /// <returns>A new <see cref="SqliteConnection" /> instance.</returns>
-        public static SqliteConnection CreateMemoryConnection(SqliteCacheMode cacheMode = SqliteCacheMode.Default)
+        public virtual SqliteConnection CreateMemoryConnection(SqliteCacheMode cacheMode = SqliteCacheMode.Default)
         {
             var builder = new SqliteConnectionStringBuilder
             {
@@ -151,7 +194,7 @@ namespace Alternet.UI
         /// <param name="databasePath">The path to the SQLite database file.</param>
         /// <param name="mode">The SQLite open mode.</param>
         /// <returns>A new <see cref="SqliteConnection" /> instance.</returns>
-        public static SqliteConnection CreateConnection(
+        public virtual SqliteConnection CreateConnection(
             string? databasePath,
             SqliteOpenMode mode = SqliteOpenMode.ReadWriteCreate)
         {
@@ -165,7 +208,7 @@ namespace Alternet.UI
         /// <param name="connection">The SQLite connection.</param>
         /// <param name="includeInternalTables">Whether to include internal SQLite tables.</param>
         /// <returns>An enumerable of table names.</returns>
-        public static IEnumerable<string> GetTableNames(
+        public virtual IEnumerable<string> GetTableNames(
             SqliteConnection connection,
             bool includeInternalTables = false)
         {
@@ -194,28 +237,21 @@ ORDER BY name;
         /// <param name="prefix">The prefix to use for the parameter name. Optional. Default is "$".</param>
         /// <returns>The parameter name.</returns>
         /// <exception cref="ArgumentException">Thrown when the column name is null or empty.</exception>
-        public static string ColumnNameToParameterName(string columnName, string prefix = "$")
+        public virtual string ColumnNameToParameterName(string columnName, string prefix = "$")
         {
             if (string.IsNullOrEmpty(columnName))
                 throw new ArgumentException("Column name cannot be null or empty.", nameof(columnName));
-            var parameterName = columnName.Replace(" ", "_").Replace("-", "_");
-            return $"{prefix}{parameterName}";
-        }
+            var parameterName = columnName.Trim('"').Replace(" ", "_").Replace("-", "_");
 
-        /// <summary>
-        /// Represents the parameters for updating a record in a SQLite table.
-        /// </summary>
-        /// <param name="TableName">The name of the table.</param>
-        /// <param name="Columns">The columns to update.</param>
-        /// <param name="Values">The values to update the columns with.</param>
-        /// <param name="WhereColumns">The columns to use in the WHERE clause.</param>
-        /// <param name="WhereValues">The values to use in the WHERE clause.</param>
-        public record UpdateRecordParameters(
-            string TableName,
-            string[] Columns,
-            object?[] Values,
-            string[] WhereColumns,
-            object?[] WhereValues);
+            if (StringUtils.IsIdentifier(parameterName))
+            {
+                return $"{prefix}{parameterName}";
+            }
+            else
+            {
+                return $"{prefix}p" + Convert.ToHexString(System.Text.Encoding.UTF8.GetBytes(columnName));
+            }
+        }
 
         /// <summary>
         /// Adds parameters with values to the specified <see cref="SqliteParameterCollection" />.
@@ -223,7 +259,7 @@ ORDER BY name;
         /// <param name="parameters">The parameter collection to add the parameters to.</param>
         /// <param name="columns">The columns to use as parameter names.</param>
         /// <param name="values">The values to assign to the parameters.</param>
-        public static void AddWithValue(
+        public virtual void AddWithValue(
             SqliteParameterCollection parameters,
             string[] columns,
             object?[] values)
@@ -236,24 +272,64 @@ ORDER BY name;
         }
 
         /// <summary>
+        /// Escapes a table name for use in a SQLite query by wrapping it in double quotes if necessary.
+        /// If the table name is already escaped or is a valid identifier, it will be returned as-is.
+        /// </summary>
+        /// <param name="tableName">The name of the table to escape.</param>
+        /// <returns>The escaped table name.</returns>
+        public virtual string EscapeTableName(string tableName)
+        {
+            return EscapeColumnName(tableName);
+        }
+
+        /// <summary>
+        /// Escapes a column name for use in a SQLite query by wrapping it in double quotes if necessary.
+        /// If the column name is already escaped or is a valid identifier, it will be returned as-is.
+        /// </summary>
+        /// <param name="columnName">The name of the column to escape.</param>
+        /// <returns>The escaped column name.</returns>
+        /// <exception cref="ArgumentException">Thrown if the column name is null or empty.</exception>
+        public virtual string EscapeColumnName(string columnName)
+        {
+            if (string.IsNullOrEmpty(columnName))
+                throw new ArgumentException("Column name cannot be null or empty.", nameof(columnName));
+
+            if (columnName.StartsWith("\"") && columnName.EndsWith("\""))
+            {
+                return columnName;
+            }
+
+            if (StringUtils.IsIdentifier(columnName))
+            {
+                return columnName;
+            }
+
+            // Escape double quotes in the column name
+            var escapedColumnName = columnName.Replace("\"", "\"\"");
+
+            // Wrap the column name in double quotes
+            return $"\"{escapedColumnName}\"";
+        }
+
+        /// <summary>
         /// Updates a record in the specified SQLite table.
         /// </summary>
         /// <param name="connection">The SQLite connection.</param>
         /// <param name="prm">The parameters for the update operation.</param>
         /// <returns>The number of rows affected.</returns>
-        public static int UpdateRecord(
+        public virtual int UpdateRecord(
             SqliteConnection connection,
-            UpdateRecordParameters prm)
+            SqliteUpdateRecordParameters prm)
         {
             string setClause = string.Join(", ", prm.Columns
-                .Select((col, index) => $"{col} = {ColumnNameToParameterName(col)}"));
+                .Select((col, index) => $"{EscapeColumnName(col)} = {ColumnNameToParameterName(col)}"));
             string whereClause = string.Join(" AND ", prm.WhereColumns
-                .Select((col, index) => $"{col} = {ColumnNameToParameterName(col)}"));
+                .Select((col, index) => $"{EscapeColumnName(col)} = {ColumnNameToParameterName(col)}"));
 
             using var command = connection.CreateCommand();
             command.CommandText =
 $"""
-UPDATE {prm.TableName}
+UPDATE {EscapeTableName(prm.TableName)}
 SET
     {setClause}
 WHERE
@@ -268,31 +344,20 @@ WHERE
         }
 
         /// <summary>
-        /// Represents the parameters for deleting a record from a SQLite table.
-        /// </summary>
-        /// <param name="TableName">The name of the table to delete the record from.</param>
-        /// <param name="WhereColumns">The columns to use in the WHERE clause.</param>
-        /// <param name="WhereValues">The values to use in the WHERE clause.</param>
-        public record DeleteRecordParameters(
-            string TableName,
-            string[] WhereColumns,
-            object?[] WhereValues);
-
-        /// <summary>
         /// Deletes a record from the specified SQLite table based on the provided parameters.
         /// </summary>
         /// <param name="connection">The SQLite connection.</param>
         /// <param name="prm">The parameters for the delete operation.</param>
         /// <returns>The number of rows affected.</returns>
-        public static int DeleteRecord(SqliteConnection connection, DeleteRecordParameters prm)
+        public virtual int DeleteRecord(SqliteConnection connection, SqliteDeleteRecordParameters prm)
         {
             string whereClause = string.Join(" AND ", prm.WhereColumns
-                .Select((col, index) => $"{col} = {ColumnNameToParameterName(col)}"));
+                .Select((col, index) => $"{EscapeColumnName(col)} = {ColumnNameToParameterName(col)}"));
 
             using var command = connection.CreateCommand();
             command.CommandText =
 $"""
-DELETE FROM {prm.TableName}
+DELETE FROM {EscapeTableName(prm.TableName)}
 WHERE {whereClause};
 """;
 
@@ -303,15 +368,15 @@ WHERE {whereClause};
         }
 
         /// <summary>
-        /// Represents the parameters for inserting a record into a SQLite table.
+        /// Gets a comma-separated list of escaped column names for use in a SQLite query.
         /// </summary>
-        /// <param name="TableName">The name of the table.</param>
-        /// <param name="Columns">The columns to insert values into.</param>
-        /// <param name="Values">The values to insert into the columns.</param>
-        public record InsertRecordParameters(
-            string TableName,
-            string[] Columns,
-            object?[] Values);
+        /// <param name="columns">The columns to escape.</param>
+        /// <returns>A comma-separated list of escaped column names.</returns>
+        public virtual string GetEscapedColumnList(string[] columns)
+        {
+            var columnList = string.Join(", ", columns.Select((col, index) => $"{EscapeColumnName(col)}"));
+            return columnList;
+        }
 
         /// <summary>
         /// Inserts a record into the specified SQLite table and returns the last inserted row ID.
@@ -319,16 +384,18 @@ WHERE {whereClause};
         /// <param name="connection">The SQLite connection.</param>
         /// <param name="prm">The parameters for the insert operation.</param>
         /// <returns>The last inserted row ID.</returns>
-        public static long? InsertRecordAndGetId(SqliteConnection connection, InsertRecordParameters prm)
+        public virtual long? InsertRecordAndGetId(SqliteConnection connection, SqliteInsertRecordParameters prm)
         {
             string valuesClause = string.Join(", ", prm.Columns
                 .Select((col, index) => $"{ColumnNameToParameterName(col)}"));
 
             using var command = connection.CreateCommand();
 
+            var columnList = GetEscapedColumnList(prm.Columns);
+
             command.CommandText =
 $"""
-INSERT INTO {prm.TableName} ({string.Join(", ", prm.Columns)})
+INSERT INTO {EscapeTableName(prm.TableName)} ({columnList})
 VALUES ({valuesClause});
 SELECT last_insert_rowid();
 """;
@@ -344,16 +411,18 @@ SELECT last_insert_rowid();
         /// <param name="connection">The SQLite connection.</param>
         /// <param name="prm">The parameters for the insert operation.</param>
         /// <returns>The number of rows affected.</returns>
-        public static int InsertRecord(SqliteConnection connection, InsertRecordParameters prm)
+        public virtual int InsertRecord(SqliteConnection connection, SqliteInsertRecordParameters prm)
         {
             string valuesClause = string.Join(", ", prm.Columns
                 .Select((col, index) => $"{ColumnNameToParameterName(col)}"));
 
             using var command = connection.CreateCommand();
 
+            var columnList = GetEscapedColumnList(prm.Columns);
+
             command.CommandText =
 $"""
-INSERT INTO {prm.TableName} ({string.Join(", ", prm.Columns)})
+INSERT INTO {EscapeTableName(prm.TableName)} ({columnList})
 VALUES ({valuesClause});
 """;
             AddWithValue(command.Parameters, prm.Columns, prm.Values);
@@ -368,20 +437,24 @@ VALUES ({valuesClause});
         /// <param name="TableName">The name of the table to query.</param>
         /// <param name="Columns">The columns to select.</param>
         /// <param name="OrderByColumns">The columns to order the results by.</param>
+        /// <param name="Limit">The maximum number of rows to return.</param>
+        /// <param name="Offset">The number of rows to skip before starting to return rows.</param>
         public record QueryDataParameters(
             string TableName,
             string[] Columns,
-            SqliteOrderByColumn[] OrderByColumns);
+            SqliteOrderByColumn[] OrderByColumns,
+            int? Limit,
+            int? Offset);
 
         /// <summary>
         /// Gets the SQL representation of the specified <see cref="SqliteOrderByColumn" />.
         /// </summary>
         /// <param name="columnt">The column to get the SQL representation for.</param>
         /// <returns>The SQL representation of the column.</returns>
-        public static string GetSQL(SqliteOrderByColumn columnt)
+        public virtual string GetSQL(SqliteOrderByColumn columnt)
         {
             var sb = new StringBuilder();
-            sb.Append(columnt.ColumnName);
+            sb.Append(EscapeColumnName(columnt.ColumnName));
 
             if (columnt.Collation != SqliteCollation.NotSpecified)
             {
@@ -410,50 +483,54 @@ VALUES ({valuesClause});
         /// <param name="connection">The SQLite connection.</param>
         /// <param name="prm">The parameters for the query operation.</param>
         /// <returns>A <see cref="SqliteDataReader" /> containing the query results.</returns>
-        public static SqliteDataReader QueryData(SqliteConnection connection, QueryDataParameters prm)
+        public virtual SqliteDataReader QueryData(SqliteConnection connection, QueryDataParameters prm)
         {
             var command = connection.CreateCommand();
-            var s =
-$"""
-SELECT {string.Join(", ", prm.Columns)}
-FROM {prm.TableName}
-""";
 
-            if(prm.OrderByColumns.Length > 0)
+            var s = new StringBuilder();
+
+            s.Append(
+$"""
+SELECT {GetEscapedColumnList(prm.Columns)}
+FROM {EscapeTableName(prm.TableName)}
+""");
+
+            if (prm.OrderByColumns.Length > 0)
             {
                 string orderByColumns = string.Join(", ", prm.OrderByColumns
                     .Select((col, index) => $"{GetSQL(col)}"));
 
-                s += $"ORDER BY {orderByColumns}";
+                s.AppendLine($"ORDER BY {orderByColumns}");
             }
 
-            command.CommandText = s;
+            if (prm.Limit.HasValue)
+            {
+                s.AppendLine($" LIMIT {prm.Limit.Value}");
+            }
+
+            if (prm.Offset.HasValue)
+            {
+                s.AppendLine($" OFFSET {prm.Offset.Value}");
+            }
+
+            command.CommandText = s.ToString();
 
             var reader = command.ExecuteReader();
             return reader;
         }
 
-        private static void SampleQueryData(SqliteConnection connection)
+        /*
+        using var reader = command.ExecuteReader();
+
+        while (reader.Read())
         {
-            using var command = connection.CreateCommand();
-            command.CommandText =
-$"""
-SELECT Id, Name, Age
-FROM Persons
-ORDER BY Name;
-""";
+            var id = reader.GetInt64(0);
+            var name = reader.GetString(1);
+            var age = reader.IsDBNull(2) ? (int?)null : reader.GetInt32(2);
 
-            using var reader = command.ExecuteReader();
-
-            while (reader.Read())
-            {
-                var id = reader.GetInt64(0);
-                var name = reader.GetString(1);
-                var age = reader.IsDBNull(2) ? (int?)null : reader.GetInt32(2);
-
-                Console.WriteLine($"{id}: {name}, {age}");
-            }
+            Console.WriteLine($"{id}: {name}, {age}");
         }
+        */
 
         private static void SampleCreateTable(SqliteConnection connection)
         {

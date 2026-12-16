@@ -184,7 +184,7 @@ namespace Alternet.UI
                 return true;
                 /*return StringUtils.HasOnlyValidChars(
                     typeNameToCheck,
-                    StringUtils.IsEnglishCharOrDot);*/
+                    CharUtils.IsEnglishCharOrDot);*/
             }
 
             /*string? ChangeAliasedType(Type? type)
