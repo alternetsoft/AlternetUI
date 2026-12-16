@@ -270,13 +270,39 @@ namespace Alternet.UI
         }
 
         /// <summary>
-        /// Gets whether the specified character is English char or dot.
+        /// Gets whether the specified string is a valid identifier.
+        /// Identifier must start with an English letter or underscore and can contain only English letters,
+        /// digits, or underscores.
         /// </summary>
-        /// <param name="c"></param>
-        /// <returns></returns>
-        public static bool IsEnglishCharOrDot(char c)
+        /// <param name="s">The string to check.</param>
+        /// <returns>True if the string is a valid identifier; otherwise, false.</returns>
+        public static bool IsIdentifier(string? s)
         {
-            return c == '.' || (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z');
+            if (string.IsNullOrEmpty(s))
+                return false;
+            
+            if (!CharUtils.IsEnglishChar(s[0]) && s[0] != '_')
+                return false;
+            
+            for (int i = 1; i < s.Length; i++)
+            {
+                if (!CharUtils.IsEnglishCharOrDigit(s[i]) && s[i] != '_')
+                    return false;
+            }
+
+            return true;
+        }
+
+        /// <summary>
+        /// Gets whether the first character of the specified string is an English letter.
+        /// </summary>
+        /// <param name="s">The string to check.</param>
+        /// <returns>True if the first character is an English letter; otherwise, false.</returns>
+        public static bool IsFirstEnglishChar(string s)
+        {
+            if (string.IsNullOrEmpty(s))
+                return false;
+            return CharUtils.IsEnglishChar(s[0]);
         }
 
         /// <summary>
