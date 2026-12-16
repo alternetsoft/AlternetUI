@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using System.Text;
 
 namespace Alternet.UI
@@ -236,6 +237,7 @@ namespace Alternet.UI
         /// <param name="map">The character map array.</param>
         /// <param name="from">The character to be replaced.</param>
         /// <param name="to">The character to replace with.</param>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void SetCharMapping(char[] map, char from, char to)
         {
             map[from] = to;
@@ -343,9 +345,10 @@ namespace Alternet.UI
         /// </summary>
         /// <param name="c">The character to check.</param>
         /// <returns>True if the character is an English letter or a dot; otherwise, false.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static bool IsEnglishCharOrDot(char c)
         {
-            return c == '.' || (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z');
+            return c == '.' || IsEnglishChar(c);
         }
 
         /// <summary>
@@ -353,9 +356,10 @@ namespace Alternet.UI
         /// </summary>
         /// <param name="c">The character to check.</param>
         /// <returns>True if the character is an English letter or a digit; otherwise, false.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static bool IsEnglishCharOrDigit(char c)
         {
-            return IsEnglishChar(c) || IsDigit(c);
+            return IsDigit(c) || IsEnglishChar(c);
         }
 
         /// <summary>
@@ -363,6 +367,7 @@ namespace Alternet.UI
         /// </summary>
         /// <param name="c">The character to check.</param>
         /// <returns>True if the character is a digit; otherwise, false.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static bool IsDigit(char c)
         {
             return (c >= '0' && c <= '9');
