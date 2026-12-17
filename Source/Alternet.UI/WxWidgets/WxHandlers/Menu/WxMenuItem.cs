@@ -36,10 +36,10 @@ namespace Alternet.UI
             if (isSeparator)
                 itemType = MenuItemType.Separator;
             else
-            if (isChecked)
-            {
-                itemType = MenuItemType.Check;
-            }
+                if (isChecked)
+                {
+                    itemType = MenuItemType.Check;
+                }
 
             Handle = NativeUtils.Invoke(
                 item.UniqueId.ToString(),
@@ -63,7 +63,7 @@ namespace Alternet.UI
             if (!item.Enabled)
                 Enabled = item.Enabled;
 
-            if(item.ShortcutInfo is not null)
+            if (item.ShortcutInfo is not null || item.ShortcutKeyDisplayString is not null)
                 SetTextAndShortcut(item);
 
             if (isChecked)
@@ -169,16 +169,16 @@ namespace Alternet.UI
         {
             string? rightText = null;
 
-            if (item.ShortcutInfo is not null)
+            if (item.ShortcutInfo is not null || item.ShortcutKeyDisplayString is not null)
             {
                 ShortcutInfo.FormatOptions options = new()
                 {
                     ForUser = true,
                 };
 
-                rightText = item.ShortcutInfo.ToString(options);
+                rightText = item.ShortcutKeyDisplayString ?? item.ShortcutInfo?.ToString(options);
 
-                var key = item.ShortcutInfo.GetFirstPlatformSpecificKey();
+                var key = item.ShortcutInfo?.GetFirstPlatformSpecificKey();
                 if (key is not null)
                     SetShortcut(key.Key, key.Modifiers);
                 else

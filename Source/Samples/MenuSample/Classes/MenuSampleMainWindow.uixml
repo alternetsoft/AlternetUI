@@ -15,7 +15,7 @@
     <MainMenu Name="mainMenu">
       <MenuItem Text="_File" IsTextLocalized="true" Name="fileMenu">
         <MenuItem Text="_Open..." Name="openMenuItem" IsTextLocalized="true"
-                  Click="OpenMenuItem_Click" Shortcut="Ctrl+O" />
+                  Click="OpenMenuItem_Click" Shortcut="Ctrl+O" ShortcutKeyDisplayString="[Ctrl+O]"/>
         <MenuItem Text="_Save..." Name="saveMenuItem"
                   Shortcut="Ctrl+S" IsTextLocalized="true"/>
         <MenuItem Text="_Save Enabled" Name="saveEnabledMenuItem" IsTextLocalized="true"

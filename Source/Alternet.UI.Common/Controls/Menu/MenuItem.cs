@@ -42,6 +42,7 @@ namespace Alternet.UI
         private ContextMenu? itemsMenu;
         private TreeViewItem? treeViewItem;
         private ControlColorMode? colorMode;
+        private string? shortcutKeyDisplayString;
 
         static MenuItem()
         {
@@ -358,6 +359,27 @@ namespace Alternet.UI
                     if (shortcutInfo == value)
                         return;
                     shortcutInfo = value;
+                    RaiseShortcutChanged();
+                });
+            }
+        }
+
+        /// <summary>
+        /// Gets or sets a value indicating the display string for the associated shortcut key.
+        /// If this property is set to <see langword="null"/>, the display string will be automatically
+        /// generated based on the <see cref="Shortcut"/> property. If this property is set to a non-null value,
+        /// it will override the automatically generated display string.
+        /// </summary>
+        public virtual string? ShortcutKeyDisplayString
+        {
+            get => shortcutKeyDisplayString;
+            set
+            {
+                Invoke(() =>
+                {
+                    if (shortcutKeyDisplayString == value)
+                        return;
+                    shortcutKeyDisplayString = value;
                     RaiseShortcutChanged();
                 });
             }

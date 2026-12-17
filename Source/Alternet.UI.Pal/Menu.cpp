@@ -328,17 +328,26 @@ namespace Alternet::UI
     {
         auto item = (wxAlternetMenuItem*)handle;
         auto text = CoerceMenuText(wxStr(value));
+        auto rightText = wxStr(rightValue);
 
-        auto accel = item->GetAccel();
-
-        if (accel == nullptr)
+        if (rightText == wxEmptyString)
         {
-            item->SetItemLabel(text);
+            auto accel = item->GetAccel();
+
+            if (accel == nullptr)
+            {
+                item->SetItemLabel(text);
+            }
+            else
+            {
+                auto rVal = accel->ToRawString();
+                auto labelText = text + "\t" + rVal;
+                item->SetItemLabel(labelText);
+            }
         }
         else
         {
-			auto rVal = accel->ToRawString();
-            auto labelText = text + "\t" + rVal;
+            auto labelText = text + "\t" + rightText;
             item->SetItemLabel(labelText);
         }
     }
