@@ -21,6 +21,11 @@ namespace Alternet.UI
         event EventHandler<BaseEventArgs<MenuChangeKind>>? Changed;
 
         /// <summary>
+        /// Gets the display string for the shortcut key associated with the menu item.
+        /// </summary>
+        string? ShortcutKeyDisplayString { get; }
+
+        /// <summary>
         /// Gets the shortcut key gesture associated with the menu item.
         /// </summary>
         KeyGesture? Shortcut { get; }

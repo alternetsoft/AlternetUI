@@ -68,6 +68,7 @@ namespace Alternet.UI
         private ThemedColor? keyGestureTextColor = DefaultKeyGestureColor;
         private ThemedColor? rightSideTextColor;
         private ThemedColor? svgColor;
+        private string? shortcutKeyDisplayString;
 
         static SpeedButton()
         {
@@ -509,7 +510,7 @@ namespace Alternet.UI
                 if (keyGestureTextColor == value)
                     return;
                 keyGestureTextColor = value;
-                if(RightSideElement == RightSideElementKind.KeyGesture
+                if (RightSideElement == RightSideElementKind.KeyGesture
                     || RightSideElement == RightSideElementKind.KeyGestureFormatted)
                     Invalidate();
             }
@@ -949,6 +950,27 @@ namespace Alternet.UI
                     return;
                 shortcut = value;
                 UpdateToolTip();
+            }
+        }
+
+        /// <summary>
+        /// Gets or sets a value indicating the display string for the associated shortcut key.
+        /// If this property is set to <see langword="null"/>, the display string will be automatically
+        /// generated based on the <see cref="Shortcut"/> property. If this property is set to a non-null value,
+        /// it will override the automatically generated display string.
+        /// </summary>
+        public virtual string? ShortcutKeyDisplayString
+        {
+            get => shortcutKeyDisplayString;
+            set
+            {
+                Invoke(() =>
+                {
+                    if (shortcutKeyDisplayString == value)
+                        return;
+                    shortcutKeyDisplayString = value;
+                    UpdateToolTip();
+                });
             }
         }
 
@@ -1558,6 +1580,17 @@ namespace Alternet.UI
         /// returns <see langword="null"/>.</returns>
         public virtual string? GetShortcutText(bool useTemplate, bool forUser = true)
         {
+            if (ShortcutKeyDisplayString is not null)
+            {
+                if (useTemplate)
+                {
+                    var template = GetTemplate();
+                    return string.Format(template, ShortcutKeyDisplayString);
+                }
+
+                return ShortcutKeyDisplayString;
+            }
+
             if (shortcut is null)
                 return null;
 
@@ -1565,8 +1598,13 @@ namespace Alternet.UI
             {
                 UseTemplate = useTemplate,
                 ForUser = forUser,
-                Template = ShortcutToolTipTemplate ?? DefaultShortcutToolTipTemplate,
+                Template = GetTemplate(),
             };
+
+            string GetTemplate()
+            {
+                return ShortcutToolTipTemplate ?? DefaultShortcutToolTipTemplate;
+            }
 
             var result = shortcut.ToString(options);
             return result;
@@ -1943,7 +1981,7 @@ namespace Alternet.UI
                 SetContentHorizontalAlignment(HorizontalAlignment.Left);
                 Label.HorizontalAlignment = HorizontalAlignment.Fill;
 
-                if (Shortcut is not null)
+                if (Shortcut is not null || ShortcutKeyDisplayString is not null)
                 {
                     if (IgnoreMenuItemShortcuts)
                         RightSideElement = SpeedButton.RightSideElementKind.None;
@@ -2036,6 +2074,7 @@ namespace Alternet.UI
             Visible = menuItem.Visible;
             Enabled = menuItem.Enabled;
             Shortcut = menuItem.Shortcut;
+            ShortcutKeyDisplayString = menuItem.ShortcutKeyDisplayString;
 
             var isBold = menuItem.CustomAttr["IsBold"];
             if (isBold is bool b)
@@ -2379,7 +2418,7 @@ namespace Alternet.UI
             {
                 Graphics.DrawLabelParamsOverrides overrides = new();
 
-                if(Enabled)
+                if (Enabled)
                     overrides.ForegroundColor = rightSide.Value.ForeColor;
 
                 overrides.Text = s;

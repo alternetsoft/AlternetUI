@@ -1332,6 +1332,7 @@ namespace Alternet.UI
             SvgImage = source.SvgImage;
             SvgImageSize = source.SvgImageSize;
             Shortcut = source.Shortcut;
+            ShortcutKeyDisplayString = source.ShortcutKeyDisplayString;
             IsShortcutEnabled = source.IsShortcutEnabled;
             Role = source.Role;
             Checked = source.Checked;
