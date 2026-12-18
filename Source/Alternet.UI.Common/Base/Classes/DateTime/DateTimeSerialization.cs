@@ -33,7 +33,7 @@ namespace Alternet.UI
         /// the default instance of <see cref="IDateTimeSerialization"/>.
         /// </summary>
         [Conditional("DEBUG")]
-        public static void TestDateTimeSerialization()
+        internal static void DoTestDateTimeSerialization()
         {
             var d = DateTime.Now;
 

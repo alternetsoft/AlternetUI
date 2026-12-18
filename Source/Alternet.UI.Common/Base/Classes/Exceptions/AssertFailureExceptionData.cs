@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Text;
 
 namespace Alternet.UI
@@ -34,7 +35,8 @@ namespace Alternet.UI
         /// </summary>
         public string? Condition { get; set; }
 
-        internal static void TestSerialize()
+        [Conditional("DEBUG")]
+        internal static void DoTestSerialize()
         {
             AssertFailureExceptionData e = new()
             {

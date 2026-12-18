@@ -15,7 +15,7 @@ namespace Alternet.UI.Tests
     /// <summary>
     /// Contains different test methods. This is for internal use only.
     /// </summary>
-    public static class Tests
+    internal static class Tests
     {
         internal static string LoremIpsumVerySmall = "I see a sky with clouds.";
 
@@ -46,7 +46,7 @@ StringUtils.DoubleNewLine +
         /// Test method for the internal purposes.
         /// </summary>
         [Conditional("DEBUG")]
-        public static void TestWindowWithMessageAndButton()
+        internal static void DoTestWindowWithMessageAndButton()
         {
             WindowWithMessageAndButton.ShowDialog("This is title", LoremIpsum,
                 (d) =>
@@ -58,7 +58,7 @@ StringUtils.DoubleNewLine +
         /// Test method for the internal purposes.
         /// </summary>
         [Conditional("DEBUG")]
-        public static void TestInvalidControlParent()
+        internal static void DoTestInvalidControlParent()
         {
             GenericControl genericControl = new();
             Control control = new();
@@ -69,7 +69,7 @@ StringUtils.DoubleNewLine +
         /// Test method for the internal purposes.
         /// </summary>
         [Conditional("DEBUG")]
-        public static void TestCursors()
+        internal static void DoTestCursors()
         {
             App.LogNameValue("GetCursorBaseSize", MswUtils.GetCursorBaseSize());
             App.LogNameValue("Path to arrow cursor", MswUtils.GetCursorPath(CursorType.Arrow));
@@ -79,7 +79,7 @@ StringUtils.DoubleNewLine +
         /// Test method for the internal purposes.
         /// </summary>
         [Conditional("DEBUG")]
-        public static void TestDpiAwareness()
+        internal static void DoTestDpiAwareness()
         {
             MswUtils.LogCurrentAwareness();
         }
@@ -88,7 +88,7 @@ StringUtils.DoubleNewLine +
         /// Test method for the internal purposes.
         /// </summary>
         [Conditional("DEBUG")]
-        public static void TestWindowFrameMetrics()
+        internal static void DoTestWindowFrameMetrics()
         {
             Window.FrameMetrics.Log();
         }
@@ -97,7 +97,7 @@ StringUtils.DoubleNewLine +
         /// Test method for the internal purposes.
         /// </summary>
         [Conditional("DEBUG")]
-        public static void TestIcon()
+        internal static void DoTestIcon()
         {
             var icon = KnownIcons.Default;
 
@@ -123,7 +123,7 @@ StringUtils.DoubleNewLine +
         /// Test method for the internal purposes.
         /// </summary>
         [Conditional("DEBUG")]
-        public static void TestSvgImageSet()
+        internal static void DoTestSvgImageSet()
         {
             var svgImage = KnownColorSvgImages.ImgError;
             var imageSet1 = svgImage.ToSvgImageSet(16);
@@ -140,7 +140,7 @@ StringUtils.DoubleNewLine +
         /// Test method for the internal purposes.
         /// </summary>
         [Conditional("DEBUG")]
-        public static void TestDataUrl()
+        internal static void DoTestDataUrl()
         {
             var dataUrl = ResourceLoader.DataUrlFromResource(KnownIcons.UrlDefault);
             var stream = ResourceLoader.StreamFromUrlOrDefault(dataUrl);
@@ -157,7 +157,7 @@ StringUtils.DoubleNewLine +
         /// Test method for the internal purposes.
         /// </summary>
         [Conditional("DEBUG")]
-        public static void TestIconLoading()
+        internal static void DoTestIconLoading()
         {
             using var stream = KnownIcons.GetDefaultIconStream();
             if (stream == null)
@@ -195,7 +195,7 @@ StringUtils.DoubleNewLine +
         /// Test method for the internal purposes.
         /// </summary>
         [Conditional("DEBUG")]
-        public static void TestRichToolTipImage()
+        internal static void DoTestRichToolTipImage()
         {
             TemplateControls.RichToolTipTemplate template = new();
             RichToolTipParams data = new();
@@ -210,7 +210,7 @@ StringUtils.DoubleNewLine +
         /// Test method for the internal purposes.
         /// </summary>
         [Conditional("DEBUG")]
-        public static void TestLogHoveredControl()
+        internal static void DoTestLogHoveredControl()
         {
             StaticControlEvents.HoveredChanged -= LogHoveredControl;
             StaticControlEvents.HoveredChanged += LogHoveredControl;
@@ -227,7 +227,7 @@ StringUtils.DoubleNewLine +
         /// Test method for the internal purposes.
         /// </summary>
         [Conditional("DEBUG")]
-        public static void TestTransformPoint()
+        internal static void DoTestTransformPoint()
         {
             TransformMatrix matrix = TransformMatrix.CreateTranslation(-50, 0);
             PointD point = new(50, 25);
@@ -240,7 +240,7 @@ StringUtils.DoubleNewLine +
         /// </summary>
         [Conditional("DEBUG")]
         [Browsable(false)]
-        public static void TestVariant2()
+        internal static void DoTestVariant2()
         {
             Random rnd = new();
             bool useRandom = false;
@@ -316,7 +316,7 @@ StringUtils.DoubleNewLine +
         /// </summary>
         [Conditional("DEBUG")]
         [Browsable(false)]
-        public static void TestVariant1()
+        internal static void DoTestVariant1()
         {
             byte a1 = 15;
             bool a2 = true;
@@ -377,7 +377,7 @@ StringUtils.DoubleNewLine +
         /// </summary>
         [Conditional("DEBUG")]
         [Browsable(false)]
-        public static void TestParseTextWithIndexAccel()
+        internal static void DoTestParseTextWithIndexAccel()
         {
             var s1 = "Text1 with underline [2]";
             var s2 = "Text2 with underline [-5]";
@@ -394,7 +394,7 @@ StringUtils.DoubleNewLine +
         /// </summary>
         [Conditional("DEBUG")]
         [Browsable(false)]
-        public static void TestEnumArray()
+        internal static void DoTestEnumArray()
         {
             EnumArray<VisualControlState, int> data = new();
 
@@ -409,7 +409,7 @@ StringUtils.DoubleNewLine +
         /// Test method for the internal purposes.
         /// </summary>
         [Conditional("DEBUG")]
-        public static void TestExceptionInBackgroundTask()
+        internal static void DoTestExceptionInBackgroundTask()
         {
             App.AddBackgroundAction(() =>
             {
@@ -421,7 +421,7 @@ StringUtils.DoubleNewLine +
         /// Test method for the internal purposes.
         /// </summary>
         [Conditional("DEBUG")]
-        public static void TestException()
+        internal static void DoTestException()
         {
             BaseObject.Post(() =>
             {
@@ -433,7 +433,7 @@ StringUtils.DoubleNewLine +
         /// Test method for the internal purposes.
         /// </summary>
         [Conditional("DEBUG")]
-        public static void TestMultipleExceptions()
+        internal static void DoTestMultipleExceptions()
         {
             for (int i = 0; i < 5; i++)
             {
@@ -450,7 +450,7 @@ StringUtils.DoubleNewLine +
         /// </summary>
         [Conditional("DEBUG")]
         [Browsable(false)]
-        public static void TestBitArray64()
+        internal static void DoTestBitArray64()
         {
             BitArray64 value = new();
             value[1] = true;
@@ -465,7 +465,7 @@ StringUtils.DoubleNewLine +
         /// </summary>
         [Conditional("DEBUG")]
         [Browsable(true)]
-        public static void TestLogListBoxItemWithChilds()
+        internal static void DoTestLogListBoxItemWithChilds()
         {
             TreeViewItem item = new("This is log item with children");
             item.Add(new("Child 1"));

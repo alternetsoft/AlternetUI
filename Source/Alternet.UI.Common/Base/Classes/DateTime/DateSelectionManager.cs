@@ -158,7 +158,7 @@ namespace Alternet.UI
         }
 
         [Conditional("DEBUG")]
-        internal static void TestSerialization()
+        internal static void DoTestSerialization()
         {
             var manager = new DateSelectionManager();
             manager.Select(new(2020, 1, 1));

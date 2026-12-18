@@ -335,7 +335,7 @@ namespace Alternet.UI
         }
 
         [Conditional("DEBUG")]
-        private static void TestOverflow()
+        private static void DoTestOverflow()
         {
 #pragma warning disable
             var id1 = new ObjectUniqueId();

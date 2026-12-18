@@ -266,7 +266,7 @@ namespace Alternet.UI
         /// This is internal method for testing purposes.
         /// </summary>
         [Conditional("DEBUG")]
-        public static void TestHashTableToClipboard()
+        internal static void DoTestHashTableToClipboard()
         {
             var sampleTable = new Hashtable
             {
@@ -288,7 +288,7 @@ namespace Alternet.UI
         /// This is internal method for testing purposes.
         /// </summary>
         [Conditional("DEBUG")]
-        public static void TestHashTableFromClipboard()
+        internal static void DoTestHashTableFromClipboard()
         {
 #pragma warning disable
             App.DoInsideBusyCursor(() =>

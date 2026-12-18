@@ -227,7 +227,7 @@ namespace Alternet.UI
 
             if (!App.IsMaui)
             {
-                Fn("> Show Test Actions Dialog", XControlUtils.ShowTestActionsDialog);
+                Fn("> Show Test Actions", XControlUtils.ShowTestActionsDialog);
             }
 
             Fn("File Preview Window", WindowFilePreview.ShowPreviewWindow);

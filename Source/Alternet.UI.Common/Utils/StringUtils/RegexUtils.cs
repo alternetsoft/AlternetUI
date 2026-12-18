@@ -17,19 +17,22 @@ namespace Alternet.UI
     {
         static RegexUtils()
         {
-            Test();
         }
 
         /// <summary>
-        /// Splits each input text line into segments based on bold tag formatting and returns the results as an array
+        /// Splits each input text line into segments based on bold tag
+        /// formatting and returns the results as an array
         /// of arrays.
         /// </summary>
         /// <remarks>Each segment in the result indicates whether it is bold or not, based on the presence
         /// of bold tags in the input lines. The order of the returned arrays matches the order of the input
         /// lines.</remarks>
-        /// <param name="lines">An array of strings representing the lines of text to process. May be null or empty.</param>
-        /// <returns>An array of arrays, where each inner array contains the segments of the corresponding input line with
-        /// associated font style information. Returns an empty array if the input is null or contains no lines.</returns>
+        /// <param name="lines">An array of strings representing the lines
+        /// of text to process. May be null or empty.</param>
+        /// <returns>An array of arrays, where each inner array contains
+        /// the segments of the corresponding input line with
+        /// associated font style information. Returns an empty array
+        /// if the input is null or contains no lines.</returns>
         public static TextAndFontStyle[][] GetTextLinesBoldTagSplitted(string[]? lines)
         {
             if (lines == null || lines.Length == 0)
@@ -116,7 +119,7 @@ namespace Alternet.UI
         }
 
         [Conditional("DEBUG")]
-        internal static void TestGetBoldTagSplitted()
+        internal static void DoTestGetBoldTagSplitted()
         {
             var s = "This is text with <b>bold</b> tag.";
 
@@ -127,11 +130,11 @@ namespace Alternet.UI
                     App.Log($"<{s}>");
                     LogUtils.LogEnumerable(result);
                 },
-                nameof(TestGetBoldTagSplitted));
+                nameof(DoTestGetBoldTagSplitted));
         }
 
         [Conditional("DEBUG")]
-        private static void Test()
+        private static void DoTest()
         {
         }
     }

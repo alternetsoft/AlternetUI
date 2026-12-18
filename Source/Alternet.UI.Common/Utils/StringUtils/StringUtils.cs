@@ -180,7 +180,6 @@ namespace Alternet.UI
 
         static StringUtils()
         {
-            Test();
         }
 
         /// <summary>

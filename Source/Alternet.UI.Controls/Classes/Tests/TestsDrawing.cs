@@ -16,7 +16,7 @@ namespace Alternet.UI
     /// </summary>
     /// <remarks>This class is intended for use in debugging scenarios and contains methods that are
     /// conditionally compiled based on the presence of the <c>DEBUG</c> compilation symbol.</remarks>
-    public static class TestsDrawing
+    internal static class TestsDrawing
     {
         /// <summary>
         /// Compares the <see cref="System.Drawing.KnownColor"/> enumeration with the
@@ -32,7 +32,7 @@ namespace Alternet.UI
         /// to debug output. If all members match, a success message is logged.
         /// Otherwise, the total number of mismatches is reported.</remarks>
         [Conditional("DEBUG")]
-        public static void TestCompareKnownColorEnums()
+        internal static void DoTestCompareKnownColorEnums()
         {
             var systemValues = Enum.GetValues<System.Drawing.KnownColor>();
 
@@ -73,7 +73,7 @@ namespace Alternet.UI
         /// The method ensures that all resources, including  the rendering context and device
         /// context, are properly released after rendering. This method is primarily intended for testing or
         /// demonstration purposes where rendering  output does not need to be displayed on screen.</remarks>
-        public static void TestRenderOffscreen()
+        internal static void DoTestRenderOffscreen()
         {
             if(!App.IsWindowsOS)
                 return;
@@ -96,7 +96,7 @@ namespace Alternet.UI
         /// <param name="saveToFile">The <c>saveToFile</c> parameter determines whether the rendered
         /// frame should be saved to a file.</param>
         [Conditional("DEBUG")]
-        public static void DrawSampleOnContext(GRContext context, bool saveToFile = false)
+        internal static void DrawSampleOnContext(GRContext context, bool saveToFile = false)
         {
             var info = new SKImageInfo(500, 500);
             using var surface = SKSurface.Create(context, true, info);

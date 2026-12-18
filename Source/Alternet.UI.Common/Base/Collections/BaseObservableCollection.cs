@@ -390,11 +390,11 @@ namespace Alternet.UI
         [Conditional("DEBUG")]
         private static void CallTests()
         {
-            TestSort();
+            DoTestSort();
         }
 
         [Conditional("DEBUG")]
-        private static void TestSort()
+        private static void DoTestSort()
         {
             var numbers = new List<int> { 5, 2, 8, 1, 3 };
             var collection = new BaseObservableCollection<int>(numbers);
