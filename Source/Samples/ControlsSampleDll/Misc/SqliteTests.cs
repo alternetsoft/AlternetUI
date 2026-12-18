@@ -44,6 +44,16 @@ namespace ControlsSample
                     if (tableName is not null)
                     {
                         App.Log($"Selected table: {tableName}");
+
+                        var prm = new SqliteQueryDataParameters
+                        {
+                            TableName = tableName,
+                            Limit = 50,
+                        };
+
+                        var reader = SqliteHelper.Instance.QueryData(NorthwindConnection.Value, prm);
+
+                        SqliteHelper.Instance.LogDataReader(reader);
                     }
                 }
             }

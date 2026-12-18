@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Linq;
 using System.Text;
 
@@ -7,6 +8,37 @@ using Microsoft.Data.Sqlite;
 
 namespace Alternet.UI
 {
+    /// <summary>
+    /// Represents the parameters for querying data from a SQLite table.
+    /// </summary>
+    public record SqliteQueryDataParameters
+    {
+        /// <summary>
+        /// Gets the name of the table to query.
+        /// </summary>
+        public required string TableName { get; set; }
+
+        /// <summary>
+        /// Gets the columns to select from the table. If null or empty, all columns will be selected.
+        /// </summary>
+        public string[]? Columns { get; set; }
+
+        /// <summary>
+        /// Gets the columns to order the results by. If null or empty, no ordering will be applied.
+        /// </summary>
+        public SqliteOrderByColumn[]? OrderByColumns { get; set; }
+
+        /// <summary>
+        /// Gets the maximum number of rows to return. If null, no limit will be applied.
+        /// </summary>
+        public int? Limit { get; set; }
+
+        /// <summary>
+        /// Gets the number of rows to skip before starting to return rows. If null, no offset will be applied.
+        /// </summary>
+        public int? Offset { get; set; }
+    }
+        
     /// <summary>
     /// Represents the parameters for deleting a record from a SQLite table.
     /// </summary>
@@ -254,6 +286,19 @@ ORDER BY name;
         }
 
         /// <summary>
+        /// Gets the row count of the specified table in the SQLite database.
+        /// </summary>
+        /// <param name="connection">The SQLite connection to use.</param>
+        /// <param name="tableName">The name of the table.</param>
+        /// <returns>The row count of the table, or null if the count could not be determined.</returns>
+        public virtual long? GetRowCount(SqliteConnection connection, string tableName)
+        {
+            using var command = connection.CreateCommand();
+            command.CommandText = $"SELECT COUNT(*) FROM {EscapeTableName(tableName)}";
+            return (long?)command.ExecuteScalar();
+        }
+
+        /// <summary>
         /// Adds parameters with values to the specified <see cref="SqliteParameterCollection" />.
         /// </summary>
         /// <param name="parameters">The parameter collection to add the parameters to.</param>
@@ -432,21 +477,6 @@ VALUES ({valuesClause});
         }
 
         /// <summary>
-        /// Represents the parameters for querying data from a SQLite table.
-        /// </summary>
-        /// <param name="TableName">The name of the table to query.</param>
-        /// <param name="Columns">The columns to select.</param>
-        /// <param name="OrderByColumns">The columns to order the results by.</param>
-        /// <param name="Limit">The maximum number of rows to return.</param>
-        /// <param name="Offset">The number of rows to skip before starting to return rows.</param>
-        public record QueryDataParameters(
-            string TableName,
-            string[] Columns,
-            SqliteOrderByColumn[] OrderByColumns,
-            int? Limit,
-            int? Offset);
-
-        /// <summary>
         /// Gets the SQL representation of the specified <see cref="SqliteOrderByColumn" />.
         /// </summary>
         /// <param name="columnt">The column to get the SQL representation for.</param>
@@ -475,6 +505,61 @@ VALUES ({valuesClause});
         }
 
         /// <summary>
+        /// Logs the data from the specified <see cref="IDataReader" /> to the console.
+        /// </summary>
+        /// <param name="reader">The data reader containing the data to log.</param>
+        /// <param name="maxRecords">The maximum number of records to log.</param>
+        /// <param name="logWriter">The log writer to use for logging.</param>
+        public virtual void LogDataReader(
+            IDataReader reader,
+            int maxRecords = 100,
+            IStructuredTextWriter? logWriter = null)
+        {
+            if (reader is null || maxRecords <= 0)
+                return;
+
+            var console = logWriter ?? LogWriter.Application;
+
+            int fieldCount = reader.FieldCount;
+
+            // Log column names.
+            var sb = new StringBuilder();
+
+            for (int i = 0; i < fieldCount; i++)
+            {
+                if (i > 0)
+                    sb.Append(" | ");
+
+                sb.Append(reader.GetName(i));
+            }
+
+            console.WriteLine(sb.ToString());
+
+            // Log records.
+            int count = 0;
+
+            while (count < maxRecords && reader.Read())
+            {
+                sb.Clear();
+
+                for (int i = 0; i < fieldCount; i++)
+                {
+                    if (i > 0)
+                        sb.Append(" | ");
+
+                    sb.Append(reader.IsDBNull(i)
+                        ? "NULL"
+                        : reader.GetValue(i)?.ToString());
+                }
+
+                console.WriteLine(sb.ToString());
+                count++;
+            }
+
+            console.WriteLine($"Records logged: {count}");
+        }
+
+        /// <summary>
         /// Queries data from the specified SQLite table based on the provided parameters
         /// and returns a <see cref="SqliteDataReader" />.
         /// <br/>
@@ -483,19 +568,21 @@ VALUES ({valuesClause});
         /// <param name="connection">The SQLite connection.</param>
         /// <param name="prm">The parameters for the query operation.</param>
         /// <returns>A <see cref="SqliteDataReader" /> containing the query results.</returns>
-        public virtual SqliteDataReader QueryData(SqliteConnection connection, QueryDataParameters prm)
+        public virtual SqliteDataReader QueryData(SqliteConnection connection, SqliteQueryDataParameters prm)
         {
             var command = connection.CreateCommand();
 
             var s = new StringBuilder();
 
+            var columnList = prm.Columns == null || prm.Columns.Length == 0 ? "*" : GetEscapedColumnList(prm.Columns);
+
             s.Append(
 $"""
-SELECT {GetEscapedColumnList(prm.Columns)}
+SELECT {columnList}
 FROM {EscapeTableName(prm.TableName)}
 """);
 
-            if (prm.OrderByColumns.Length > 0)
+            if (prm.OrderByColumns is not null && prm.OrderByColumns.Length > 0)
             {
                 string orderByColumns = string.Join(", ", prm.OrderByColumns
                     .Select((col, index) => $"{GetSQL(col)}"));
