@@ -684,14 +684,14 @@ namespace Alternet.UI
 
             void UpdateBackColor()
             {
-                MainPanel.BottomPanel.BackgroundColor = itemEditor.BackgroundColor;
-                MainPanel.RightPanel.BackgroundColor = itemEditor.BackgroundColor;
+                MainPanel.BottomPanel.BackgroundColor = itemEditor.RealBackgroundColor;
+                MainPanel.RightPanel.BackgroundColor = itemEditor.RealBackgroundColor;
             }
 
             void UpdateForeColor()
             {
-                MainPanel.BottomPanel.ForegroundColor = itemEditor.ForegroundColor;
-                MainPanel.RightPanel.ForegroundColor = itemEditor.ForegroundColor;
+                MainPanel.BottomPanel.ForegroundColor = itemEditor.RealForegroundColor;
+                MainPanel.RightPanel.ForegroundColor = itemEditor.RealForegroundColor;
             }
 
             itemEditor.ForeColorChanged += (s, e) =>
