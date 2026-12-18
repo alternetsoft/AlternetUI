@@ -7,6 +7,124 @@ using System.Text;
 namespace Alternet.UI
 {
     /// <summary>
+    /// Represents a delegate that retrieves the value of a field from an instance of an object.
+    /// </summary>
+    /// <param name="instance">The instance of the object from which to retrieve the field value.</param>
+    /// <returns>The value of the field.</returns>
+    public delegate object? InstanceFieldGetter(object instance);
+
+    /// <summary>
+    /// Represents a delegate that sets the value of a field on an instance of an object.
+    /// </summary>
+    /// <param name="instance">The instance of the object on which to set the field value.</param>
+    /// <param name="value">The value to set for the field.</param>
+    public delegate void InstanceFieldSetter(object instance, object? value);
+
+    /// <summary>
+    /// Represents the definition of an object field, including its name, type, and getter/setter delegates.
+    /// </summary>
+    public record InstanceFieldDescriptor
+    {
+        /// <summary>
+        /// Initializes a new instance of the <see cref="InstanceFieldDescriptor"/>
+        /// class with the specified field name, type, getter delegate, and setter delegate.
+        /// </summary>
+        /// <param name="name">The name of the field.</param>
+        /// <param name="type">The .NET data type of the field.</param>
+        /// <param name="getValue">The delegate that retrieves the value of
+        /// the field from an instance of the object.</param>
+        /// <param name="setValue">The delegate that sets the value of
+        /// the field on an instance of the object.</param>
+        public InstanceFieldDescriptor(
+            string name,
+            Type type,
+            InstanceFieldGetter getValue,
+            InstanceFieldSetter setValue)
+        {
+            Name = name;
+            Type = type;
+            GetValue = getValue;
+            SetValue = setValue;
+        }
+
+        /// <summary>
+        /// Initializes a new instance of the <see cref="InstanceFieldDescriptor"/> class.
+        /// </summary>
+        public InstanceFieldDescriptor()
+        {
+        }
+
+        /// <summary>
+        /// Gets or sets the name of the field.
+        /// </summary>
+        public required string Name { get; set; }
+
+        /// <summary>
+        /// Gets or sets the .NET data type of the field.
+        /// </summary>
+        public required Type Type { get; set; }
+
+        /// <summary>
+        /// Gets or sets the delegate that retrieves the value of the field from an instance of the object.
+        /// </summary>
+        public required InstanceFieldGetter GetValue { get; set; }
+
+        /// <summary>
+        /// Gets or sets the delegate that retrieves the default value of the field.
+        /// </summary>
+        public InstanceFieldGetter? GetDefaultValue { get; set; }
+
+        /// <summary>
+        /// Gets or sets the delegate that sets the value of the field on an instance of the object.
+        /// </summary>
+        public InstanceFieldSetter? SetValue { get; set; }
+    }
+
+    /// <summary>
+    /// Specifies the purpose of a field descriptor, indicating whether it is used for inspection,
+    /// serialization, deserialization, or cloning.
+    /// </summary>
+    public enum FieldDescriptorPurpose
+    {
+        /// <summary>
+        /// Indicates that the field descriptor is used for inspection purposes,
+        /// such as displaying field information in a user interface such as a property grid.
+        /// </summary>
+        Inspection,
+
+        /// <summary>
+        /// Indicates that the field descriptor is used for serialization purposes,
+        /// such as converting the object's state to a JSON or XML representation.
+        /// </summary>
+        Serialization,
+
+        /// <summary>
+        /// Indicates that the field descriptor is used for deserialization purposes,
+        /// such as reconstructing the object's state from a JSON or XML representation.
+        /// </summary>
+        Deserialization,
+
+        /// <summary>
+        /// Indicates that the field descriptor is used for cloning purposes,
+        /// such as creating a deep copy of the object's state.
+        /// </summary>
+        Cloning,
+    }
+
+    /// <summary>
+    /// Represents the context for a field descriptor, including its purpose
+    /// (inspection, serialization, deserialization, or cloning).
+    /// </summary>
+    public record FieldDescriptorContext
+    {
+        /// <summary>
+        /// Gets or sets the purpose of the field descriptor, indicating whether it is used for inspection,
+        /// serialization, deserialization, or cloning.
+        /// </summary>
+        public FieldDescriptorPurpose Purpose { get; set; }
+    }
+
+    /// <summary>
     /// Represents an object that can be serialized to and deserialized from a
     /// property bag or JSON/XML string representation.
     /// This is an abstract base class that provides a common interface for serialization and deserialization.
@@ -94,6 +212,13 @@ namespace Alternet.UI
         /// used for managing the serialization and deserialization of this instance.
         /// </summary>
         public virtual ISerializableObjectManager? SerializableObjectManager { get;set; }
+
+        /// <summary>
+        /// Gets a read-only list of <see cref="InstanceFieldDescriptor"/> instances
+        /// that describe the fields of this object.
+        /// </summary>
+        /// <returns></returns>
+        public virtual IReadOnlyList<InstanceFieldDescriptor> GetFieldDescriptors(FieldDescriptorContext context) => [];
 
         /// <summary>
         /// Creates a new instance of <see cref="IPropertyBag"/> for serialization and deserialization.
