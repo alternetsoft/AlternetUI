@@ -11,7 +11,7 @@ using Alternet.UI;
 
 namespace ControlsSample
 {
-    public static class ControlsSampleTests
+    internal static class ControlsSampleTests
     {
         public static int TestTimerInterval = 30;
 
@@ -26,7 +26,7 @@ namespace ControlsSample
         /// Test method for the internal purposes.
         /// </summary>
         [Conditional("DEBUG")]
-        public static void TestExceptionWithLongMessage()
+        internal static void DoTestExceptionWithLongMessage()
         {
             BaseObject.Post(() =>
             {
@@ -38,7 +38,7 @@ namespace ControlsSample
         /// Test method for the internal purposes.
         /// </summary>
         [Conditional("DEBUG")]
-        public static void TestExceptionInFormXml()
+        internal static void DoTestExceptionInFormXml()
         {
             BaseObject.Post(() =>
             {
@@ -47,7 +47,7 @@ namespace ControlsSample
         }
 
         [Conditional("DEBUG")]
-        public static void TestTimersInit(string timerKind, int interval)
+        internal static void DoTestTimersInit(string timerKind, int interval)
         {
             TestCounter = 0;
             App.Log($"Test {timerKind} timer: started with {interval} ms interval");
@@ -56,14 +56,14 @@ namespace ControlsSample
         }
 
         [Conditional("DEBUG")]
-        public static void TestThreadingTimerXX()
+        internal static void DoTestThreadingTimerXX()
         {
             static void callback(object? state)
             {
                 TimerTickAction();
             }
 
-            TestTimersInit("ThreadingTimer", TestTimerInterval);
+            DoTestTimersInit("ThreadingTimer", TestTimerInterval);
             TestThreadingTimer = new (
 callback,
                 null,
@@ -72,7 +72,7 @@ callback,
         }
 
         [Conditional("DEBUG")]
-        public static void TestMacOsSpecific()
+        internal static void DoTestMacOsSpecific()
         {
             if (App.Handler is not IMacOsApplicationHandler macOsApp)
             {
@@ -89,15 +89,15 @@ callback,
         }
 
         [Conditional("DEBUG")]
-        public static void TestTimerXX()
+        internal static void DoTestTimerXX()
         {
-            TestTimerWithInterval(TestTimerInterval);
+            DoTestTimerWithInterval(TestTimerInterval);
         }
 
         [Conditional("DEBUG")]
-        public static void TestSystemTimerXX()
+        internal static void DoTestSystemTimerXX()
         {
-            TestSystemTimerWithInterval(TestTimerInterval);
+            DoTestSystemTimerWithInterval(TestTimerInterval);
         }
 
         private static void TimerTickAction(object? sender, EventArgs e)
@@ -135,24 +135,24 @@ callback,
             }
         }
 
-        public static void TestSystemTimerWithInterval(int interval)
+        internal static void DoTestSystemTimerWithInterval(int interval)
         {
-            TestTimersInit("system", interval);
+            DoTestTimersInit("system", interval);
             TestSystemTimer.Interval = interval;
             TestSystemTimer.Elapsed -= TimerTickAction;
             TestSystemTimer.Elapsed += TimerTickAction;
             TestSystemTimer.Start();
         }
 
-        public static void TestTimerWithInterval(int interval)
+        internal static void DoTestTimerWithInterval(int interval)
         {
-            TestTimersInit("ui", interval);
+            DoTestTimersInit("ui", interval);
             TestTimer.Interval = interval;
             TestTimer.TickAction = TimerTickAction;
             TestTimer.Start();
         }
 
-        public static void LogManifestResourceNames(Assembly? assembly = null)
+        internal static void DoLogManifestResourceNames(Assembly? assembly = null)
         {
             assembly ??= typeof(ControlsSampleTests).Assembly;
 
@@ -168,14 +168,14 @@ callback,
         }
 
         [Description("Show WindowTextInput dialog...")]
-        public static void TestWindowTextInput()
+        internal static void DoTestWindowTextInput()
         {
             var window = new WindowTextInput();
             window.ShowDialogAsync();
         }
 
         [Description("Add input binding [Ctrl+Shift+Z]")]
-        public static void TestInputBinding()
+        internal static void DoTestInputBinding()
         {
             var window = Window.Default;
             KeyGesture gesture = new(Key.Z, ModifierKeys.ControlShift);
@@ -191,7 +191,7 @@ callback,
             App.Log($"Registered binding to form: {window.Name ?? window.GetType().ToString()}");
         }
 
-        public static void TestActivateEvents()
+        internal static void DoTestActivateEvents()
         {
             var window = App.MainWindow;
             if (window is null)
