@@ -53,7 +53,7 @@ namespace ControlsSample
 
                         var reader = SqliteHelper.Instance.QueryData(NorthwindConnection.Value, prm);
 
-                        SqliteHelper.Instance.LogDataReader(reader);
+                        DataHelper.Instance.LogDataReader(reader);
                     }
                 }
             }

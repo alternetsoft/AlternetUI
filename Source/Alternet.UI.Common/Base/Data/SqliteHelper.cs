@@ -9,6 +9,136 @@ using Microsoft.Data.Sqlite;
 namespace Alternet.UI
 {
     /// <summary>
+    /// Represents the parameters for creating a SQLite table, including the table name, schema name,
+    /// and various options such as whether the table is temporary, without row ID, or strict.
+    /// </summary>
+    public record SqliteCreateTableParameters
+    {
+        /// <summary>
+        /// Gets or sets the name of the table to be created in the SQLite database.
+        /// </summary>
+        public required string TableName { get; set; }
+
+        /// <summary>
+        /// Gets or sets the name of the schema in which the table will be created.
+        /// </summary>
+        public string? SchemaName { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether the table should be created only if it does not already exist.
+        /// </summary>
+        public bool IfNotExists { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether the table should be created as a temporary table.
+        /// </summary>
+        public bool Temporary { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether the table should be created without a row ID.
+        /// </summary>
+        public bool WithoutRowId { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether the table should be created with strict mode enabled.
+        /// </summary>
+        public bool Strict { get; set; }
+
+        /// <summary>
+        /// Gets or sets the list of column definitions for the table.
+        /// </summary>
+        public List<SqliteColumnDefinition> Columns { get; set; } = new List<SqliteColumnDefinition>();
+
+        /// <summary>
+        /// Gets or sets the list of table constraints for the table.
+        /// </summary>
+        public List<SqliteTableConstraint> Constraints { get; set; } = new List<SqliteTableConstraint>();
+    }
+
+    /// <summary>
+    /// Represents the definition of a column in a SQLite table, including its name, data type,
+    /// and various constraints such as primary key, uniqueness, and default values.
+    /// </summary>
+    public record SqliteColumnDefinition
+    {
+        /// <summary>
+        /// Gets or sets the name of the column.
+        /// </summary>
+        public required string Name { get; set; }
+
+        /// <summary>
+        /// Gets or sets the .NET data type of the column.
+        /// </summary>
+        public required Type DataType { get; set; }
+        
+        /// <summary>
+        /// Gets or sets a value indicating whether the column is a primary key.
+        /// </summary>
+        public bool PrimaryKey { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether the column is auto-incrementing.
+        /// </summary>
+        public bool AutoIncrement { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether the column allows NULL values.
+        /// </summary>
+        public bool NotNull { get; set; }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether the column has a unique constraint.
+        /// </summary>
+        public bool Unique { get; set; }
+
+        /// <summary>
+        /// Gets or sets the default expression for the column, which defines the default value for new rows.
+        /// </summary>
+        public string? DefaultExpression { get; set; }
+
+        /// <summary>
+        /// Gets or sets the check expression for the column,
+        /// which defines a constraint that must be satisfied for values in the column.
+        /// </summary>
+        public string? CheckExpression { get; set; }
+
+        /// <summary>
+        /// Gets or sets the collation sequence for the column, which defines
+        /// how text values are compared and sorted.
+        /// </summary>
+        public string? Collation { get; set; }
+
+        /// <summary>
+        /// Gets or sets the name of the table that this column references, if it is a foreign key.
+        /// </summary>
+        public string? ReferencesTable { get; set; }
+
+        /// <summary>
+        /// Gets or sets the name of the column in the referenced
+        /// table that this column references, if it is a foreign key.
+        /// </summary>
+        public string? ReferencesColumn { get; set; }
+    }
+
+    /// <summary>
+    /// Represents a table constraint in a SQLite database, such as a primary key,
+    /// unique constraint, or check constraint.
+    /// </summary>
+    public record SqliteTableConstraint
+    {
+        /// <summary>
+        /// Gets or sets the name of the constraint.
+        /// This is optional and can be null if the constraint does not have a specific name.
+        /// </summary>
+        public string? Name { get; set; }
+
+        /// <summary>
+        /// Gets or sets the expression that defines the constraint.
+        /// </summary>
+        public required string Expression { get; set; }
+    }
+
+    /// <summary>
     /// Represents the parameters for querying data from a SQLite table.
     /// </summary>
     public record SqliteQueryDataParameters
@@ -164,6 +294,60 @@ namespace Alternet.UI
         /// Gets the singleton instance of the <see cref="SqliteHelper" /> class.
         /// </summary>
         public static SqliteHelper Instance { get; set; } = new SqliteHelper();
+
+        /// <summary>
+        /// Gets the SQLite data type corresponding to the specified .NET type.
+        /// </summary>
+        /// <param name="type">The .NET type.</param>
+        /// <returns>The corresponding SQLite data type as a string.</returns>
+        /// <exception cref="NotSupportedException">Thrown if the .NET type is not supported by SQLite.</exception>
+        public virtual string GetSqliteType(Type type)
+        {
+            ArgumentNullException.ThrowIfNull(type);
+
+            type = Nullable.GetUnderlyingType(type) ?? type;
+
+            if (type.IsEnum)
+                type = Enum.GetUnderlyingType(type);
+
+            if (type == typeof(bool) ||
+                type == typeof(byte) ||
+                type == typeof(sbyte) ||
+                type == typeof(short) ||
+                type == typeof(ushort) ||
+                type == typeof(int) ||
+                type == typeof(uint) ||
+                type == typeof(long) ||
+                type == typeof(ulong))
+            {
+                return "INTEGER";
+            }
+
+            if (type == typeof(float) ||
+                type == typeof(double))
+            {
+                return "REAL";
+            }
+
+            if (type == typeof(byte[]))
+                return "BLOB";
+
+            if (type == typeof(string) ||
+                type == typeof(char) ||
+                type == typeof(decimal) ||
+                type == typeof(DateTime) ||
+                type == typeof(DateTimeOffset) ||
+                type == typeof(DateOnly) ||
+                type == typeof(TimeOnly) ||
+                type == typeof(TimeSpan) ||
+                type == typeof(Guid))
+            {
+                return "TEXT";
+            }
+
+            throw new NotSupportedException(
+                $"The .NET type '{type.FullName}' is not supported by SQLite.");
+        }
 
         /// <summary>
         /// Gets the connection string for the specified SQLite database path.
@@ -505,61 +689,6 @@ VALUES ({valuesClause});
         }
 
         /// <summary>
-        /// Logs the data from the specified <see cref="IDataReader" /> to the console.
-        /// </summary>
-        /// <param name="reader">The data reader containing the data to log.</param>
-        /// <param name="maxRecords">The maximum number of records to log.</param>
-        /// <param name="logWriter">The log writer to use for logging.</param>
-        public virtual void LogDataReader(
-            IDataReader reader,
-            int maxRecords = 100,
-            IStructuredTextWriter? logWriter = null)
-        {
-            if (reader is null || maxRecords <= 0)
-                return;
-
-            var console = logWriter ?? LogWriter.Application;
-
-            int fieldCount = reader.FieldCount;
-
-            // Log column names.
-            var sb = new StringBuilder();
-
-            for (int i = 0; i < fieldCount; i++)
-            {
-                if (i > 0)
-                    sb.Append(" | ");
-
-                sb.Append(reader.GetName(i));
-            }
-
-            console.WriteLine(sb.ToString());
-
-            // Log records.
-            int count = 0;
-
-            while (count < maxRecords && reader.Read())
-            {
-                sb.Clear();
-
-                for (int i = 0; i < fieldCount; i++)
-                {
-                    if (i > 0)
-                        sb.Append(" | ");
-
-                    sb.Append(reader.IsDBNull(i)
-                        ? "NULL"
-                        : reader.GetValue(i)?.ToString());
-                }
-
-                console.WriteLine(sb.ToString());
-                count++;
-            }
-
-            console.WriteLine($"Records logged: {count}");
-        }
-
-        /// <summary>
         /// Queries data from the specified SQLite table based on the provided parameters
         /// and returns a <see cref="SqliteDataReader" />.
         /// <br/>
@@ -606,49 +735,195 @@ FROM {EscapeTableName(prm.TableName)}
             return reader;
         }
 
-        /*
-        using var reader = command.ExecuteReader();
-
-        while (reader.Read())
+        /// <summary>
+        /// Creates a new table in the specified SQLite connection based on the provided parameters.
+        /// </summary>
+        /// <param name="connection">The SQLite connection.</param>
+        /// <param name="prm">The parameters for creating the table.</param>
+        public virtual void CreateTable(SqliteConnection connection, SqliteCreateTableParameters prm)
         {
-            var id = reader.GetInt64(0);
-            var name = reader.GetString(1);
-            var age = reader.IsDBNull(2) ? (int?)null : reader.GetInt32(2);
+            ArgumentNullException.ThrowIfNull(connection);
+            ArgumentNullException.ThrowIfNull(prm);
 
-            Console.WriteLine($"{id}: {name}, {age}");
-        }
-        */
+            string sql = GetCreateTableSql(prm);
 
-        private static void SampleCreateTable(SqliteConnection connection)
-        {
             using var command = connection.CreateCommand();
-            command.CommandText =
-            """
-CREATE TABLE IF NOT EXISTS Persons
-(
-    Id INTEGER PRIMARY KEY AUTOINCREMENT,
-    Name TEXT NOT NULL,
-    Age INTEGER
-);
-""";
+            command.CommandText = sql;
             command.ExecuteNonQuery();
         }
 
-        /*
-SQLite	C#
-INTEGER	long (Int64)
-REAL	double
-TEXT	string
-BLOB	byte[]
-NULL	null
-        
-CREATE TABLE Persons
-(
-    Id INTEGER PRIMARY KEY,
-    Name TEXT NOT NULL,
-    Age INTEGER NOT NULL
-);
-        SqliteType
-        */
+        /// <summary>
+        /// Generates the SQL statement for creating a new table based on the provided parameters.
+        /// </summary>
+        /// <param name="prm">The parameters for creating the table.</param>
+        /// <returns>The SQL statement for creating the table.</returns>
+        public virtual string GetCreateTableSql(SqliteCreateTableParameters prm)
+        {
+            ArgumentNullException.ThrowIfNull(prm);
+
+            if (prm.Columns.Count == 0)
+                throw new ArgumentException(
+                    "At least one column is required.", nameof(prm));
+
+            if (prm.Temporary &&
+                !string.IsNullOrEmpty(prm.SchemaName) &&
+                !string.Equals(prm.SchemaName, "temp",
+                    StringComparison.OrdinalIgnoreCase))
+            {
+                throw new ArgumentException(
+                    "Temporary tables must use the temp schema.",
+                    nameof(prm));
+            }
+
+            var sql = new StringBuilder();
+
+            sql.Append("CREATE ");
+
+            if (prm.Temporary)
+                sql.Append("TEMP ");
+
+            sql.Append("TABLE ");
+
+            if (prm.IfNotExists)
+                sql.Append("IF NOT EXISTS ");
+
+            if (!string.IsNullOrEmpty(prm.SchemaName))
+            {
+                sql.Append(EscapeColumnName(prm.SchemaName));
+                sql.Append('.');
+            }
+
+            sql.Append(EscapeTableName(prm.TableName));
+            sql.AppendLine();
+            sql.AppendLine("(");
+
+            var definitions = new List<string>();
+
+            foreach (var column in prm.Columns)
+            {
+                definitions.Add("    " + GetColumnSql(column, prm));
+            }
+
+            foreach (var constraint in prm.Constraints)
+            {
+                definitions.Add("    " + GetConstraintSql(constraint));
+            }
+
+            sql.AppendLine(string.Join("," + Environment.NewLine,
+                definitions));
+
+            sql.Append(')');
+
+            var options = new List<string>();
+
+            if (prm.WithoutRowId)
+                options.Add("WITHOUT ROWID");
+
+            if (prm.Strict)
+                options.Add("STRICT");
+
+            if (options.Count > 0)
+            {
+                sql.Append(' ');
+                sql.Append(string.Join(", ", options));
+            }
+
+            sql.Append(';');
+
+            return sql.ToString();
+        }
+
+        /// <summary>
+        /// Gets the SQL representation of the specified <see cref="SqliteColumnDefinition" />.
+        /// </summary>
+        /// <param name="column">The column definition.</param>
+        /// <param name="prm">The create table parameters.</param>
+        /// <returns>The SQL representation of the column.</returns>
+        /// <exception cref="ArgumentException"></exception>
+        protected virtual string GetColumnSql(SqliteColumnDefinition column, SqliteCreateTableParameters prm)
+        {
+            var sql = new StringBuilder();
+
+            sql.Append(EscapeColumnName(column.Name));
+            sql.Append(' ');
+            sql.Append(GetSqliteType(column.DataType));
+
+            if (column.AutoIncrement &&
+                (!column.PrimaryKey ||
+                 column.DataType != typeof(long) &&
+                 column.DataType != typeof(int) ||
+                 prm.WithoutRowId))
+            {
+                throw new ArgumentException(
+                    $"Invalid AUTOINCREMENT column '{column.Name}'.");
+            }
+
+            if (column.PrimaryKey)
+                sql.Append(" PRIMARY KEY");
+
+            if (column.AutoIncrement)
+                sql.Append(" AUTOINCREMENT");
+
+            if (column.NotNull)
+                sql.Append(" NOT NULL");
+
+            if (column.Unique)
+                sql.Append(" UNIQUE");
+
+            if (!string.IsNullOrEmpty(column.DefaultExpression))
+            {
+                sql.Append(" DEFAULT ");
+                sql.Append(column.DefaultExpression);
+            }
+
+            if (!string.IsNullOrEmpty(column.CheckExpression))
+            {
+                sql.Append(" CHECK (");
+                sql.Append(column.CheckExpression);
+                sql.Append(')');
+            }
+
+            if (!string.IsNullOrEmpty(column.Collation))
+            {
+                sql.Append(" COLLATE ");
+                sql.Append(EscapeColumnName(column.Collation));
+            }
+
+            if (!string.IsNullOrEmpty(column.ReferencesTable))
+            {
+                sql.Append(" REFERENCES ");
+                sql.Append(EscapeTableName(column.ReferencesTable));
+
+                if (!string.IsNullOrEmpty(column.ReferencesColumn))
+                {
+                    sql.Append('(');
+                    sql.Append(EscapeColumnName(column.ReferencesColumn));
+                    sql.Append(')');
+                }
+            }
+
+            return sql.ToString();
+        }
+
+        /// <summary>
+        /// Gets the SQL representation of the specified <see cref="SqliteTableConstraint" />.
+        /// </summary>
+        /// <param name="constraint">The table constraint.</param>
+        /// <returns>The SQL representation of the table constraint.</returns>
+        protected virtual string GetConstraintSql(SqliteTableConstraint constraint)
+        {
+            var sql = new StringBuilder();
+
+            if (!string.IsNullOrEmpty(constraint.Name))
+            {
+                sql.Append("CONSTRAINT ");
+                sql.Append(EscapeColumnName(constraint.Name));
+                sql.Append(' ');
+            }
+
+            sql.Append(constraint.Expression);
+
+            return sql.ToString();
+        }
     }
 }
