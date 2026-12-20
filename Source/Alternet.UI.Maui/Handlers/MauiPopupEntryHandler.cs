@@ -37,7 +37,7 @@ namespace Alternet.Maui
         /// </summary>
         public static readonly BaseDictionary<Alternet.Drawing.Font, float> PopupEntryHeights = new();
 
-        private readonly List<WeakReferenceValue<BasePopupEntry>> activeEntries = new();
+        private readonly List<WeakReferenceValue<IMauiPopupEntry>> activeEntries = new();
 
         static MauiPopupEntryHandler()
         {
@@ -60,7 +60,9 @@ namespace Alternet.Maui
                     entry.ResetEventActions();
                     entry.IsVisible = false;
                     entry.Params = new();
-                    (entry.Parent as AbsoluteLayout)?.Children.Remove(entry);
+
+                    var view = entry as Microsoft.Maui.Controls.View;
+                    (view?.Parent as AbsoluteLayout)?.Children.Remove(view);
                     activeEntries.RemoveAt(i);
                     removed = true;
                 }
@@ -81,7 +83,8 @@ namespace Alternet.Maui
                     value.ResetEventActions();
                     value.IsVisible = false;
                     value.Params = new();
-                    (value.Parent as AbsoluteLayout)?.Children.Remove(value);
+                    var view = value as Microsoft.Maui.Controls.View;
+                    (view?.Parent as AbsoluteLayout)?.Children.Remove(view);
                 }
             }
 
@@ -169,16 +172,21 @@ namespace Alternet.Maui
             if (absLayout is null)
                 return false;
 
-            var entry = MauiUtils.FindViewInContainer<BasePopupEntry>(absLayout);
+            InputView? entry = MauiUtils.FindViewInContainer<BasePopupEntry>(absLayout);
+
+            IMauiPopupEntry? entryInterface = entry as IMauiPopupEntry;
+
             if (entry is null)
             {
-                entry = new(prm);
-                activeEntries.Add(new WeakReferenceValue<BasePopupEntry>(entry));
+                entry = new BasePopupEntry(prm);
+                entryInterface = entry as IMauiPopupEntry;
+                if (entryInterface is not null)
+                    activeEntries.Add(new WeakReferenceValue<IMauiPopupEntry>(entryInterface));
                 entry.ZIndex = int.MaxValue - 1;
             }
             else
             {
-                entry.Params = prm;
+                entryInterface?.Params = prm;
             }
 
             entry.IsVisible = false;
@@ -196,19 +204,23 @@ namespace Alternet.Maui
             r.Offset(absPosition.X, absPosition.Y);
             r.Height = -1;
 
-            entry.ResetEventActions();
-            entry.WantTab = true;
+            if (entryInterface is not null)
+            {
+                entryInterface.ResetEventActions();
+                entryInterface.WantTab = true;
 
-            // This is commented out because sometimes raises exceptions
-            /* entry.SetFont(prm.Font); */
+                // This is commented out because sometimes raises exceptions
+                /* entry.SetFont(prm.Font); */
 
-            entry.WantEscape = true;
-            entry.SizeChangedAction = OnEntrySizeChanged;
-            entry.TextChangedAction = OnEntryTextChanged;
-            entry.CompletedAction = OnEntryCompleted;
-            entry.EscapeClickedAction = OnEntryEscapeClicked;
-            entry.TabClickedAction = OnEntryTabClicked;
-            entry.UnfocusedAction = OnEntryUnfocused;
+                entryInterface.WantEscape = true;
+                entryInterface.SizeChangedAction = OnEntrySizeChanged;
+                entryInterface.TextChangedAction = OnEntryTextChanged;
+                entryInterface.CompletedAction = OnEntryCompleted;
+                entryInterface.EscapeClickedAction = OnEntryEscapeClicked;
+                entryInterface.TabClickedAction = OnEntryTabClicked;
+                entryInterface.UnfocusedAction = OnEntryUnfocused;
+            }
+
 
             var backColor = prm.BackColor?.GetColor(uiControl);
             var foreColor = prm.ForeColor?.GetColor(uiControl);
@@ -224,11 +236,11 @@ namespace Alternet.Maui
 
             var isDark = backColor.IsDark();
 
-            entry.SetCursorColors(isDark);
+            entryInterface.SetCursorColors(isDark);
 
             entry.Text = prm.GetItemText?.Invoke();
             entry.Placeholder = prm.EmptyTextHint;
-            entry.SelectAllOnFocus = DefaultSelectAllOnFocus;
+            entryInterface.SelectAllOnFocus = DefaultSelectAllOnFocus;
 
             if (entry.Height > 0)
             {
@@ -245,7 +257,7 @@ namespace Alternet.Maui
             BaseObject.Post(() =>
             {
                 if (DefaultSelectAllOnFocus)
-                    entry.SelectAll();
+                    entryInterface.SelectAll();
             });
 
             return true;
@@ -265,7 +277,7 @@ namespace Alternet.Maui
 
             void CloseEntry(ModalResult result)
             {
-                entry.ResetEventActions();
+                entryInterface.ResetEventActions();
                 var id = prm.TargetControl?.UniqueId;
                 if (id is not null)
                     CloseActivePopupEntry(id.Value, result);
@@ -311,7 +323,69 @@ namespace Alternet.Maui
             }
         }
 
-        private partial class BasePopupEntry : BaseEntry, IPopupEntry
+        private interface IMauiPopupEntry : IPopupEntry
+        {
+            event EventHandler? TabClicked;
+
+            event EventHandler? EscapeClicked;
+
+            PopupEntryParams Params { get; set; }
+
+            bool IsVisible { get; set; }
+
+            Action<Alternet.UI.KeyEventArgs>? KeyDownAction { get; set; }
+
+            Action? SizeChangedAction { get; set; }
+
+            Action? CompletedAction { get; set; }
+
+            Action? TabClickedAction { get; set; }
+
+            Action? EscapeClickedAction { get; set; }
+
+            Action<string, string>? TextChangedAction { get; set; }
+
+            Action? FocusedAction { get; set; }
+
+            Action? UnfocusedAction { get; set; }
+
+            bool SelectAllOnFocus { get; set; }
+
+            bool WantTab { get; set; }
+
+            bool WantEscape { get; set; }
+
+            void SetCursorColors(bool? isDark = null);
+
+            void SetCursorColors(Alternet.Drawing.Color? caretColor, Alternet.Drawing.Color? handleColor);
+
+            void ResetEventActions();
+
+            void SelectAll();
+        }
+
+        private partial class BasePopupEditor : Editor
+        {
+            private PopupEntryParams prm;
+
+            public BasePopupEditor()
+            {
+                this.prm = new();
+            }
+
+            public BasePopupEditor(PopupEntryParams prm)
+            {
+                this.prm = prm;
+            }
+
+            public PopupEntryParams Params
+            {
+                get => prm;
+                set => prm = value;
+            }
+        }
+
+        private partial class BasePopupEntry : BaseEntry, IMauiPopupEntry
         {
             private PopupEntryParams prm;
 
