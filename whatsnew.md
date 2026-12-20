@@ -1,3 +1,12 @@
+# 1.2.8 (2026 December 20)
+
+- MAUI: Multiline popup entry is integrated.
+- MAUI: Add border removal and broaden focus tracking in BaseEntry.
+- ShortcutKeyDisplayString in MenuItem and SpeedButton.
+- Add SQLiteHelper class.
+
+---
+
 # 1.2.7 (2026 December 14)
 
 - PanelSettings: Reset settings controls for invalid values.
