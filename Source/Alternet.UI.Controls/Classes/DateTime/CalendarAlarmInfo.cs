@@ -118,7 +118,8 @@ namespace Alternet.UI
         }
 
         /// <summary>
-        /// Determines whether the specified object is equal to the current instance of <see cref="CalendarAlarmInfo"/>.
+        /// Determines whether the specified object is equal
+        /// to the current instance of <see cref="CalendarAlarmInfo"/>.
         /// </summary>
         /// <param name="obj">The object to compare with the current instance.</param>
         /// <returns><c>true</c> if the specified object is equal to the current instance;
@@ -175,6 +176,49 @@ namespace Alternet.UI
             propertyBag.SetDateTimeProperty(prefix + nameof(SnoozeTime), SnoozeTime);
             propertyBag.SetTimeSpanProperty(prefix + nameof(Advance), Advance);
             return true;
+        }
+
+        /// <summary>
+        /// Gets an array of <see cref="InstanceFieldDescriptor"/> objects that describe the fields of this object.
+        /// </summary>
+        public static InstanceFieldDescriptor[] Descriptors = new InstanceFieldDescriptor[]
+        {
+            new (
+                nameof(Enabled),
+                typeof(bool),
+                getValue: (s) => ((CalendarAlarmInfo)s).Enabled,
+                setValue: (s, value) => ((CalendarAlarmInfo)s).Enabled = (bool?)value ?? true
+            ),
+            new (
+                nameof(PlaySound),
+                typeof(bool),
+                getValue: (s) => ((CalendarAlarmInfo)s).PlaySound,
+                setValue: (s, value) => ((CalendarAlarmInfo)s).PlaySound = (bool?)value ?? DefaultPlaySound
+            ),
+            new (
+                nameof(SoundPath),
+                typeof(string),
+                getValue: (s) => ((CalendarAlarmInfo)s).SoundPath,
+                setValue: (s, value) => ((CalendarAlarmInfo)s).SoundPath = (string?)value ?? DefaultSoundPath
+            ),
+            new (
+                nameof(SnoozeTime),
+                typeof(DateTime),
+                getValue: (s) => ((CalendarAlarmInfo)s).SnoozeTime,
+                setValue: (s, value) => ((CalendarAlarmInfo)s).SnoozeTime = (DateTime?)value ?? DateTime.MinValue
+            ),
+            new (
+                nameof(Advance),
+                typeof(TimeSpan),
+                getValue: (s) => ((CalendarAlarmInfo)s).Advance,
+                setValue: (s, value) => ((CalendarAlarmInfo)s).Advance = (TimeSpan?)value ?? DefaultAlarmAdvance
+            ),
+        };
+
+        /// <inheritdoc/>
+        public override IEnumerable<InstanceFieldDescriptor> GetFieldDescriptors(FieldDescriptorContext context)
+        {
+            return Descriptors;
         }
 
         /// <summary>
