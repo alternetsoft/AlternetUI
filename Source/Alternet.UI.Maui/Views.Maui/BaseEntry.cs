@@ -52,7 +52,7 @@ namespace Alternet.Maui
         /// </summary>
         public static Alternet.Drawing.ThemedColor DefaultHandleColor { get; set; } = Alternet.Drawing.ThemedColors.Red;
 
-        private static Alternet.UI.WeakReferenceValue<BaseEntry> focusedEntry = new();
+        internal static Alternet.UI.WeakReferenceValue<InputView> focusedEntry = new();
         private bool wantTab;
 
         static BaseEntry()
@@ -148,7 +148,7 @@ namespace Alternet.Maui
         /// <summary>
         /// Gets the currently focused <see cref="BaseEntry"/> instance, if any.
         /// </summary>
-        public static BaseEntry? FocusedEntry
+        public static InputView? FocusedEntry
         {
             get
             {
@@ -249,6 +249,37 @@ namespace Alternet.Maui
             Alternet.Drawing.Color? caretColor = DefaultSetCaretColor ? DefaultCaretColor.GetColor(drk) : null;
             Alternet.Drawing.Color? handleColor = DefaultSetHandleColor ? DefaultHandleColor.GetColor(drk) : null;
             SetCursorColors(caretColor, handleColor);
+        }
+
+        /// <summary>
+        /// Removes the border from the entry control, if applicable.
+        /// </summary>
+        public virtual void RemoveBorder()
+        {
+            if (Handler is not Microsoft.Maui.Handlers.EntryHandler handler)
+                return;
+
+#if WINDOWS
+            var textBox = handler.PlatformView;
+
+            textBox.BorderThickness = new Microsoft.UI.Xaml.Thickness(0);
+
+            textBox.Resources["TextControlBorderThemeThickness"] =
+                new Microsoft.UI.Xaml.Thickness(0);
+
+            textBox.Resources["TextControlBorderThemeThicknessFocused"] =
+                new Microsoft.UI.Xaml.Thickness(0);
+
+#elif ANDROID
+    handler.PlatformView.BackgroundTintList =
+        Android.Content.Res.ColorStateList.ValueOf(
+            Android.Graphics.Color.Transparent);
+
+#elif IOS || MACCATALYST
+    handler.PlatformView.BorderStyle =
+        UIKit.UITextBorderStyle.None;
+    handler.PlatformView.Layer.BorderWidth = 0;
+#endif
         }
 
         /// <summary>
