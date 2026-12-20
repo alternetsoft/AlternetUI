@@ -9,6 +9,11 @@ using Alternet.UI.Extensions;
 
 using Microsoft.Maui.Controls;
 
+#if WINDOWS
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Input;
+#endif
+
 namespace Alternet.Maui
 {
     /// <summary>
@@ -113,7 +118,7 @@ namespace Alternet.Maui
         }
 
         /// <inheritdoc/>
-        public float GetPopupEntryHeight(AbstractControl? control, Font font, bool hasBorder)
+        public virtual float GetPopupEntryHeight(AbstractControl? control, Font font, bool hasBorder)
         {
             if (PopupEntryHeights.TryGetValue(font, out var height))
                 return height;
@@ -172,28 +177,39 @@ namespace Alternet.Maui
             if (absLayout is null)
                 return false;
 
-            InputView? entry = MauiUtils.FindViewInContainer<BasePopupEntry>(absLayout);
+            InputView? entry = prm.Multiline
+                ? MauiUtils.FindViewInContainer<BasePopupEditor>(absLayout)
+                : MauiUtils.FindViewInContainer<BasePopupEntry>(absLayout);
 
             IMauiPopupEntry? entryInterface = entry as IMauiPopupEntry;
 
             if (entry is null)
             {
-                entry = new BasePopupEntry(prm);
+                entry = prm.Multiline ? new BasePopupEditor(prm) : new BasePopupEntry(prm);
+
+                entry.HandlerChanged += (s, e) =>
+                {
+                    (entry as IMauiPopupEntry)?.RemoveBorder();
+                };
+
                 entryInterface = entry as IMauiPopupEntry;
                 if (entryInterface is not null)
+                {
                     activeEntries.Add(new WeakReferenceValue<IMauiPopupEntry>(entryInterface));
-                entry.ZIndex = int.MaxValue - 1;
+                }
             }
             else
             {
                 entryInterface?.Params = prm;
             }
 
+            entry.ZIndex = int.MaxValue - 1;
             entry.IsVisible = false;
 
             if (entry.Parent is null)
             {
                 absLayout.Children.Add(entry);
+                entryInterface?.RemoveBorder();
             }
             else
             {
@@ -202,7 +218,14 @@ namespace Alternet.Maui
             var absPosition = MauiUtils.GetAbsolutePositionInParent(container, absLayout);
             var r = prm.ItemRect;
             r.Offset(absPosition.X, absPosition.Y);
-            r.Height = -1;
+
+            if (prm.Multiline)
+            {
+            }
+            else
+            {
+                r.Height = -1;
+            }
 
             if (entryInterface is not null)
             {
@@ -236,11 +259,14 @@ namespace Alternet.Maui
 
             var isDark = backColor.IsDark();
 
-            entryInterface.SetCursorColors(isDark);
-
             entry.Text = prm.GetItemText?.Invoke();
             entry.Placeholder = prm.EmptyTextHint;
-            entryInterface.SelectAllOnFocus = DefaultSelectAllOnFocus;
+
+            if (entryInterface is not null)
+            {
+                entryInterface.SetCursorColors(isDark);
+                entryInterface.SelectAllOnFocus = DefaultSelectAllOnFocus;
+            }
 
             if (entry.Height > 0)
             {
@@ -257,7 +283,7 @@ namespace Alternet.Maui
             BaseObject.Post(() =>
             {
                 if (DefaultSelectAllOnFocus)
-                    entryInterface.SelectAll();
+                    entryInterface?.SelectAll();
             });
 
             return true;
@@ -362,20 +388,90 @@ namespace Alternet.Maui
             void ResetEventActions();
 
             void SelectAll();
+
+            void RemoveBorder();
         }
 
-        private partial class BasePopupEditor : Editor
+        private partial class BasePopupEditor : Editor, IMauiPopupEntry
         {
             private PopupEntryParams prm;
 
             public BasePopupEditor()
+                : this(new PopupEntryParams())
             {
-                this.prm = new();
+            }
+
+            /// <summary>
+            /// Finalizes an instance of the <see cref="BasePopupEditor"/> class.
+            /// </summary>
+            ~BasePopupEditor()
+            {
+                if (BaseEntry.focusedEntry.Value == this)
+                    BaseEntry.focusedEntry.Value = null;
             }
 
             public BasePopupEditor(PopupEntryParams prm)
             {
                 this.prm = prm;
+
+                SizeChanged += (s, e) =>
+                {
+                    SizeChangedAction?.Invoke();
+                };
+
+                Completed += (s, e) =>
+                {
+                    CompletedAction?.Invoke();
+                };
+
+                Focused += (s, e) =>
+                {
+                    BaseEntry.focusedEntry.Value = this;
+                    if (SelectAllOnFocus)
+                        SelectAll();
+                    FocusedAction?.Invoke();
+                };
+
+                Unfocused += (s, e) =>
+                {
+                    if (BaseEntry.focusedEntry.Value == this)
+                        BaseEntry.focusedEntry.Value = null;
+                    UnfocusedAction?.Invoke();
+                };
+
+                HandlerChanged += (s, e) =>
+                {
+                    if (Handler is null)
+                    {
+                        if (BaseEntry.focusedEntry.Value == this)
+                            BaseEntry.focusedEntry.Value = null;
+                    }
+                    else
+                    {
+#if ANDROID
+                        // var nativeEditor = (Microsoft.Maui.Platform.MauiAppCompatEditText) editor.Handler.PlatformView;
+                        SetCursorColors();
+#endif
+
+#if IOS || MACCATALYST
+                        // var nativeEditor = (Microsoft.Maui.Platform.MauiTextView) editor.Handler.PlatformView;
+#endif
+
+#if WINDOWS
+                    if (Handler.PlatformView is not Microsoft.UI.Xaml.Controls.TextBox platformView)
+                        return;
+                    platformView.PreviewKeyDown -= OnPlatformPreviewKeyDown;
+                    platformView.PreviewKeyDown += OnPlatformPreviewKeyDown;
+                    platformView.KeyDown -= OnPlatformKeyDown;
+                    platformView.KeyDown += OnPlatformKeyDown;
+                    platformView.KeyUp -= OnPlatformKeyUp;
+                    platformView.KeyUp += OnPlatformKeyUp;
+                    platformView.LosingFocus -= OnPlatformLosingFocus;
+                    platformView.LosingFocus += OnPlatformLosingFocus;
+#endif
+                    }
+                };
+
             }
 
             public PopupEntryParams Params
@@ -383,6 +479,224 @@ namespace Alternet.Maui
                 get => prm;
                 set => prm = value;
             }
+            public Action<KeyEventArgs>? KeyDownAction { get; set; }
+            
+            public Action? SizeChangedAction { get; set; }
+                        
+            public Action? CompletedAction { get; set; }
+            
+            public Action? TabClickedAction { get; set; }
+            
+            public Action? EscapeClickedAction { get; set; }
+            
+            public Action<string, string>? TextChangedAction { get; set; }
+            
+            public Action? FocusedAction { get; set; }
+            
+            public Action? UnfocusedAction { get; set; }
+            
+            public bool SelectAllOnFocus { get; set; }
+            
+            public bool WantTab { get; set; }
+            
+            public bool WantEscape { get; set; }
+            
+            public int? SelectionStart { get => CursorPosition; set => CursorPosition = value ?? 0; }
+            
+            public PointI? CaretPosition { get; set; }
+
+            int? IPopupEntry.SelectionLength { get => SelectionLength; set => SelectionLength = value ?? 0; }
+
+            public event EventHandler? TabClicked;            
+
+            public event EventHandler? EscapeClicked;
+
+            /// <inheritdoc/>
+            protected override void OnTextChanged(string oldValue, string newValue)
+            {
+                base.OnTextChanged(oldValue, newValue);
+                TextChangedAction?.Invoke(oldValue, newValue);
+            }
+
+            /// <summary>
+            /// Raises the <see cref="EscapeClicked"/> event.
+            /// </summary>
+            public virtual void RaiseEscapeClicked()
+            {
+                EscapeClicked?.Invoke(this, EventArgs.Empty);
+                EscapeClickedAction?.Invoke();
+            }
+
+            /// <summary>
+            /// Raises the <see cref="TabClicked"/> event.
+            /// </summary>
+            public virtual void RaiseTabClicked()
+            {
+                TabClicked?.Invoke(this, EventArgs.Empty);
+                TabClickedAction?.Invoke();
+            }
+
+            /// <summary>
+            /// Sets all events actions to null, effectively removing any event handlers.
+            /// </summary>
+            public virtual void ResetEventActions()
+            {
+                SizeChangedAction = null;
+                CompletedAction = null;
+                TextChangedAction = null;
+                FocusedAction = null;
+                UnfocusedAction = null;
+                TabClickedAction = null;
+                EscapeClickedAction = null;
+                KeyDownAction = null;
+            }
+
+            public void SelectAll()
+            {
+                base.CursorPosition = 0;
+                base.SelectionLength = base.Text?.Length ?? 0;
+            }
+
+            public void SetCursorColors(bool? isDark = null)
+            {
+                var drk = isDark ?? Alternet.UI.App.IsDark;
+
+                Alternet.Drawing.Color? caretColor = BaseEntry.DefaultSetCaretColor
+                    ? BaseEntry.DefaultCaretColor.GetColor(drk) : null;
+                Alternet.Drawing.Color? handleColor = BaseEntry.DefaultSetHandleColor
+                    ? BaseEntry.DefaultHandleColor.GetColor(drk) : null;
+                SetCursorColors(caretColor, handleColor);
+            }
+
+            public void SetCursorColors(Color? caretColor, Color? handleColor)
+            {
+            }
+
+            /// <inheritdoc/>
+            public virtual void RaiseSystemColorsChanged()
+            {
+            }
+
+            public virtual void RemoveBorder()
+            {
+                if (Handler is not Microsoft.Maui.Handlers.EditorHandler handler)
+                    return;
+
+#if WINDOWS
+                var textBox = handler.PlatformView;
+
+                textBox.BorderThickness = new Microsoft.UI.Xaml.Thickness(0);
+
+                textBox.Resources["TextControlBorderThemeThickness"] =
+                    new Microsoft.UI.Xaml.Thickness(0);
+
+                textBox.Resources["TextControlBorderThemeThicknessFocused"] =
+                    new Microsoft.UI.Xaml.Thickness(0);
+
+#elif ANDROID
+                handler.PlatformView.BackgroundTintList =
+                    Android.Content.Res.ColorStateList.ValueOf(
+                        Android.Graphics.Color.Transparent);
+
+#elif IOS || MACCATALYST
+                handler.PlatformView.Layer.BorderWidth = 0;
+#endif
+            }
+#if WINDOWS
+
+            /// <summary>
+            /// Handles the LosingFocus event for the platform-specific view on Windows.
+            /// </summary>
+            /// <param name="sender">The source of the event.</param>
+            /// <param name="args">The event data.</param>
+            protected virtual void OnPlatformLosingFocus(UIElement sender, LosingFocusEventArgs args)
+        {
+            if (WantTab && args.InputDevice == FocusInputDeviceKind.Keyboard)
+            {
+                try
+                {
+                    args.Cancel = true;
+                }
+                catch
+                {
+                }
+            }
+        }
+
+        /// <summary>
+        /// Handles the PreviewKeyDown event for the platform-specific view on Windows.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The event data.</param>
+        protected virtual void OnPlatformPreviewKeyDown(object sender, KeyRoutedEventArgs e)
+        {
+            if (WantTab && e.Key == Windows.System.VirtualKey.Tab)
+            {
+                RaiseTabClicked();
+                e.Handled = true;
+                return;
+            }
+        }
+
+        /// <summary>
+        /// Handles the KeyUp event for the platform-specific view on Windows.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The event data.</param>
+        protected virtual void OnPlatformKeyUp(object sender, KeyRoutedEventArgs e)
+        {
+            if (WantEscape && e.Key == Windows.System.VirtualKey.Escape)
+            {
+                e.Handled = true;
+                return;
+            }
+
+            if (WantTab && e.Key == Windows.System.VirtualKey.Tab)
+            {
+                e.Handled = true;
+                return;
+            }
+        }
+
+        /// <summary>
+        /// Handles the KeyDown event for the platform-specific view on Windows.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The event data.</param>
+        protected virtual void OnPlatformKeyDown(object sender, KeyRoutedEventArgs e)
+        {
+            if (KeyDownAction is not null)
+            {
+                var key = Alternet.UI.MauiKeyboardHandler.Default.Convert(e.Key);
+
+                Alternet.UI.KeyStates keyStates = e.KeyStatus.WasKeyDown
+                    ? Alternet.UI.KeyStates.Down : Alternet.UI.KeyStates.None;
+
+                Alternet.UI.KeyEventArgs args = new(
+                    sender,
+                    key,
+                    keyStates,
+                    Alternet.UI.Keyboard.Modifiers,
+                    e.KeyStatus.RepeatCount);
+
+                KeyDownAction?.Invoke(args);
+                e.Handled = args.Handled;
+            }
+
+            if (WantEscape && e.Key == Windows.System.VirtualKey.Escape)
+            {
+                RaiseEscapeClicked();
+                e.Handled = true;
+                return;
+            }
+
+            if (WantTab && e.Key == Windows.System.VirtualKey.Tab)
+            {
+                e.Handled = true;
+                return;
+            }
+        }
+#endif
         }
 
         private partial class BasePopupEntry : BaseEntry, IMauiPopupEntry
