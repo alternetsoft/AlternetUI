@@ -91,6 +91,25 @@ namespace Alternet.UI
         void Clear();
 
         /// <summary>
+        /// Gets the value of a property using the descriptor
+        /// and sets the value in the property bag.
+        /// </summary>
+        /// <param name="instance">The instance from which to get the property value.</param>
+        /// <param name="descriptor">The descriptor of the property to load.</param>
+        /// <param name="prefix">The optional prefix to use when looking up the property.</param>
+        /// <returns><c>true</c> if the property was successfully loaded; otherwise, <c>false</c>.</returns>
+        bool FromInstance(object instance, InstanceFieldDescriptor descriptor, string? prefix = null);
+
+        /// <summary>
+        /// Gets the value of a property using the descriptor and sets the value in the instance.
+        /// </summary>
+        /// <param name="instance">The instance in which to set the property value.</param>
+        /// <param name="descriptor">The descriptor of the property to set.</param>
+        /// <param name="prefix">The optional prefix to use when looking up the property.</param>
+        /// <returns><c>true</c> if the property was successfully set; otherwise, <c>false</c>.</returns>
+        bool ToInstance(object instance, InstanceFieldDescriptor descriptor, string? prefix = null);
+
+        /// <summary>
         /// Tries to get the value of a property by name.
         /// </summary>
         /// <param name="name">The name of the property.</param>
