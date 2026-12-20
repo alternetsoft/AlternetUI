@@ -1,5 +1,0 @@
-- Return ToolBar property in Window or even in Control.
-- public bool IsBottom
-- public bool IsRight
-- public bool NoDivider
-- public Collection<ToolbarItem> Items

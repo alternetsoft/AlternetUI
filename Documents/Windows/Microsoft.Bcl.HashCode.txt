@@ -1,1 +1,0 @@
-Microsoft.Bcl.HashCode nuget has HashCode class for use in NetFramework
