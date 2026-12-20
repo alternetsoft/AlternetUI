@@ -35,11 +35,12 @@ namespace Alternet.UI
         /// the field from an instance of the object.</param>
         /// <param name="setValue">The delegate that sets the value of
         /// the field on an instance of the object.</param>
+        [System.Diagnostics.CodeAnalysis.SetsRequiredMembers]
         public InstanceFieldDescriptor(
             string name,
             Type type,
             InstanceFieldGetter getValue,
-            InstanceFieldSetter setValue)
+            InstanceFieldSetter? setValue)
         {
             Name = name;
             Type = type;
@@ -117,6 +118,23 @@ namespace Alternet.UI
     /// </summary>
     public record FieldDescriptorContext
     {
+        /// <summary>
+        /// Initializes a new instance of the <see cref="FieldDescriptorContext"/> class
+        /// with the specified purpose.
+        /// </summary>
+        /// <param name="purpose">The purpose of the field descriptor.</param>
+        public FieldDescriptorContext(FieldDescriptorPurpose purpose)
+        {
+            Purpose = purpose;
+        }
+
+        /// <summary>
+        /// Initializes a new instance of the <see cref="FieldDescriptorContext"/> class.
+        /// </summary>
+        public FieldDescriptorContext()
+        {
+        }
+
         /// <summary>
         /// Gets or sets the purpose of the field descriptor, indicating whether it is used for inspection,
         /// serialization, deserialization, or cloning.
@@ -218,7 +236,7 @@ namespace Alternet.UI
         /// that describe the fields of this object.
         /// </summary>
         /// <returns></returns>
-        public virtual IReadOnlyList<InstanceFieldDescriptor> GetFieldDescriptors(FieldDescriptorContext context) => [];
+        public virtual IEnumerable<InstanceFieldDescriptor>? GetFieldDescriptors(FieldDescriptorContext context) => null;
 
         /// <summary>
         /// Creates a new instance of <see cref="IPropertyBag"/> for serialization and deserialization.
@@ -231,11 +249,99 @@ namespace Alternet.UI
             return result;
         }
 
-        /// <inheritdoc/>
-        public abstract bool LoadFrom(ISerializableObjectContext? context);
+        /// <summary>
+        /// Loads the current state of this instance from the specified <see cref="ISerializableObjectContext"/>.
+        /// </summary>
+        /// <param name="context">The serialization context.</param>
+        /// <param name="descriptors">The field descriptors.</param>
+        /// <returns><c>true</c> if the state was successfully loaded; otherwise, <c>false</c>.</returns>
+        public virtual bool LoadFrom(
+            ISerializableObjectContext? context,
+            IEnumerable<InstanceFieldDescriptor> descriptors)
+        {
+            if (context == null)
+                return false;
+
+            var propertyBag = context.PropertyBag;
+
+            if (propertyBag == null)
+                return false;
+
+            var prefix = context.Prefix;
+
+            if (prefix is not null)
+                prefix += ".";
+            else
+                prefix = "";
+
+            return DoInsideTransaction(() =>
+            {
+                var result = false;
+
+                foreach (var descriptor in descriptors)
+                {
+                    result |= propertyBag.ToInstance(this, descriptor, prefix);
+                }
+
+                return result;
+            });
+        }
+
+        /// <summary>
+        /// Saves the current state of this instance to the specified <see cref="ISerializableObjectContext"/>.
+        /// </summary>
+        /// <param name="context">The serialization context.</param>
+        /// <param name="descriptors">The field descriptors.</param>
+        /// <returns><c>true</c> if the state was successfully saved; otherwise, <c>false</c>.</returns>
+        public virtual bool SaveTo(
+            ISerializableObjectContext? context,
+            IEnumerable<InstanceFieldDescriptor> descriptors)
+        {
+            if (context == null)
+                return false;
+
+            var propertyBag = context.PropertyBag;
+
+            if (propertyBag == null)
+                return false;
+
+            var prefix = context.Prefix;
+
+            if (prefix is not null)
+                prefix += ".";
+            else
+                prefix = "";
+
+            var result = false;
+
+            foreach (var descriptor in descriptors)
+            {
+                result |= propertyBag.FromInstance(this, descriptor, prefix);
+            }
+
+            return result;
+        }
+
 
         /// <inheritdoc/>
-        public abstract bool SaveTo(ISerializableObjectContext? context);
+        public virtual bool LoadFrom(ISerializableObjectContext? context)
+        {
+            var descriptorContext = new FieldDescriptorContext(FieldDescriptorPurpose.Deserialization);
+            var descriptors = GetFieldDescriptors(descriptorContext);
+            if (descriptors == null)
+                return false;
+            return LoadFrom(context, descriptors);
+        }
+
+        /// <inheritdoc/>
+        public virtual bool SaveTo(ISerializableObjectContext? context)
+        {
+            var descriptorContext = new FieldDescriptorContext(FieldDescriptorPurpose.Serialization);
+            var descriptors = GetFieldDescriptors(descriptorContext);
+            if (descriptors == null)
+                return false;
+            return SaveTo(context, descriptors);
+        }
 
         /// <summary>
         /// Saves the current state of this instance to a string representation in the specified format.
