@@ -105,7 +105,7 @@ namespace ControlsSample
 
         public static void ToolBoxAdd<T>()
         {
-            PropertyGridSample.MainControl.LimitedTypesStatic.Add(typeof(T));
+            PropertyGridSample.ControlsPreviewPanel.LimitedTypesStatic.Add(typeof(T));
         }
 
         public static void InitRichTextBox(object control)

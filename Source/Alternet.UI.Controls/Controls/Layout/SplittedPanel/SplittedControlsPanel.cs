@@ -194,15 +194,18 @@ namespace Alternet.UI
         /// <param name="instance">The instance of the specified type which is
         /// used when invoking methods.</param>
         /// <param name="addMethods">Whether to add methods of the specified type as actions.</param>
+        /// <param name="clear">Whether to clear existing actions before adding new ones.</param>
         public virtual void SetMethodsAndActions(
             Type type,
             object? instance,
-            bool addMethods = true)
+            bool addMethods = true,
+            bool clear = true)
         {
             BeginUpdateActions();
             try
             {
-                RemoveActions();
+                if (clear)
+                    RemoveActions();
                 AddActions(type);
                 if (addMethods)
                 {

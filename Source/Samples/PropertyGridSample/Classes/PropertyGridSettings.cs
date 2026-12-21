@@ -10,10 +10,10 @@ namespace PropertyGridSample
     internal class PropertyGridSettings
     {
         private readonly IPropertyGrid propertyGrid;
-        private readonly MainControl mainWindow;
+        private readonly ControlsPreviewPanel mainWindow;
         private PropertyGridKnownColors colorScheme = PropertyGridKnownColors.Default;
 
-        public PropertyGridSettings(MainControl window)
+        public PropertyGridSettings(ControlsPreviewPanel window)
         {
             this.mainWindow = window;
             this.propertyGrid = window.PropGrid;

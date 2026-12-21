@@ -13,7 +13,7 @@ using Alternet.UI.Extensions;
 
 namespace PropertyGridSample
 {
-    public partial class MainControl : Panel
+    public partial class ControlsPreviewPanel : Panel
     {
         public static bool DoSampleLocalization = true;
 
@@ -24,7 +24,7 @@ namespace PropertyGridSample
 
         private bool showDesignCorners;
 
-        static MainControl()
+        static ControlsPreviewPanel()
         {
             // Registers known collection property editors.
             PropertyGridUtils.RegisterCollectionEditors();
@@ -85,7 +85,7 @@ namespace PropertyGridSample
 
         public AbstractControl ControlParent => panel.FillPanel;
 
-        public MainControl()
+        public ControlsPreviewPanel()
         {
             InitSampleLocalization();
 
@@ -413,7 +413,21 @@ namespace PropertyGridSample
 
                 App.AddIdleTask(() =>
                 {
-                    panel.SetMethodsAndActions(type, GetSelectedControl<Control>());
+                    panel.BeginUpdateActions();
+                    try
+                    {
+                        panel.RemoveActions();
+                        panel.AddAction("Toggle design corners", () =>
+                        {
+                            PropertyGridSettings.Default?.DesignCorners = !PropertyGridSettings.Default.DesignCorners;
+                            UpdatePropertyGrid();
+                        });
+                        panel.SetMethodsAndActions(type, GetSelectedControl<Control>(), addMethods: true, clear: false);
+                    }
+                    finally
+                    {
+                        panel.EndUpdateActions();
+                    }
                 });
 
                 App.AddIdleTask(() =>

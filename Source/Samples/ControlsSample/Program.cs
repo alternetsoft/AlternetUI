@@ -109,7 +109,7 @@ namespace ControlsSample
                 {
                     if (uiLanguage == "ru")
                     {
-                        PropertyGridSample.MainControl.DoSampleLocalization = false;
+                        PropertyGridSample.ControlsPreviewPanel.DoSampleLocalization = false;
                         LocalizationManagerRu.Initialize();
                     }
                 }
@@ -136,7 +136,7 @@ namespace ControlsSample
 
             var window = new MainWindow();
 
-            window.MainTabControl.Add("Controls", () => new PropertyGridSample.MainControl());
+            window.MainTabControl.Add("Controls", () => new PropertyGridSample.ControlsPreviewPanel());
 
             window.AddPage("WebBrowser", () => new WebBrowserPage());
             window.AddPage("RichTextBox", () => new TextRichPage());

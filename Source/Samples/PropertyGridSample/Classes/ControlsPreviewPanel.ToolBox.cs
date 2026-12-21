@@ -10,7 +10,7 @@ using System.Diagnostics;
 
 namespace PropertyGridSample
 {
-    public partial class MainControl
+    public partial class ControlsPreviewPanel
     {
         public static readonly List<Type> LimitedTypesStatic = new();
 
@@ -241,6 +241,7 @@ namespace PropertyGridSample
 
                 ToolBox.RootItem.Sort();
 
+                /*
                 ControlListBoxItem item = new(typeof(SettingsControl))
                 {
                     PropInstance = PropertyGridSettings.Default,
@@ -248,6 +249,7 @@ namespace PropertyGridSample
                     Text = "Options",
                 };
                 ToolBox.Add(item);
+                */
             });
         }
 

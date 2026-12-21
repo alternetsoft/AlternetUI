@@ -11,11 +11,12 @@ namespace PropertyGridSample
         public static void Main()
         {
             var application = new Application();
-            var control = new MainControl();
+            var control = new ControlsPreviewPanel();
 
             var window = new Window
             {
                 Title = "PropertyGrid Sample",
+                Padding = 10,
             };
 
             control.Parent = window;

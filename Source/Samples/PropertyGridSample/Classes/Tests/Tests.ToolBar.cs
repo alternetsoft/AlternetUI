@@ -12,7 +12,7 @@ using System.IO;
 
 namespace PropertyGridSample
 {
-    public partial class MainControl
+    public partial class ControlsPreviewPanel
     {
         void InitTestsToolBar()
         {

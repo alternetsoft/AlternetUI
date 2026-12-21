@@ -13,7 +13,7 @@ using SkiaSharp;
 
 namespace PropertyGridSample
 {
-    public partial class MainControl
+    public partial class ControlsPreviewPanel
     {
         public static TemplateControls.BoldText<Label> CreateTemplateWithBoldText()
         {

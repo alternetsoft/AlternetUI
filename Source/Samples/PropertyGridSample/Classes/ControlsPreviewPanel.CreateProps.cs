@@ -12,7 +12,7 @@ using Alternet.UI.Localization;
 
 namespace PropertyGridSample
 {
-    public partial class MainControl
+    public partial class ControlsPreviewPanel
     {
         private void InitDefaultPropertyGrid()
         {
