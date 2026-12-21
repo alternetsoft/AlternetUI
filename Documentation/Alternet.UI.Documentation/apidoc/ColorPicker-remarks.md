@@ -3,7 +3,7 @@ uid: Alternet.UI.ColorPicker
 remarks: *content
 ---
 
-Example of how a <xref:Alternet.UI.ColorPicker> can look on different platforms:
+Example of the control's appearance:
 
 ![ColorPicker](images/ColorPicker.png)
 
