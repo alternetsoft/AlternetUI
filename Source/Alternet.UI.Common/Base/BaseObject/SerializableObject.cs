@@ -436,6 +436,8 @@ namespace Alternet.UI
         /// <inheritdoc/>
         public virtual bool LoadFrom(ISerializableObjectContext? context)
         {
+            if (context is null)
+                return false;
             var descriptorContext = new FieldDescriptorContext(FieldDescriptorPurpose.Deserialization);
             var descriptors = GetFieldDescriptors(descriptorContext);
             if (descriptors == null)
@@ -446,6 +448,9 @@ namespace Alternet.UI
         /// <inheritdoc/>
         public virtual bool SaveTo(ISerializableObjectContext? context)
         {
+            if (context is null)
+                return false;
+
             var descriptorContext = new FieldDescriptorContext(FieldDescriptorPurpose.Serialization);
             var descriptors = GetFieldDescriptors(descriptorContext);
             if (descriptors == null)
@@ -481,8 +486,11 @@ namespace Alternet.UI
         /// <param name="s">The input string representation of the state.</param>
         /// <param name="format">The format in which the state is represented.</param>
         /// <returns>True if the operation was successful; otherwise, false.</returns>
-        public virtual bool LoadFromString(string s, SerializableLoadFormat format = SerializableLoadFormat.Json)
+        public virtual bool LoadFromString(string? s, SerializableLoadFormat format = SerializableLoadFormat.Json)
         {
+            if (s is null || s.Length == 0)
+                return false;
+
             switch (format)
             {
                 case SerializableLoadFormat.Json:
@@ -503,8 +511,11 @@ namespace Alternet.UI
         /// <param name="fileName">The name of the file to which the state will be saved.</param>
         /// <param name="format">The format in which to save the current state.</param>
         /// <returns>True if the operation was successful; otherwise, false.</returns>
-        public virtual bool SaveToFile(string fileName, SerializableSaveFormat format = SerializableSaveFormat.Json)
+        public virtual bool SaveToFile(string? fileName, SerializableSaveFormat format = SerializableSaveFormat.Json)
         {
+            if (fileName is null || fileName.Length == 0)
+                return false;
+
             using var fileStream = FileSystem.Create(fileName);
             return SaveToStream(fileStream, format);
         }
@@ -516,8 +527,11 @@ namespace Alternet.UI
         /// <param name="fileName">The name of the file from which the state will be loaded.</param>
         /// <param name="format">The format in which the state is represented.</param>
         /// <returns>True if the operation was successful; otherwise, false.</returns>
-        public virtual bool LoadFromFile(string fileName, SerializableLoadFormat format = SerializableLoadFormat.Json)
+        public virtual bool LoadFromFile(string? fileName, SerializableLoadFormat format = SerializableLoadFormat.Json)
         {
+            if (fileName is null || fileName.Length == 0)
+                return false;
+
             using var fileStream = FileSystem.OpenRead(fileName);
             return LoadFromStream(fileStream, format);
         }
@@ -528,8 +542,11 @@ namespace Alternet.UI
         /// <param name="stream">The output stream to which the serialized data will be written.</param>
         /// <param name="format">The format in which to save the current state.</param>
         /// <returns>True if the operation was successful; otherwise, false.</returns>
-        public virtual bool SaveToStream(Stream stream, SerializableSaveFormat format = SerializableSaveFormat.Json)
+        public virtual bool SaveToStream(Stream? stream, SerializableSaveFormat format = SerializableSaveFormat.Json)
         {
+            if (stream is null)
+                return false;
+
             SaveToString(out var s, format);
             return StreamUtils.StringToStreamSafe(stream, s, Encoding.UTF8);
         }
@@ -540,8 +557,10 @@ namespace Alternet.UI
         /// <param name="stream">The input stream containing the serialized data.</param>
         /// <param name="format">The format in which the data is serialized.</param>
         /// <returns>True if the operation was successful; otherwise, false.</returns>
-        public virtual bool LoadFromStream(Stream stream, SerializableLoadFormat format = SerializableLoadFormat.Json)
+        public virtual bool LoadFromStream(Stream? stream, SerializableLoadFormat format = SerializableLoadFormat.Json)
         {
+            if (stream is null)
+                return false;
             var s = StreamUtils.StringFromStreamOrNull(stream, Encoding.UTF8);
 
             if (s == null)

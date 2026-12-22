@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Diagnostics;
 using System.Text;
 
 namespace Alternet.UI
@@ -31,6 +32,10 @@ namespace Alternet.UI
         private bool playSound = DefaultPlaySound;
         private DateTime snoozeTime = DateTime.MinValue;
         private string? soundPath = DefaultSoundPath;
+
+        static CalendarAlarmInfo()
+        {
+        }
 
         /// <summary>
         /// Gets or sets an advance time.
@@ -367,5 +372,17 @@ namespace Alternet.UI
 
         /// <inheritdoc/>
         protected override bool UseGuidForUniqueId => true;
+
+        [Conditional("DEBUG")]
+        private static void TestSaveLoad()
+        {
+            var instance = new CalendarAlarmInfo();
+
+            var replaced = PathUtils.PathVariables.Replace("{DOCUMENTS}/CalendarAlarmInfo.json");
+
+            instance.SaveToFile(replaced);
+
+            instance.LoadFromFile(replaced);
+        }
     }
 }
