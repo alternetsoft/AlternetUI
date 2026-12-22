@@ -11,10 +11,23 @@ using Alternet.Base.Collections;
 using Alternet.UI.Localization;
 using Alternet.UI.Extensions;
 
-namespace PropertyGridSample
+namespace Alternet.UI
 {
+    /// <summary>
+    /// Represents a panel that contains a categorized list of controls, a PropertyGrid
+    /// and a live preview of controls.
+    /// </summary>
     public partial class ControlsPreviewPanel : Panel
     {
+        /// <summary>
+        /// Gets or sets a dictionary of actions that can be performed on controls in the preview panel.
+        /// </summary>
+        public static readonly Dictionary<Type, Action<Object>> Actions = new();
+
+        /// <summary>
+        /// Gets or sets a value indicating whether to perform sample localization
+        /// of the PropertyGrid and other controls.
+        /// </summary>
         public static bool DoSampleLocalization = true;
 
         internal readonly SplittedPropertyGridPanel panel = new();
@@ -29,6 +42,11 @@ namespace PropertyGridSample
             // Registers known collection property editors.
             PropertyGridUtils.RegisterCollectionEditors();
         }
+
+        /// <summary>
+        /// Gets or sets a value indicating whether to show design corners for the selected control in the preview panel.
+        /// </summary>
+        public static bool DesignCorners { get; set; }
 
         private static void InitSampleLocalization()
         {
@@ -81,10 +99,19 @@ namespace PropertyGridSample
             }
         }
 
+        /// <summary>
+        /// Gets the PropertyGrid control.
+        /// </summary>
         public PropertyGrid PropGrid => panel.PropGrid;
 
+        /// <summary>
+        /// Gets the FillPanel control.
+        /// </summary>
         public AbstractControl ControlParent => panel.FillPanel;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="ControlsPreviewPanel"/> class.
+        /// </summary>
         public ControlsPreviewPanel()
         {
             InitSampleLocalization();
@@ -94,7 +121,6 @@ namespace PropertyGridSample
 
             void Fn()
             {
-                PropertyGridSettings.Default = new(this);
                 SetBackground(SystemColors.Window);
 
                 Title = "Alternet UI PropertyGrid Sample";
@@ -142,8 +168,6 @@ namespace PropertyGridSample
                             BorderSettings.DebugBorder);
                     }
                 };
-
-                InitToolBox();
 
                 PropGrid.PropertyCustomCreate += PropGrid_PropertyCustomCreate;
 
@@ -227,6 +251,9 @@ namespace PropertyGridSample
         {
         };
 
+        /// <summary>
+        /// Gets the ToolBox control.
+        /// </summary>
         public XTreeView ToolBox => panel.LeftListBox;
 
         private void PropGrid_PropertyCustomCreate(object? sender, CreatePropertyEventArgs e)
@@ -348,7 +375,7 @@ namespace PropertyGridSample
 
                 if (item.Instance is AbstractControl control)
                 {
-                    var hasBorder = PropertyGridSettings.Default!.DesignCorners
+                    var hasBorder = DesignCorners
                     && item.HasTicks
                     && !control.FlagsAndAttributes.HasFlag("NoDesignBorder");
 
@@ -400,7 +427,7 @@ namespace PropertyGridSample
                         panel.RemoveActions();
                         panel.AddAction("Toggle design corners", () =>
                         {
-                            PropertyGridSettings.Default?.DesignCorners = !PropertyGridSettings.Default.DesignCorners;
+                            DesignCorners = !DesignCorners;
                             UpdatePropertyGrid();
                         });
                         panel.SetMethodsAndActions(type, GetSelectedControl<Control>(), addMethods: true, clear: false);
@@ -453,12 +480,14 @@ namespace PropertyGridSample
             }
         }
 
+        /// <inheritdoc/>
         protected override void OnSystemColorsChanged(EventArgs e)
         {
             base.OnSystemColorsChanged(e);
             UpdatePropertyGrid();
         }
 
+        /// <inheritdoc/>
         protected override void DisposeManaged()
         {
             panel.LogControl.UnbindApplicationLog();
@@ -470,10 +499,6 @@ namespace PropertyGridSample
         }
 
         private void SetBackground(Color? color)
-        {
-        }
-
-        public class SettingsControl : HiddenBorder
         {
         }
     }

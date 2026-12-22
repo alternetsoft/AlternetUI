@@ -31,7 +31,6 @@ namespace PropertyGridSample
             set
             {
                 propertyGrid.BoolAsCheckBox = value;
-                mainWindow.UpdatePropertyGrid();
             }
         }
 
@@ -53,7 +52,6 @@ namespace PropertyGridSample
             set
             {
                 propertyGrid.ColorHasAlpha = value;
-                mainWindow.UpdatePropertyGrid();
             }
         }
 
@@ -100,7 +98,6 @@ namespace PropertyGridSample
             set
             {
                 propertyGrid.CreateStyle = value;
-                mainWindow.UpdatePropertyGrid();
             }
         }
 
@@ -114,7 +111,6 @@ namespace PropertyGridSample
             set
             {
                 propertyGrid.CreateStyleEx = value;
-                mainWindow.UpdatePropertyGrid();
             }
         }
     }

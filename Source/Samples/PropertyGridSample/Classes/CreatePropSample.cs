@@ -12,9 +12,9 @@ using Alternet.UI.Localization;
 
 namespace PropertyGridSample
 {
-    public partial class ControlsPreviewPanel
+    public partial class CreatePropSample
     {
-        private void InitDefaultPropertyGrid()
+        private void InitDefaultPropertyGrid(PropertyGrid PropGrid)
         {
             PropGrid.BeginUpdate();
             try
@@ -24,18 +24,17 @@ namespace PropertyGridSample
                 PropGrid.AddPropCategory("Properties");
                 PropGrid.AddProps(WelcomeProps.Default, null, true);
 
-                CreateCollectionProperties(false);
-                CreateStringProperties();
-                CreateColorProperties();
-                CreateEnumProperties();
-                CreateOtherProperties();
+                CreateCollectionProperties(PropGrid, false);
+                CreateStringProperties(PropGrid);
+                CreateColorProperties(PropGrid);
+                CreateEnumProperties(PropGrid);
+                CreateOtherProperties(PropGrid);
 
                 PropGrid.AddPropCategory("Nullable");
                 PropGrid.AddProps(NullableProps.Default);
 
                 if(!SystemSettings.AppearanceIsDark)
                     PropGrid.SetCategoriesBackgroundColor(Color.LightGray);
-                AfterSetProps();
             }
             finally
             {
@@ -44,7 +43,7 @@ namespace PropertyGridSample
             }
         }
 
-        void CreateOtherProperties(bool add = true)
+        void CreateOtherProperties(PropertyGrid PropGrid, bool add = true)
         {
             if (!add)
                 return;
@@ -76,7 +75,7 @@ namespace PropertyGridSample
                 true);
         }
 
-        void CreateCollectionProperties(bool add)
+        void CreateCollectionProperties(PropertyGrid PropGrid, bool add)
         {
             if (!add)
                 return;
@@ -100,7 +99,7 @@ namespace PropertyGridSample
             AddCollectionProp("Collection<object>", "ItemsObject");
         }
 
-        void CreateColorProperties()
+        void CreateColorProperties(PropertyGrid PropGrid)
         {
             var prm = PropertyGridUtils.CreateNewItemParams();
             PropGrid.AddPropCategory("Color");
@@ -160,7 +159,7 @@ namespace PropertyGridSample
             PropGrid.Add(prop);
         }
 
-        void CreateEnumProperties()
+        void CreateEnumProperties(PropertyGrid PropGrid)
         {
             PropGrid.AddPropCategory("Flags and Enum");
 
@@ -192,7 +191,7 @@ namespace PropertyGridSample
             PropGrid.Add(prop);
         }
 
-        void CreateStringProperties()
+        void CreateStringProperties(PropertyGrid PropGrid)
         {
             PropGrid.AddPropCategory("String");
             var prm = PropertyGridUtils.CreateNewItemParams();

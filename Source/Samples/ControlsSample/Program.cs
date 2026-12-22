@@ -111,7 +111,7 @@ namespace ControlsSample
                 {
                     if (uiLanguage == "ru")
                     {
-                        PropertyGridSample.ControlsPreviewPanel.DoSampleLocalization = false;
+                        ControlsPreviewPanel.DoSampleLocalization = false;
                         LocalizationManagerRu.Initialize();
                     }
                 }
@@ -138,8 +138,9 @@ namespace ControlsSample
 
             var window = new MainWindow();
 
-            var panel = new PropertyGridSample.ControlsPreviewPanel();
+            var panel = new ControlsPreviewPanel();
             tests = new PropertyGridSample.Tests(panel);
+            PropertyGridSample.ObjectInit.InitToolBox(panel);
 
             window.MainTabControl.Add("Controls", () => panel);
 

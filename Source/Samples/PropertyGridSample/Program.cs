@@ -12,6 +12,7 @@ namespace PropertyGridSample
         {
             var application = new Application();
             var control = new ControlsPreviewPanel();
+            ObjectInit.InitToolBox(control);
 
             var window = new Window
             {

@@ -105,7 +105,7 @@ namespace ControlsSample
 
         public static void ToolBoxAdd<T>()
         {
-            PropertyGridSample.ControlsPreviewPanel.LimitedTypesStatic.Add(typeof(T));
+            ObjectInit.LimitedTypes.Add(typeof(T));
         }
 
         public static void InitRichTextBox(object control)
@@ -185,7 +185,7 @@ namespace ControlsSample
             ToolBoxAdd<TreeView>();
             ToolBoxAdd<ListView>();
 
-            ObjectInit.Actions.Add(typeof(ScrollBar), InitScrollBar);
+            ControlsPreviewPanel.Actions.Add(typeof(ScrollBar), InitScrollBar);
 
 
             /*
@@ -193,31 +193,31 @@ namespace ControlsSample
             ToolBoxAdd<Alternet.UI.Slider>();
             */
 
-            ObjectInit.Actions.Add(typeof(RichTextBox), InitRichTextBox);
-            ObjectInit.Actions.Add(typeof(ComboBoxAndLabel), InitComboBoxAndLabel);
-            ObjectInit.Actions.Add(typeof(ComboBox), InitComboBox);
-            ObjectInit.Actions.Add(typeof(Button), InitButton);
-            ObjectInit.Actions.Add(typeof(ListBox), InitListBox);
-            ObjectInit.Actions.Add(typeof(CheckedListBox), InitCheckedListBox);
+            ControlsPreviewPanel.Actions.Add(typeof(RichTextBox), InitRichTextBox);
+            ControlsPreviewPanel.Actions.Add(typeof(ComboBoxAndLabel), InitComboBoxAndLabel);
+            ControlsPreviewPanel.Actions.Add(typeof(ComboBox), InitComboBox);
+            ControlsPreviewPanel.Actions.Add(typeof(Button), InitButton);
+            ControlsPreviewPanel.Actions.Add(typeof(ListBox), InitListBox);
+            ControlsPreviewPanel.Actions.Add(typeof(CheckedListBox), InitCheckedListBox);
 
-            ObjectInit.Actions.Add(typeof(CheckBox), (c) =>
+            ControlsPreviewPanel.Actions.Add(typeof(CheckBox), (c) =>
             {
                 (c as CheckBox)!.Text = "CheckBox";
             });
 
-            ObjectInit.Actions.Add(typeof(ListView), (c) =>
+            ControlsPreviewPanel.Actions.Add(typeof(ListView), (c) =>
             {
                 ListView listView = (c as ListView)!;
                 listView.SuggestedSize = DemoUtils.DefaultListSize;
                 InitListView(listView);
             });
 
-            ObjectInit.Actions.Add(typeof(RadioButton), (c) =>
+            ControlsPreviewPanel.Actions.Add(typeof(RadioButton), (c) =>
             {
                 (c as RadioButton)!.Text = "RadioButton";
             });
 
-            ObjectInit.Actions.Add(typeof(GroupBox), (c) =>
+            ControlsPreviewPanel.Actions.Add(typeof(GroupBox), (c) =>
             {
                 GroupBox groupBox = (c as GroupBox)!;
                 groupBox.Title = "GroupBox";
@@ -233,14 +233,14 @@ namespace ControlsSample
                 checkBox.Parent = groupBox;
             });
 
-            ObjectInit.Actions.Add(typeof(TreeView), (c) =>
+            ControlsPreviewPanel.Actions.Add(typeof(TreeView), (c) =>
             {
                 TreeView treeView = (c as TreeView)!;
                 treeView.SuggestedSize = DemoUtils.DefaultListSize;
                 InitTreeViewControl(treeView);
             });
 
-            ObjectInit.Actions.Add(typeof(ProgressBar), (c) =>
+            ControlsPreviewPanel.Actions.Add(typeof(ProgressBar), (c) =>
             {
                 ProgressBar control = (c as ProgressBar)!;
                 control.OrientationChanged += OrientationChanged;
