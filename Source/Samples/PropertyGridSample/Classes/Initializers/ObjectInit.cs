@@ -78,9 +78,7 @@ namespace PropertyGridSample
                 noTicks.Add(typeof(ResizableBorder));
                 noTicks.Add(typeof(ResizableWindowBorder));
 
-                bool logAddedControls = false;
                 bool logNotAddedControls = false;
-
 
                 ToolBoxAdd<AnimatedSpeedButton>(ObjectInit.InitAnimatedSpeedButton);
                 ToolBoxAdd<AnimationPlayer>(ObjectInit.InitAnimationPlayer);
@@ -229,22 +227,7 @@ namespace PropertyGridSample
                     }
                 }
 
-                List<ControlsPreviewPanel.ControlListBoxItem> items = new();
-
-                ControlsPreviewPanel.ControlListBoxItem item;
-
-                foreach (Type type in LimitedTypes)
-                {
-                    item = new(type)
-                    {
-                        HasTicks = noTicks.IndexOf(type) < 0,
-                        HasMargins = true,
-                    };
-
-                    if (logAddedControls)
-                        App.Log($"typeof({type.FullName}),");
-                    items.Add(item);
-                }
+                var items = owner.CreateItems(LimitedTypes);
 
                 items.Add(CreateDialogItem<ColorDialog>());
                 items.Add(CreateDialogItem<OpenFileDialog>(ObjectInit.InitOpenFileDialog));
@@ -256,50 +239,10 @@ namespace PropertyGridSample
                 items.Add(CreateDialogItem<PrintDialog>(ObjectInit.InitPrintDialog));
 
                 items.Sort();
-
-                BaseDictionary<string, TreeViewItem> categories = new();
-
-                foreach (var elem in items)
-                {
-                    var type = elem.InstanceType;
-                    var categoryAttr = AssemblyUtils.GetControlCategory(type) ?? otherCat;
-
-                    if (categoryAttr.IsHidden || categoryAttr.IsInternal)
-                        continue;
-
-                    var categoryTitle = categoryAttr.CategoryTitle;
-
-                    if (!categories.TryGetValue(categoryTitle, out var categoryItem))
-                    {
-                        categoryItem = new TreeViewItem(categoryTitle);
-                        categoryItem.HideSelection = true;
-                        categoryItem.ExpandOnClick = true;
-                        categoryItem.AutoCollapseSiblings = true;
-                        categories[categoryTitle] = categoryItem;
-                        owner.ToolBox.Add(categoryItem);
-                    }
-
-                    categoryItem.Add(elem);
-
-                }
+                owner.Add(items);
             }
 
-            owner.ToolBox.DoInsideUpdate(() =>
-            {
-                Fn();
-
-                owner.ToolBox.RootItem.Sort();
-
-                /*
-                ControlListBoxItem item = new(typeof(SettingsControl))
-                {
-                    PropInstance = PropertyGridSettings.Default,
-                    EventInstance = new object(),
-                    Text = "Options",
-                };
-                ToolBox.Add(item);
-                */
-            });
+            Fn();
         }
 
         public static void InitUserControl(UserControl control)

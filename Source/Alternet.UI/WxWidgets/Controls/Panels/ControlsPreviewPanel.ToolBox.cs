@@ -14,6 +14,91 @@ namespace Alternet.UI
     public partial class ControlsPreviewPanel
     {
         /// <summary>
+        /// Adds a collection of control types to the tool box, organizing
+        /// them into categories based on their control types.
+        /// </summary>
+        /// <param name="types">The types of controls to add.</param>
+        /// <param name="noTicks">The types of controls that should not have ticks. Optional.</param>
+        public void Add(IEnumerable<Type> types, IEnumerable<Type>? noTicks = null)
+        {
+            var items = CreateItems(types, noTicks);
+            items.Sort();
+            Add(items);
+        }
+
+        /// <summary>
+        /// Adds a collection of <see cref="ControlListBoxItem"/> instances to the tool box,
+        /// organizing them into categories based on their control types.
+        /// </summary>
+        /// <param name="items">The <see cref="ControlListBoxItem"/> instances to add.</param>
+        public void Add(IEnumerable<ControlListBoxItem> items)
+        {
+            ToolBox.DoInsideUpdate(() =>
+            {
+                BaseDictionary<string, TreeViewItem> categories = new();
+
+                var otherCat = new ControlCategoryAttribute("Other");
+
+                foreach (var elem in items)
+                {
+                    var type = elem.InstanceType;
+                    var categoryAttr = AssemblyUtils.GetControlCategory(type) ?? otherCat;
+
+                    if (categoryAttr.IsHidden || categoryAttr.IsInternal)
+                        continue;
+
+                    var categoryTitle = categoryAttr.CategoryTitle;
+
+                    if (!categories.TryGetValue(categoryTitle, out var categoryItem))
+                    {
+                        categoryItem = new TreeViewItem(categoryTitle);
+                        categoryItem.HideSelection = true;
+                        categoryItem.ExpandOnClick = true;
+                        categoryItem.AutoCollapseSiblings = true;
+                        categories[categoryTitle] = categoryItem;
+                        ToolBox.Add(categoryItem);
+                    }
+
+                    categoryItem.Add(elem);
+                }
+
+                ToolBox.RootItem.Sort();
+            });
+        }
+
+        /// <summary>
+        /// Creates a list of <see cref="ControlListBoxItem"/> instances for the specified control types.
+        /// </summary>
+        /// <param name="types">The types of controls to create items for.</param>
+        /// <param name="noTicks">The types of controls that should not have ticks.</param>
+        /// <returns>A list of <see cref="ControlListBoxItem"/> instances.</returns>
+        public List<ControlsPreviewPanel.ControlListBoxItem> CreateItems(
+            IEnumerable<Type> types,
+            IEnumerable<Type>? noTicks = null)
+        {
+            bool logAddedControls = false;
+
+            List<ControlsPreviewPanel.ControlListBoxItem> items = new();
+
+            ControlsPreviewPanel.ControlListBoxItem item;
+
+            foreach (Type type in types)
+            {
+                item = new(type)
+                {
+                    HasTicks = noTicks?.Contains(type) ?? false,
+                    HasMargins = true,
+                };
+
+                if (logAddedControls)
+                    App.Log($"typeof({type.FullName}),");
+                items.Add(item);
+            }
+
+            return items;
+        }
+
+        /// <summary>
         /// Gets the selected control of the specified type.
         /// </summary>
         /// <typeparam name="T"></typeparam>
