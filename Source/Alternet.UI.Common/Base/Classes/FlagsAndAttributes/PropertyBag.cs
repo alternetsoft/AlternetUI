@@ -723,19 +723,19 @@ namespace Alternet.UI
         }
 
         /// <inheritdoc/>
-        public void SetDateProperty(string name, DateOnly value)
+        public virtual void SetDateProperty(string name, DateOnly value)
         {
             SetStringProperty(name, DateToString(value));
         }
 
         /// <inheritdoc/>
-        public void SetTimeProperty(string name, TimeOnly value)
+        public virtual void SetTimeProperty(string name, TimeOnly value)
         {
             SetStringProperty(name, TimeToString(value));
         }
 
         /// <inheritdoc/>
-        public bool TryGetTimeProperty(string name, out TimeOnly value)
+        public virtual bool TryGetTimeProperty(string name, out TimeOnly value)
         {
             if (TryGetStringProperty(name, out var str) &&
                 TryTimeFromString(str, out var timeValue))
@@ -749,7 +749,7 @@ namespace Alternet.UI
         }
 
         /// <inheritdoc/>
-        public bool TryGetDateProperty(string name, out DateOnly value)
+        public virtual bool TryGetDateProperty(string name, out DateOnly value)
         {
             if (TryGetStringProperty(name, out var str) &&
                 TryDateFromString(str, out var dateValue))
@@ -776,6 +776,18 @@ namespace Alternet.UI
         public bool HasProperty(string name)
         {
             return properties.ContainsKey(name);
+        }
+
+        /// <inheritdoc/>
+        public virtual bool FromInstance(object instance, InstanceFieldDescriptor descriptor, string? prefix = null)
+        {
+            return false;
+        }
+
+        /// <inheritdoc/>
+        public virtual bool ToInstance(object instance, InstanceFieldDescriptor descriptor, string? prefix = null)
+        {
+            return false;
         }
     }
 }
