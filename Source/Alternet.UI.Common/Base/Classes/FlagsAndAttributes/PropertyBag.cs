@@ -15,6 +15,11 @@ namespace Alternet.UI
     {
         private readonly BaseDictionary<string, object?> properties = new();
 
+        static PropertyBag()
+        {
+            RegisterTypes();
+        }
+
         /// <summary>
         /// Initializes a new instance of the <see cref="PropertyBag"/> class.
         /// </summary>
@@ -574,6 +579,18 @@ namespace Alternet.UI
         }
 
         /// <inheritdoc/>
+        public virtual bool TryGetProperty(string name, out object? value)
+        {
+            if (properties.TryGetValue(name, out value))
+            {
+                return true;
+            }
+
+            value = default!;
+            return false;
+        }
+
+        /// <inheritdoc/>
         public virtual void Clear()
         {
             properties.Clear();
@@ -781,13 +798,401 @@ namespace Alternet.UI
         /// <inheritdoc/>
         public virtual bool FromInstance(object instance, InstanceFieldDescriptor descriptor, string? prefix = null)
         {
+            return descriptor.BagFromInstance(this, instance, prefix);
+        }
+
+        /// <summary>
+        /// Defines a delegate that represents a method for synchronizing properties
+        /// between a property bag and an instance of an object.
+        /// </summary>
+        /// <param name="propertyBag">The property bag to synchronize.</param>
+        /// <param name="instance">The instance of the object to synchronize.</param>
+        /// <param name="descriptor">The descriptor of the instance field.</param>
+        /// <param name="prefix">An optional prefix for the property names.</param>
+        public delegate bool SyncPropetyBagAndInstance(
+            IPropertyBag propertyBag,
+            object instance,
+            InstanceFieldDescriptor descriptor,
+            string? prefix = null);
+
+        /// <summary>
+        /// Gets the type registry that maps types to their corresponding <see cref="TypeRegistryItem"/> instances.
+        /// </summary>
+        public static BaseDictionary<Type, TypeRegistryItem> TypeRegistry { get; }
+            = new BaseDictionary<Type, TypeRegistryItem>();
+
+        /// <summary>
+        /// Defines a class that represents an item in the type registry, containing information about a type
+        /// and the methods to synchronize properties between a property bag and an instance of that type.
+        /// </summary>
+        public class TypeRegistryItem
+        {
+            /// <summary>
+            /// Initializes a new instance of the <see cref="TypeRegistryItem"/> class with the specified type,
+            /// and the methods to synchronize properties between a property bag and an instance of that type.
+            /// </summary>
+            /// <param name="type">The type represented by this registry item.</param>
+            /// <param name="fromInstance">The method to synchronize properties
+            /// from an instance to a property bag.</param>
+            /// <param name="toInstance">The method to synchronize properties
+            /// from a property bag to an instance.</param>
+            public TypeRegistryItem(
+                Type type,
+                SyncPropetyBagAndInstance fromInstance,
+                SyncPropetyBagAndInstance toInstance)
+            {
+                Type = type;
+                FromInstance = fromInstance;
+                ToInstance = toInstance;
+            }
+
+            /// <summary>
+            /// Gets the type represented by this registry item.
+            /// </summary>
+            public Type Type { get; }
+
+            /// <summary>
+            /// Gets or sets the method to synchronize properties from an instance to a property bag.
+            /// </summary>
+            public SyncPropetyBagAndInstance FromInstance { get; set; }
+
+            /// <summary>
+            /// Gets or sets the method to synchronize properties from a property bag to an instance.
+            /// </summary>
+            public SyncPropetyBagAndInstance ToInstance { get; set; }
+        }
+
+        /// <summary>
+        /// Registers a type in the type registry with the specified methods to synchronize properties
+        /// between a property bag and an instance of that type.
+        /// </summary>
+        /// <param name="type">The type to register.</param>
+        /// <param name="fromInstance">The method to synchronize properties
+        /// from an instance to a property bag.</param>
+        /// <param name="toInstance">The method to synchronize properties
+        /// from a property bag to an instance.</param>
+        public static void RegisterType(
+            Type type,
+            SyncPropetyBagAndInstance fromInstance,
+            SyncPropetyBagAndInstance toInstance)
+        {
+            var item = new TypeRegistryItem(type, fromInstance, toInstance);
+            TypeRegistry[type] = item;
+        }
+
+        /// <summary>
+        /// Registers a type in the type registry with the specified methods to synchronize properties
+        /// between a property bag and an instance of that type.
+        /// </summary>
+        /// <typeparam name="T">The type to register.</typeparam>
+        /// <param name="fromInstance">The method to synchronize properties from an instance to a property bag.</param>
+        /// <param name="toInstance">The method to synchronize properties from a property bag to an instance.</param>
+        public static void RegisterType<T>(
+            SyncPropetyBagAndInstance fromInstance,
+            SyncPropetyBagAndInstance toInstance)
+        {
+            RegisterType(typeof(T), fromInstance, toInstance);
+        }
+
+        private static bool IntFieldFromInstance(
+            IPropertyBag propertyBag,
+            object instance,
+            InstanceFieldDescriptor descriptor,
+            string? prefix = null)
+        {
+            var value = descriptor.GetValueOrNull(instance);
+            if (value is null)
+            {
+                return propertyBag.Remove(descriptor.NameWithPrefix(prefix));
+            }
+
+            propertyBag.SetIntProperty(descriptor.NameWithPrefix(prefix), (int)value);
+            return true;
+        }
+
+        private static bool IntFieldToInstance(
+            IPropertyBag propertyBag,
+            object instance,
+            InstanceFieldDescriptor descriptor,
+            string? prefix = null)
+        {
+            if (propertyBag.TryGetIntProperty(descriptor.NameWithPrefix(prefix), out int value))
+            {
+                descriptor.SetValue?.Invoke(instance, value);
+                return true;
+            }
+
             return false;
+        }
+
+        private static bool DateOnlyFieldToInstance(
+            IPropertyBag propertyBag,
+            object instance,
+            InstanceFieldDescriptor descriptor,
+            string? prefix = null)
+        {
+            if (propertyBag.TryGetDateProperty(descriptor.NameWithPrefix(prefix), out var value))
+            {
+                descriptor.SetValue?.Invoke(instance, value);
+                return true;
+            }
+
+            return false;
+        }
+
+        private static bool TimeOnlyFieldToInstance(
+            IPropertyBag propertyBag,
+            object instance,
+            InstanceFieldDescriptor descriptor,
+            string? prefix = null)
+        {
+            if (propertyBag.TryGetTimeProperty(descriptor.NameWithPrefix(prefix), out var value))
+            {
+                descriptor.SetValue?.Invoke(instance, value);
+                return true;
+            }
+
+            return false;
+        }
+
+        private static bool TimeSpanFieldToInstance(
+            IPropertyBag propertyBag,
+            object instance,
+            InstanceFieldDescriptor descriptor,
+            string? prefix = null)
+        {
+            if (propertyBag.TryGetTimeSpanProperty(descriptor.NameWithPrefix(prefix), out var value))
+            {
+                descriptor.SetValue?.Invoke(instance, value);
+                return true;
+            }
+
+            return false;
+        }
+
+        private static bool DateTimeFieldToInstance(
+            IPropertyBag propertyBag,
+            object instance,
+            InstanceFieldDescriptor descriptor,
+            string? prefix = null)
+        {
+            if (propertyBag.TryGetDateTimeProperty(descriptor.NameWithPrefix(prefix), out var value))
+            {
+                descriptor.SetValue?.Invoke(instance, value);
+                return true;
+            }
+
+            return false;
+        }
+
+        private static bool TimeZoneInfoFieldToInstance(
+            IPropertyBag propertyBag,
+            object instance,
+            InstanceFieldDescriptor descriptor,
+            string? prefix = null)
+        {
+            if (propertyBag.TryGetTimeZoneProperty(descriptor.NameWithPrefix(prefix), out var value))
+            {
+                descriptor.SetValue?.Invoke(instance, value);
+                return true;
+            }
+
+            return false;
+        }
+
+        private static bool BoolFieldToInstance(
+            IPropertyBag propertyBag,
+            object instance,
+            InstanceFieldDescriptor descriptor,
+            string? prefix = null)
+        {
+            if (propertyBag.TryGetBoolProperty(descriptor.NameWithPrefix(prefix), out var value))
+            {
+                descriptor.SetValue?.Invoke(instance, value);
+                return true;
+            }
+
+            return false;
+        }
+
+        private static bool StringFieldToInstance(
+            IPropertyBag propertyBag,
+            object instance,
+            InstanceFieldDescriptor descriptor,
+            string? prefix = null)
+        {
+            if (propertyBag.TryGetStringProperty(descriptor.NameWithPrefix(prefix), out var value))
+            {
+                descriptor.SetValue?.Invoke(instance, value);
+                return true;
+            }
+
+            return false;
+        }
+
+        private static bool UniqueIdFieldToInstance(
+            IPropertyBag propertyBag,
+            object instance,
+            InstanceFieldDescriptor descriptor,
+            string? prefix = null)
+        {
+            if (propertyBag.TryGetUniqueIdProperty(descriptor.NameWithPrefix(prefix), out var value))
+            {
+                descriptor.SetValue?.Invoke(instance, value);
+                return true;
+            }
+
+            return false;
+        }
+
+        private static bool TimeOnlyFieldFromInstance(
+            IPropertyBag propertyBag,
+            object instance,
+            InstanceFieldDescriptor descriptor,
+            string? prefix = null)
+        {
+            var value = descriptor.GetValueOrNull(instance);
+            if (value is null)
+            {
+                return propertyBag.Remove(descriptor.NameWithPrefix(prefix));
+            }
+
+            propertyBag.SetTimeProperty(descriptor.NameWithPrefix(prefix), (TimeOnly)value);
+            return true;
+        }
+
+        private static bool TimeSpanFieldFromInstance(
+            IPropertyBag propertyBag,
+            object instance,
+            InstanceFieldDescriptor descriptor,
+            string? prefix = null)
+        {
+            var value = descriptor.GetValueOrNull(instance);
+            if (value is null)
+            {
+                return propertyBag.Remove(descriptor.NameWithPrefix(prefix));
+            }
+
+            propertyBag.SetTimeSpanProperty(descriptor.NameWithPrefix(prefix), (TimeSpan)value);
+            return true;
+        }
+
+        private static bool DateTimeFieldFromInstance(
+            IPropertyBag propertyBag,
+            object instance,
+            InstanceFieldDescriptor descriptor,
+            string? prefix = null)
+        {
+            var value = descriptor.GetValueOrNull(instance);
+            if (value is null)
+            {
+                return propertyBag.Remove(descriptor.NameWithPrefix(prefix));
+            }
+
+            propertyBag.SetDateTimeProperty(descriptor.NameWithPrefix(prefix), (DateTime)value);
+            return true;
+        }
+
+        private static bool TimeZoneInfoFieldFromInstance(
+            IPropertyBag propertyBag,
+            object instance,
+            InstanceFieldDescriptor descriptor,
+            string? prefix = null)
+        {
+            var value = descriptor.GetValueOrNull(instance);
+            if (value is null)
+            {
+                return propertyBag.Remove(descriptor.NameWithPrefix(prefix));
+            }
+
+            propertyBag.SetTimeZoneProperty(descriptor.NameWithPrefix(prefix), (TimeZoneInfo)value);
+            return true;
+        }
+
+        private static bool DateOnlyFieldFromInstance(
+            IPropertyBag propertyBag,
+            object instance,
+            InstanceFieldDescriptor descriptor,
+            string? prefix = null)
+        {
+            var value = descriptor.GetValueOrNull(instance);
+            if (value is null)
+            {
+                return propertyBag.Remove(descriptor.NameWithPrefix(prefix));
+            }
+
+            propertyBag.SetDateProperty(descriptor.NameWithPrefix(prefix), (DateOnly)value);
+            return true;
+        }
+
+        private static bool BoolFieldFromInstance(
+            IPropertyBag propertyBag,
+            object instance,
+            InstanceFieldDescriptor descriptor,
+            string? prefix = null)
+        {
+            var value = descriptor.GetValueOrNull(instance);
+            if (value is null)
+            {
+                return propertyBag.Remove(descriptor.NameWithPrefix(prefix));
+            }
+
+            propertyBag.SetBoolProperty(descriptor.NameWithPrefix(prefix), (bool)value);
+            return true;
+        }
+
+        private static bool UniqueIdFieldFromInstance(
+            IPropertyBag propertyBag,
+            object instance,
+            InstanceFieldDescriptor descriptor,
+            string? prefix = null)
+        {
+            var value = descriptor.GetValueOrNull(instance);
+            if (value is null)
+            {
+                return propertyBag.Remove(descriptor.NameWithPrefix(prefix));
+            }
+
+            propertyBag.SetUniqueIdProperty(descriptor.NameWithPrefix(prefix), (ObjectUniqueId)value);
+            return true;
+        }
+
+        private static bool StringFieldFromInstance(
+            IPropertyBag propertyBag,
+            object instance,
+            InstanceFieldDescriptor descriptor,
+            string? prefix = null)
+        {
+            var value = descriptor.GetValueOrNull(instance);
+            if (value is null)
+            {
+                return propertyBag.Remove(descriptor.NameWithPrefix(prefix));
+            }
+
+            propertyBag.SetStringProperty(descriptor.NameWithPrefix(prefix), value.ToString() ?? string.Empty);
+            return true;
+        }
+
+        /// <summary>
+        /// Registers types in the type registry.
+        /// </summary>
+        public static void RegisterTypes()
+        {
+            RegisterType<int>(IntFieldFromInstance, IntFieldToInstance);
+            RegisterType<DateOnly>(DateOnlyFieldFromInstance, DateOnlyFieldToInstance);
+            RegisterType<TimeOnly>(TimeOnlyFieldFromInstance, TimeOnlyFieldToInstance);
+            RegisterType<DateTime>(DateTimeFieldFromInstance, DateTimeFieldToInstance);
+            RegisterType<TimeSpan>(TimeSpanFieldFromInstance, TimeSpanFieldToInstance);
+            RegisterType<TimeZoneInfo>(TimeZoneInfoFieldFromInstance, TimeZoneInfoFieldToInstance);
+            RegisterType<bool>(BoolFieldFromInstance, BoolFieldToInstance);
+            RegisterType<string>(StringFieldFromInstance, StringFieldToInstance);
+            RegisterType<ObjectUniqueId>(UniqueIdFieldFromInstance, UniqueIdFieldToInstance);
         }
 
         /// <inheritdoc/>
         public virtual bool ToInstance(object instance, InstanceFieldDescriptor descriptor, string? prefix = null)
         {
-            return false;
+            return descriptor.BagToInstance(this, instance, prefix);
         }
     }
 }

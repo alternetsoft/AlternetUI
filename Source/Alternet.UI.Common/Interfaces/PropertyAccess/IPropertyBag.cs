@@ -192,6 +192,15 @@ namespace Alternet.UI
         bool TryGetProperty<TProperty>(string name, out TProperty value);
 
         /// <summary>
+        /// Tries to get the value of a property by name.
+        /// </summary>
+        /// <param name="name">The name of the property.</param>
+        /// <param name="value">When this method returns, contains
+        /// the value of the property if found; otherwise, the default value for the type.</param>
+        /// <returns><c>true</c> if the property was found; otherwise, <c>false</c>.</returns>
+        bool TryGetProperty(string name, out object? value);
+
+        /// <summary>
         /// Gets the value of a property by name.
         /// </summary>
         /// <param name="name">The name of the property.</param>

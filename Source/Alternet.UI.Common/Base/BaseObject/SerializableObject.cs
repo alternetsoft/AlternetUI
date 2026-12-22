@@ -25,6 +25,10 @@ namespace Alternet.UI
     /// </summary>
     public record InstanceFieldDescriptor
     {
+        private Type type;
+        private bool typeRegistryLoaded = false;
+        private PropertyBag.TypeRegistryItem? typeRegistry;
+
         /// <summary>
         /// Initializes a new instance of the <see cref="InstanceFieldDescriptor"/>
         /// class with the specified field name, type, getter delegate, and setter delegate.
@@ -43,7 +47,7 @@ namespace Alternet.UI
             InstanceFieldSetter? setValue)
         {
             Name = name;
-            Type = type;
+            this.type = type;
             GetValue = getValue;
             SetValue = setValue;
         }
@@ -63,7 +67,96 @@ namespace Alternet.UI
         /// <summary>
         /// Gets or sets the .NET data type of the field.
         /// </summary>
-        public required Type Type { get; set; }
+        public required Type FieldType
+        {
+            get => type;
+            set
+            {
+                type = value;
+            }
+        }
+
+        /// <summary>
+        /// Gets the name of the field with an optional prefix.
+        /// </summary>
+        /// <param name="prefix">The optional prefix to prepend to the field name.</param>
+        /// <returns>The field name with the prefix if provided; otherwise, the field name.</returns>
+        public string NameWithPrefix(string? prefix)
+        {
+            if (prefix is null || prefix.Length == 0)
+                return Name;
+            return prefix + "." + Name;
+        }
+
+        /// <summary>
+        /// Gets the type registry item associated with the field's data type.
+        /// </summary>
+        /// <returns>The type registry item if found; otherwise, null.</returns>
+        protected virtual PropertyBag.TypeRegistryItem? GetTypeRegistry()
+        {
+            if (typeRegistryLoaded)
+                return typeRegistry;
+            typeRegistryLoaded = true;
+            typeRegistry = PropertyBag.TypeRegistry.GetValueOrDefault(FieldType);
+            return typeRegistry;
+        }
+
+        /// <summary>
+        /// Gets field value from the property bag and saves it to the specified instance of the object.
+        /// </summary>
+        /// <param name="propertyBag">The property bag to retrieve the value from.</param>
+        /// <param name="instance">The instance of the object to save the value to.</param>
+        /// <param name="prefix">An optional prefix for the property names.</param>
+        /// <returns>True if the value was successfully saved; otherwise, false.</returns>
+        public virtual bool BagToInstance(IPropertyBag propertyBag, object instance, string? prefix = null)
+        {
+            var typeRegistry = GetTypeRegistry();
+
+            if (typeRegistry is null)
+            {
+                if (propertyBag.TryGetProperty(NameWithPrefix(prefix), out var value))
+                {
+                    if (SetValue is null)
+                        return false;
+                    SetValue.Invoke(instance, value);
+                    return true;
+                }
+                else
+                    return false;
+            }
+
+            return typeRegistry.ToInstance(propertyBag, instance, this, prefix);
+        }
+
+        /// <summary>
+        /// Gets field value from the specified instance of the object and saves it to the property bag.
+        /// </summary>
+        /// <param name="propertyBag">The property bag to save the value to.</param>
+        /// <param name="instance">The instance of the object to retrieve the value from.</param>
+        /// <param name="prefix">An optional prefix for the property names.</param>
+        /// <returns>True if the value was successfully saved; otherwise, false.</returns>
+        public virtual bool BagFromInstance(IPropertyBag propertyBag, object instance, string? prefix = null)
+        {
+            var typeRegistry = GetTypeRegistry();
+
+            if (typeRegistry is null)
+            {
+                if (GetValue is not null)
+                {
+                    var value = GetValue.Invoke(instance);
+
+                    if (value is not null)
+                    {
+                        propertyBag.SetProperty(NameWithPrefix(prefix), value);
+                        return true;
+                    }
+                }
+
+                return propertyBag.Remove(NameWithPrefix(prefix));
+            }
+
+            return typeRegistry.FromInstance(propertyBag, instance, this, prefix);
+        }
 
         /// <summary>
         /// Gets or sets the delegate that retrieves the value of the field from an instance of the object.
@@ -79,6 +172,19 @@ namespace Alternet.UI
         /// Gets or sets the delegate that sets the value of the field on an instance of the object.
         /// </summary>
         public InstanceFieldSetter? SetValue { get; set; }
+
+        /// <summary>
+        /// Gets the value of the field from the specified instance of the object,
+        /// or returns null if the getter delegate is not defined.
+        /// </summary>
+        /// <param name="instance">The instance of the object to retrieve the value from.</param>
+        /// <returns>The value of the field, or null if the getter delegate is not defined.</returns>
+        public object? GetValueOrNull(object instance)
+        {
+            if (GetValue is null)
+                return null;
+            return GetValue(instance);
+        }
     }
 
     /// <summary>
@@ -229,7 +335,7 @@ namespace Alternet.UI
         /// Gets or sets the <see cref="ISerializableObjectManager"/> instance
         /// used for managing the serialization and deserialization of this instance.
         /// </summary>
-        public virtual ISerializableObjectManager? SerializableObjectManager { get;set; }
+        public virtual ISerializableObjectManager? SerializableObjectManager { get; set; }
 
         /// <summary>
         /// Gets a read-only list of <see cref="InstanceFieldDescriptor"/> instances

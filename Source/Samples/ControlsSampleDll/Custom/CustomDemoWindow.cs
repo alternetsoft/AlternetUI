@@ -107,7 +107,7 @@ namespace Alternet.UI
 
             App.AddIdleTask(() =>
             {
-                pageContainer!.SelectedIndex = 0;
+              //  pageContainer!.SelectedIndex = 0;
             });
         }
 
