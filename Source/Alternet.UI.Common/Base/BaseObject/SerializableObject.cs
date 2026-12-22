@@ -25,7 +25,7 @@ namespace Alternet.UI
     /// </summary>
     public record InstanceFieldDescriptor
     {
-        private Type type;
+        private Type type = typeof(object);
         private bool typeRegistryLoaded = false;
         private PropertyBag.TypeRegistryItem? typeRegistry;
 
@@ -47,7 +47,7 @@ namespace Alternet.UI
             InstanceFieldSetter? setValue)
         {
             Name = name;
-            this.type = type;
+            FieldType = type;
             GetValue = getValue;
             SetValue = setValue;
         }
@@ -72,7 +72,11 @@ namespace Alternet.UI
             get => type;
             set
             {
+                if (type == value)
+                    return;
                 type = value;
+                typeRegistryLoaded = false;
+                typeRegistry = null;
             }
         }
 

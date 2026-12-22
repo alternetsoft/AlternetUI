@@ -198,18 +198,6 @@ namespace Alternet.UI
                 return LightDrawingResource;
             }
         }
-
-        /// <inheritdoc/>
-        public override bool SaveTo(ISerializableObjectContext? context)
-        {
-            throw new NotImplementedException();
-        }
-
-        /// <inheritdoc/>
-        public override bool LoadFrom(ISerializableObjectContext? context)
-        {
-            throw new NotImplementedException();
-        }
     }
 
     /// <summary>
