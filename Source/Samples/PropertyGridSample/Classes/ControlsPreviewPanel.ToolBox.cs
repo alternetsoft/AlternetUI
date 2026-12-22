@@ -16,10 +16,8 @@ namespace PropertyGridSample
 
         readonly List<Type> LimitedTypes = new();
 
-        private void InitToolBox()
+        protected virtual void InitToolBox()
         {
-            InitTestsAll();
-
             void Fn()
             {
                 List<Type> noTicks = new();
@@ -253,22 +251,13 @@ namespace PropertyGridSample
             });
         }
 
-        private T? GetSelectedControl<T>()
+        internal T? GetSelectedControl<T>()
         {
             if (ToolBox.SelectedItem is not ControlListBoxItem item)
                 return default;
             if (item.Instance is T control)
                 return control;
             return default;
-        }
-
-        void ReorderButtonsTest()
-        {
-            var control = GetSelectedControl<PanelOkCancelButtons>();
-            if (control is null)
-                return;
-            control.SetChildIndex(control.CancelButton, 0);
-            control.SetChildIndex(control.OkButton, -1);
         }
 
         void ToolBoxAdd<T>()
@@ -287,24 +276,6 @@ namespace PropertyGridSample
         {
             LimitedTypes.Add(typeof(T));
             ObjectInit.AddAction<T>(action);
-
-            AddControlAction<T>("ColorMode = null", (c) =>
-            {
-                c.ColorMode = null;
-                c.Invalidate();
-            });
-
-            AddControlAction<T>("ColorMode = Light", (c) =>
-            {
-                c.ColorMode = ControlColorMode.Light;
-                c.Invalidate();
-            });
-
-            AddControlAction<T>("ColorMode = Dark", (c) =>
-            {
-                c.ColorMode = ControlColorMode.Dark;
-                c.Invalidate();
-            });
         }
 
         internal void AddMainWindow()

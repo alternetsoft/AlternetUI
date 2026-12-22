@@ -12,7 +12,7 @@ using System.IO;
 
 namespace PropertyGridSample
 {
-    public partial class ControlsPreviewPanel
+    public partial class Tests
     {
         internal void TestMemoFind()
         {
@@ -120,7 +120,7 @@ namespace PropertyGridSample
 
             PropertyGridUtils.AddSimpleAction<TextBox>("SelectionStart++", () =>
             {
-                var control = GetSelectedControl<TextBox>();
+                var control = Owner.GetSelectedControl<TextBox>();
                 if (control is null)
                     return;
                 control.SelectionStart += 1;
@@ -128,7 +128,7 @@ namespace PropertyGridSample
 
             PropertyGridUtils.AddSimpleAction<TextBox>("SelectionStart--", () =>
             {
-                var control = GetSelectedControl<TextBox>();
+                var control = Owner.GetSelectedControl<TextBox>();
                 if (control is null)
                     return;
                 control.SelectionStart -= 1;
@@ -136,7 +136,7 @@ namespace PropertyGridSample
 
             PropertyGridUtils.AddSimpleAction<TextBox>("SelectionLength--", () =>
             {
-                var control = GetSelectedControl<TextBox>();
+                var control = Owner.GetSelectedControl<TextBox>();
                 if (control is null)
                     return;
                 control.SelectionLength -= 1;
@@ -144,7 +144,7 @@ namespace PropertyGridSample
 
             PropertyGridUtils.AddSimpleAction<TextBox>("SelectionLength++", () =>
             {
-                var control = GetSelectedControl<TextBox>();
+                var control = Owner.GetSelectedControl<TextBox>();
                 if (control is null)
                     return;
                 control.SelectionLength += 1;
@@ -152,7 +152,7 @@ namespace PropertyGridSample
 
             PropertyGridUtils.AddSimpleAction<TextBox>("Change SelectedText", () =>
             {
-                var control = GetSelectedControl<TextBox>();
+                var control = Owner.GetSelectedControl<TextBox>();
                 if (control is null)
                     return;
 

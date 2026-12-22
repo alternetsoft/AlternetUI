@@ -12,7 +12,7 @@ using System.IO;
 
 namespace PropertyGridSample
 {
-    public partial class ControlsPreviewPanel
+    public partial class Tests
     {
         void InitTestsXTreeView()
         {
@@ -117,7 +117,7 @@ namespace PropertyGridSample
             {
                 var resNameHighDpi = $"{pathPrefix}{s}{highDpiSuffix}.png";
                 var resName = $"{pathPrefix}{s}.png";
-                var selectedName = HasScaleFactor ? resNameHighDpi : resName;
+                var selectedName = control.HasScaleFactor ? resNameHighDpi : resName;
 
                 if (!imgList.AddFromAssemblyUrl(typeof(ObjectInit).Assembly, selectedName))
                     continue;

@@ -12,7 +12,7 @@ using System.IO;
 
 namespace PropertyGridSample
 {
-    public partial class ControlsPreviewPanel
+    public partial class Tests
     {
         void InitTestsToolBar()
         {
@@ -37,7 +37,7 @@ namespace PropertyGridSample
             PropertyGridUtils.AddSimpleAction<ToolBar>(
                 "Configure as ContextMenu",
                 () => {
-                    var control = GetSelectedControl<ToolBar>();
+                    var control = Owner.GetSelectedControl<ToolBar>();
                     if (control is null)
                         return;
                     control.ConfigureAsContextMenu();
@@ -95,7 +95,7 @@ namespace PropertyGridSample
 
         void TestGenericToolBarFont()
         {
-            var control = GetSelectedControl<ToolBar>();
+            var control = Owner.GetSelectedControl<ToolBar>();
             if (control is null)
                 return;
             control.Font = AbstractControl.DefaultFont.Scaled(2);
@@ -103,7 +103,7 @@ namespace PropertyGridSample
 
         void TestGenericToolBarForegroundColor()
         {
-            var control = GetSelectedControl<ToolBar>();
+            var control = Owner.GetSelectedControl<ToolBar>();
             if (control is null)
                 return;
             control.ForegroundColor = ThemedColors.Red;
@@ -111,7 +111,7 @@ namespace PropertyGridSample
 
         void TestGenericToolBarBackgroundColor()
         {
-            var control = GetSelectedControl<ToolBar>();
+            var control = Owner.GetSelectedControl<ToolBar>();
             if (control is null)
                 return;
             control.Background = null;
@@ -120,7 +120,7 @@ namespace PropertyGridSample
 
         void TestGenericToolBarBackground()
         {
-            var control = GetSelectedControl<ToolBar>();
+            var control = Owner.GetSelectedControl<ToolBar>();
             if (control is null)
                 return;
             control.Background = Color.RebeccaPurple.AsBrush;
@@ -129,7 +129,7 @@ namespace PropertyGridSample
 
         void TestGenericToolBarClear()
         {
-            var control = GetSelectedControl<ToolBar>();
+            var control = Owner.GetSelectedControl<ToolBar>();
             if (control is null)
                 return;
             control.DeleteAll();
@@ -137,7 +137,7 @@ namespace PropertyGridSample
 
         void TestGenericToolBarAddOk()
         {
-            var control = GetSelectedControl<ToolBar>();
+            var control = Owner.GetSelectedControl<ToolBar>();
             if (control is null)
                 return;
             control.AddSpeedBtn(KnownButton.OK);
@@ -145,7 +145,7 @@ namespace PropertyGridSample
 
         void TestGenericToolBarAddCancel()
         {
-            var control = GetSelectedControl<ToolBar>();
+            var control = Owner.GetSelectedControl<ToolBar>();
             if (control is null)
                 return;
             control.AddSpeedBtn(KnownButton.Cancel);
@@ -153,7 +153,7 @@ namespace PropertyGridSample
 
         void TestGenericToolBarReInit()
         {
-            var control = GetSelectedControl<ToolBar>();
+            var control = Owner.GetSelectedControl<ToolBar>();
             if (control is null)
                 return;
             control.DeleteAll(false);
@@ -163,7 +163,7 @@ namespace PropertyGridSample
 
         void TestGenericToolBarResetBackground()
         {
-            var control = GetSelectedControl<ToolBar>();
+            var control = Owner.GetSelectedControl<ToolBar>();
             if (control is null)
                 return;
             control.Background = null;
@@ -172,7 +172,7 @@ namespace PropertyGridSample
 
         void TestStickyGroupedButtons()
         {
-            var control = GetSelectedControl<ToolBarSet>();
+            var control = Owner.GetSelectedControl<ToolBarSet>();
             if (control is null)
                 return;
             var toolBar = control[0];
@@ -203,7 +203,7 @@ namespace PropertyGridSample
 
         void TestGenericToolBarVisible()
         {
-            var control = GetSelectedControl<ToolBar>();
+            var control = Owner.GetSelectedControl<ToolBar>();
             if (control is null)
                 return;
             var childId = control.GetToolId(1);
@@ -214,7 +214,7 @@ namespace PropertyGridSample
 
         void TestGenericToolBarEnabled()
         {
-            var control = GetSelectedControl<ToolBar>();
+            var control = Owner.GetSelectedControl<ToolBar>();
             if (control is null)
                 return;
             var childId = control.GetToolId(1);
@@ -225,7 +225,7 @@ namespace PropertyGridSample
 
         void TestGenericToolBarSticky()
         {
-            var control = GetSelectedControl<ToolBar>();
+            var control = Owner.GetSelectedControl<ToolBar>();
             if (control is null)
                 return;
             var childId = control.GetToolId(1);
@@ -236,7 +236,7 @@ namespace PropertyGridSample
 
         void TestGenericToolBarDelete(bool dispose = false)
         {
-            var control = GetSelectedControl<ToolBar>();
+            var control = Owner.GetSelectedControl<ToolBar>();
             if (control is null)
                 return;
 

@@ -145,20 +145,6 @@ namespace PropertyGridSample
 
                 InitToolBox();
 
-                PropGrid.PropertySelected += PGPropertySelected;
-                PropGrid.PropertyChanged += PGPropertyChanged;
-                PropGrid.PropertyChanging += PGPropertyChanging;
-                PropGrid.PropertyHighlighted += PGPropertyHighlighted;
-                PropGrid.PropertyRightClick += PGPropertyRightClick;
-                PropGrid.PropertyDoubleClick += PGPropertyDoubleClick;
-                PropGrid.ItemCollapsed += PGItemCollapsed;
-                PropGrid.ItemExpanded += PGItemExpanded;
-                PropGrid.LabelEditBegin += PGLabelEditBegin;
-                PropGrid.LabelEditEnding += PGLabelEditEnding;
-                PropGrid.ColBeginDrag += PGColBeginDrag;
-                PropGrid.ColDragging += PGColDragging;
-                PropGrid.ColEndDrag += PGColEndDrag;
-                PropGrid.ButtonClick += PropertyGrid_ButtonClick;
                 PropGrid.PropertyCustomCreate += PropGrid_PropertyCustomCreate;
 
                 // Ctrl+Down moves to next property in PropertyGrid
@@ -167,14 +153,9 @@ namespace PropertyGridSample
                     Key.DownArrow,
                     Alternet.UI.ModifierKeys.Control);
 
-                RunTests();
-
                 ComponentDesigner.InitDefault();
                 ComponentDesigner.SafeDefault.ObjectPropertyChanged += Designer_PropertyChanged;
                 ComponentDesigner.SafeDefault.MouseLeftButtonDown += Designer_MouseLeftButtonDown;
-
-                panel.FillPanel.MouseDown += ControlPanel_MouseDown;
-                panel.FillPanel.DragStart += ControlPanel_DragStart;
 
                 Invoke(UpdatePropertyGrid);
 
@@ -438,6 +419,38 @@ namespace PropertyGridSample
 
             DoAction();
 
+        }
+
+        private void LogEvent(string name, bool logAlways = false)
+        {
+            IPropertyGridItem? item = PropGrid.EventProperty;
+
+            if (item is null
+                || item.Instance is null || item.PropInfo is null)
+            {
+                var propValue = PropGrid.EventPropValue;
+                if (propValue is Color color)
+                    propValue = color.ToDebugString();
+                propValue ??= "NULL";
+                string propName = PropGrid.EventPropName;
+                string s = $"Event: [{name}] {propName} = {propValue}";
+
+                if (logAlways)
+                    App.Log(s);
+                else
+                    App.LogReplace(s, s);
+            }
+            else
+            {
+                var value = item.PropInfo.GetValue(item.Instance);
+                var type = item.Instance.GetType().Name;
+                string s = $"Event: [{name}] {type}.{item.PropInfo.Name} = {value}";
+
+                if (logAlways)
+                    App.Log(s);
+                else
+                    App.LogReplace(s, s);
+            }
         }
 
         protected override void OnSystemColorsChanged(EventArgs e)

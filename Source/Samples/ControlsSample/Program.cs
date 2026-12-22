@@ -14,6 +14,8 @@ namespace ControlsSample
 {
     internal class Program
     {
+        private static PropertyGridSample.Tests? tests;
+
         static Program()
         {
             UnixStdStreamRedirector.RedirectStdErrOnMacOs();
@@ -136,7 +138,10 @@ namespace ControlsSample
 
             var window = new MainWindow();
 
-            window.MainTabControl.Add("Controls", () => new PropertyGridSample.ControlsPreviewPanel());
+            var panel = new PropertyGridSample.ControlsPreviewPanel();
+            tests = new PropertyGridSample.Tests(panel);
+
+            window.MainTabControl.Add("Controls", () => panel);
 
             window.AddPage("WebBrowser", () => new WebBrowserPage());
             window.AddPage("RichTextBox", () => new TextRichPage());
