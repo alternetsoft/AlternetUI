@@ -14,6 +14,87 @@ namespace Alternet.UI
     public partial class ControlsPreviewPanel
     {
         /// <summary>
+        /// Gets the list of control types that are available in the tool box.
+        /// </summary>
+        public static readonly List<Type> ToolBoxTypes = new();
+
+        /// <summary>
+        /// Adds a control type to the tool box without registering any action
+        /// to be executed when the control is created.
+        /// </summary>
+        /// <typeparam name="T">The type of the control.</typeparam>
+        public static void ToolBoxAdd<T>()
+        {
+            ToolBoxTypes.Add(typeof(T));
+        }
+
+        /// <summary>
+        /// Adds a control type to the tool box and registers an action to be executed when the control is created.
+        /// </summary>
+        /// <typeparam name="T">The type of the control.</typeparam>
+        /// <param name="action">The action to be executed when the control is created.</param>
+        public static void ToolBoxAddComponent<T>(Action<T> action)
+        {
+            ToolBoxTypes.Add(typeof(T));
+            ControlsPreviewPanel.AddCreateAction<T>(action);
+        }
+
+        /// <summary>
+        /// Adds a control type to the tool box and registers an action to be executed when the control is created.
+        /// </summary>
+        /// <typeparam name="T">The type of the control.</typeparam>
+        /// <param name="action">The action to be executed when the control is created.</param>
+        public static void ToolBoxAdd<T>(Action<T>? action)
+            where T : AbstractControl
+        {
+            ToolBoxTypes.Add(typeof(T));
+            if (action != null)
+                ControlsPreviewPanel.AddCreateAction<T>(action);
+        }
+
+        /// <summary>
+        /// Creates a <see cref="ControlListBoxItem"/> for the specified dialog type and adds
+        /// an optional action to be executed when the dialog is created.
+        /// </summary>
+        /// <typeparam name="T">The type of the dialog.</typeparam>
+        /// <param name="action">The action to be executed when the dialog is created.</param>
+        /// <returns>The created <see cref="ControlListBoxItem"/>.</returns>
+        public static ControlsPreviewPanel.ControlListBoxItem CreateDialogItem<T>(Action<T>? action = null)
+            where T : CommonDialog
+        {
+            if (action != null)
+                ControlsPreviewPanel.AddCreateAction<T>(action);
+
+            var dialog = (T)ControlsPreviewPanel.ControlListBoxItem.CreateInstance(typeof(T))!;
+            var button = new ControlsPreviewPanel.ShowDialogButton
+            {
+                Dialog = dialog,
+            };
+            var item = new ControlsPreviewPanel.ControlListBoxItem(typeof(T), button)
+            {
+                PropInstance = dialog,
+                EventInstance = new object(),
+                HasMargins = true,
+            };
+            return item;
+        }
+
+        /// <summary>
+        /// Adds an action for the specified control type to the global actions dictionary.
+        /// This action is fired when control is created.
+        /// </summary>
+        /// <typeparam name="T">The type of the control.</typeparam>
+        /// <param name="action">The action to add.</param>
+        public static void AddCreateAction<T>(Action<T> action)
+        {
+            ControlsPreviewPanel.Actions.Add(typeof(T), (o) =>
+            {
+                if (o is T tObject)
+                    action(tObject);
+            });
+        }
+
+        /// <summary>
         /// Adds a collection of control types to the tool box, organizing
         /// them into categories based on their control types.
         /// </summary>

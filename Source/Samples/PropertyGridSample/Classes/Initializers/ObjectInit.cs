@@ -16,52 +16,12 @@ namespace PropertyGridSample
 {
     public partial class ObjectInit
     {
-        public static readonly List<Type> LimitedTypes = new();
-
         private static bool added = false;
         private static ImageLists? imageLists;
         private static ImageLists? genericImageLists;
 
         static ObjectInit()
         {
-        }
-
-        public static void ToolBoxAdd<T>()
-        {
-            LimitedTypes.Add(typeof(T));
-        }
-
-        public static void ToolBoxAddComponent<T>(Action<T> action)
-        {
-            LimitedTypes.Add(typeof(T));
-            ObjectInit.AddAction<T>(action);
-        }
-
-        public static void ToolBoxAdd<T>(Action<T> action)
-            where T : AbstractControl
-        {
-            LimitedTypes.Add(typeof(T));
-            ObjectInit.AddAction<T>(action);
-        }
-
-        private static ControlsPreviewPanel.ControlListBoxItem CreateDialogItem<T>(Action<T>? action = null)
-            where T : CommonDialog
-        {
-            if (action != null)
-                ObjectInit.AddAction<T>(action);
-
-            var dialog = (T)ControlsPreviewPanel.ControlListBoxItem.CreateInstance(typeof(T))!;
-            var button = new ControlsPreviewPanel.ShowDialogButton
-            {
-                Dialog = dialog,
-            };
-            var item = new ControlsPreviewPanel.ControlListBoxItem(typeof(T), button)
-            {
-                PropInstance = dialog,
-                EventInstance = new object(),
-                HasMargins = true,
-            };
-            return item;
         }
 
         public static void InitToolBox(ControlsPreviewPanel owner)
@@ -79,6 +39,12 @@ namespace PropertyGridSample
                 noTicks.Add(typeof(ResizableWindowBorder));
 
                 bool logNotAddedControls = false;
+
+                void ToolBoxAdd<T>(Action<T>? init = null)
+                    where T : AbstractControl, new()
+                {
+                    ControlsPreviewPanel.ToolBoxAdd<T>(init);
+                }
 
                 ToolBoxAdd<AnimatedSpeedButton>(ObjectInit.InitAnimatedSpeedButton);
                 ToolBoxAdd<AnimationPlayer>(ObjectInit.InitAnimationPlayer);
@@ -211,7 +177,7 @@ namespace PropertyGridSample
                     var exportedTypes = AssemblyUtils.GetExportedTypesSafe(KnownAssemblies.LibraryCommon);
                     foreach (var type in exportedTypes)
                     {
-                        if (LimitedTypes.Contains(type))
+                        if (ControlsPreviewPanel.ToolBoxTypes.Contains(type))
                             continue;
                         if (!typeof(Control).IsAssignableFrom(type))
                             continue;
@@ -227,16 +193,16 @@ namespace PropertyGridSample
                     }
                 }
 
-                var items = owner.CreateItems(LimitedTypes);
+                var items = owner.CreateItems(ControlsPreviewPanel.ToolBoxTypes);
 
-                items.Add(CreateDialogItem<ColorDialog>());
-                items.Add(CreateDialogItem<OpenFileDialog>(ObjectInit.InitOpenFileDialog));
-                items.Add(CreateDialogItem<SaveFileDialog>(ObjectInit.InitSaveFileDialog));
-                items.Add(CreateDialogItem<SelectDirectoryDialog>());
-                items.Add(CreateDialogItem<FontDialog>());
-                items.Add(CreateDialogItem<PageSetupDialog>(ObjectInit.InitPageSetupDialog));
-                items.Add(CreateDialogItem<PrintPreviewDialog>(ObjectInit.InitPrintPreviewDialog));
-                items.Add(CreateDialogItem<PrintDialog>(ObjectInit.InitPrintDialog));
+                items.Add(ControlsPreviewPanel.CreateDialogItem<ColorDialog>());
+                items.Add(ControlsPreviewPanel.CreateDialogItem<OpenFileDialog>(ObjectInit.InitOpenFileDialog));
+                items.Add(ControlsPreviewPanel.CreateDialogItem<SaveFileDialog>(ObjectInit.InitSaveFileDialog));
+                items.Add(ControlsPreviewPanel.CreateDialogItem<SelectDirectoryDialog>());
+                items.Add(ControlsPreviewPanel.CreateDialogItem<FontDialog>());
+                items.Add(ControlsPreviewPanel.CreateDialogItem<PageSetupDialog>(ObjectInit.InitPageSetupDialog));
+                items.Add(ControlsPreviewPanel.CreateDialogItem<PrintPreviewDialog>(ObjectInit.InitPrintPreviewDialog));
+                items.Add(ControlsPreviewPanel.CreateDialogItem<PrintDialog>(ObjectInit.InitPrintDialog));
 
                 items.Sort();
                 owner.Add(items);
@@ -791,15 +757,6 @@ namespace PropertyGridSample
                 DemoUtils.LoremIpsum,
                 MessageBoxIcon.Information,
                 0);
-        }
-
-        public static void AddAction<T>(Action<T> action)
-        {
-            ControlsPreviewPanel.Actions.Add(typeof(T), (o) =>
-            {
-                if (o is T tObject)
-                    action(tObject);
-            });
         }
 
         private static ControlStateImages? buttonImages;

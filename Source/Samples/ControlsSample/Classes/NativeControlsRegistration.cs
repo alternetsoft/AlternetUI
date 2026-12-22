@@ -105,7 +105,7 @@ namespace ControlsSample
 
         public static void ToolBoxAdd<T>()
         {
-            ObjectInit.LimitedTypes.Add(typeof(T));
+            ControlsPreviewPanel.ToolBoxTypes.Add(typeof(T));
         }
 
         public static void InitRichTextBox(object control)
