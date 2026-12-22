@@ -305,7 +305,7 @@ namespace Alternet.UI
             {
                 this.type = type;
                 this.instance = instance;
-                Text = type.FullName ?? type.Name;
+                Text = type.Name;
 
                 if (Text.StartsWith("Alternet.UI."))
                     Text = Text.Remove(0, 9);

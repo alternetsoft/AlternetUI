@@ -69,7 +69,10 @@ namespace Alternet.UI
         /// </summary>
         public PropertyGrid()
         {
-            if(PropertyGridUtils.Initializers is not null)
+            ParentForeColor = false;
+            ParentBackColor = false;
+
+            if (PropertyGridUtils.Initializers is not null)
             {
                 while (PropertyGridUtils.Initializers.TryPop(out var action))
                 {
@@ -215,6 +218,15 @@ namespace Alternet.UI
                 if (HasItems)
                     return Items.First().Instance;
                 return null;
+            }
+        }
+
+        /// <inheritdoc/>
+        public override ControlColorMode? ColorMode
+        {
+            get => base.ColorMode;
+            set
+            {
             }
         }
 
@@ -1020,7 +1032,7 @@ namespace Alternet.UI
                 }
             }
 
-            if(prop is not null)
+            if (prop is not null)
             {
                 prop.Instance = instance;
                 prop.PropInfo = p;
@@ -1576,23 +1588,23 @@ namespace Alternet.UI
                 if (color.IsNamedColor)
                     result = color.Name;
                 else
-                if (ColorHasAlpha)
-                {
-                    result = string.Format(
-                        DefaultColorFormatRGBA,
-                        color.R,
-                        color.G,
-                        color.B,
-                        color.A);
-                }
-                else
-                {
-                    result = string.Format(
-                        DefaultColorFormatRGB,
-                        color.R,
-                        color.G,
-                        color.B);
-                }
+                    if (ColorHasAlpha)
+                    {
+                        result = string.Format(
+                            DefaultColorFormatRGBA,
+                            color.R,
+                            color.G,
+                            color.B,
+                            color.A);
+                    }
+                    else
+                    {
+                        result = string.Format(
+                            DefaultColorFormatRGB,
+                            color.R,
+                            color.G,
+                            color.B);
+                    }
             }
 
             return result;
@@ -2121,8 +2133,8 @@ namespace Alternet.UI
                 if (reloadAll)
                     ReloadPropertyValues();
                 else
-                if (reload)
-                    ReloadPropertyValues(prop.Instance, prop.PropInfo);
+                    if (reload)
+                        ReloadPropertyValues(prop.Instance, prop.PropInfo);
             }
 
             var propEvent = ApplyFlags.HasFlag(PropertyGridApplyFlags.PropEvent);
