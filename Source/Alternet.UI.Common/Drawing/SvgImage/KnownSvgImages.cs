@@ -170,6 +170,10 @@ namespace Alternet.UI
         private static SvgImage? imgExit;
         private static SvgImage? imgCalendarPlus;
         private static SvgImage? imgBolt;
+        private static SvgImage? imgLastPage;
+        private static SvgImage? imgKeyboardArrowRight;
+        private static SvgImage? imgKeyboardArrowLeft;
+        private static SvgImage? imgFirstPage;
 
         static KnownSvgImages()
         {
@@ -209,6 +213,67 @@ namespace Alternet.UI
             set
             {
                 imgToggleOn = value;
+            }
+        }
+
+        /// <summary>
+        /// Gets or sets "First Page" svg image which includes a first page icon.
+        /// </summary>
+        public static SvgImage ImgFirstPage
+        {
+            get
+            {
+                return imgFirstPage ??= CreateMonoSvgImage(KnownSvgUrls.UrlImageFirstPage);
+            }
+
+            set
+            {
+                imgFirstPage = value;
+            }
+        }
+
+        /// <summary>
+        /// Gets or sets "Keyboard Arrow Left" svg image which includes a left arrow icon.
+        /// </summary>
+        public static SvgImage ImgKeyboardArrowLeft
+        {
+            get
+            {
+                return imgKeyboardArrowLeft ??= CreateMonoSvgImage(KnownSvgUrls.UrlImageKeyboardArrowLeft);
+            }
+            set
+            {
+                imgKeyboardArrowLeft = value;
+            }
+        }
+
+        /// <summary>
+        /// Gets or sets "Keyboard Arrow Right" svg image which includes a right arrow icon.
+        /// </summary>
+        public static SvgImage ImgKeyboardArrowRight
+        {
+            get
+            {
+                return imgKeyboardArrowRight ??= CreateMonoSvgImage(KnownSvgUrls.UrlImageKeyboardArrowRight);
+            }
+            set
+            {
+                imgKeyboardArrowRight = value;
+            }
+        }
+
+        /// <summary>
+        /// Gets or sets "Last Page" svg image which includes a last page icon.
+        /// </summary>
+        public static SvgImage ImgLastPage
+        {
+            get
+            {
+                return imgLastPage ??= CreateMonoSvgImage(KnownSvgUrls.UrlImageLastPage);
+            }
+            set
+            {
+                imgLastPage = value;
             }
         }
 

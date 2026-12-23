@@ -5,16 +5,12 @@
    xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
    xmlns:svg="http://www.w3.org/2000/svg"
    xmlns="http://www.w3.org/2000/svg"
-   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
-   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
    width="167.98026"
    height="25.447001"
    viewBox="0 0 167.98026 25.447001"
    fill="none"
    version="1.1"
-   id="svg40"
-   sodipodi:docname="logo.svg"
-   inkscape:version="1.0.2-2 (e86c870879, 2021-01-15)">
+   id="svg40">
   <metadata
      id="metadata46">
     <rdf:RDF>
@@ -29,30 +25,6 @@
   </metadata>
   <defs
      id="defs44" />
-  <sodipodi:namedview
-     pagecolor="#ffffff"
-     bordercolor="#666666"
-     borderopacity="1"
-     objecttolerance="10"
-     gridtolerance="10"
-     guidetolerance="10"
-     inkscape:pageopacity="0"
-     inkscape:pageshadow="2"
-     inkscape:window-width="1920"
-     inkscape:window-height="1017"
-     id="namedview42"
-     showgrid="false"
-     fit-margin-top="0"
-     fit-margin-left="0"
-     fit-margin-right="0"
-     fit-margin-bottom="0"
-     inkscape:zoom="2.788021"
-     inkscape:cx="11.145708"
-     inkscape:cy="-31.897653"
-     inkscape:window-x="-8"
-     inkscape:window-y="-8"
-     inkscape:window-maximized="1"
-     inkscape:current-layer="svg40" />
   <path
      d="M 61.45825,20.598501 55.74625,3.7985 h -4.896 l -5.712,16.800001 h 4.2 l 0.84,-2.64 h 6.24 l 0.84,2.64 z m -8.16,-12.4080007 1.968,6.1680007 h -3.936 z"
      fill="#000000"

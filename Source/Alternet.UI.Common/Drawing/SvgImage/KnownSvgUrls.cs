@@ -296,25 +296,25 @@ namespace Alternet.UI
         /// Gets or sets url used to load "Triangle Arrow Down" svg image.
         /// </summary>
         public static string UrlImageTriangleArrowDown { get; set; }
-            = GetImageUrl("TriangleArrow.alternet-triangle-arrow-down");
+            = GetImageUrl("alternet-triangle-arrow-down");
 
         /// <summary>
         /// Gets or sets url used to load "Triangle Arrow Left" svg image.
         /// </summary>
         public static string UrlImageTriangleArrowLeft { get; set; }
-            = GetImageUrl("TriangleArrow.alternet-triangle-arrow-left");
+            = GetImageUrl("alternet-triangle-arrow-left");
 
         /// <summary>
         /// Gets or sets url used to load "Triangle Arrow Right" svg image.
         /// </summary>
         public static string UrlImageTriangleArrowRight { get; set; }
-            = GetImageUrl("TriangleArrow.alternet-triangle-arrow-right");
+            = GetImageUrl("alternet-triangle-arrow-right");
 
         /// <summary>
         /// Gets or sets url used to load "Triangle Arrow Up" svg image.
         /// </summary>
         public static string UrlImageTriangleArrowUp { get; set; }
-            = GetImageUrl("TriangleArrow.alternet-triangle-arrow-up");
+            = GetImageUrl("alternet-triangle-arrow-up");
 
         /// <summary>
         /// Gets or sets url used to load an empty svg image.
@@ -753,6 +753,26 @@ namespace Alternet.UI
         public static string UrlImageFilter { get; set; } = GetImageUrl("alternet-filter");
 
         /// <summary>
+        /// Gets or sets url used to load "First Page" svg image.
+        /// </summary>
+        public static string UrlImageFirstPage { get; set; } = GetImageUrl("alternet-first-page");
+
+        /// <summary>
+        /// Gets or sets url used to load "Keyboard Arrow Left" svg image.
+        /// </summary>
+        public static string UrlImageKeyboardArrowLeft { get; set; } = GetImageUrl("alternet-keyboard-arrow-left");
+
+        /// <summary>
+        /// Gets or sets url used to load "Keyboard Arrow Right" svg image.
+        /// </summary>
+        public static string UrlImageKeyboardArrowRight { get; set; } = GetImageUrl("alternet-keyboard-arrow-right");
+
+        /// <summary>
+        /// Gets or sets url used to load "Last Page" svg image.
+        /// </summary>
+        public static string UrlImageLastPage { get; set; } = GetImageUrl("alternet-last-page");
+
+        /// <summary>
         /// Gets or sets the URL of the image used to represent a check mark icon.
         /// </summary>
         public static string UrlImageCheck { get; set; } = GetImageUrl("alternet-check");
@@ -761,10 +781,13 @@ namespace Alternet.UI
         /// Returns the URL of the image resource associated with the specified name.
         /// </summary>
         /// <remarks>If an image URL override is configured, this method uses the override to generate the
-        /// URL; otherwise, it constructs the URL using a predefined template. This method does not validate whether the
+        /// URL; otherwise, it constructs the URL using a predefined template.
+        /// This method does not validate whether the
         /// resulting URL points to an existing resource.</remarks>
-        /// <param name="name">The name of the image resource for which to retrieve the URL. Cannot be null.</param>
-        /// <returns>A string containing the URL of the image resource. If no override is set, the URL is generated using a
+        /// <param name="name">The name of the image resource
+        /// for which to retrieve the URL. Cannot be null.</param>
+        /// <returns>A string containing the URL of the image resource.
+        /// If no override is set, the URL is generated using a
         /// default template.</returns>
         public static string GetImageUrl(string name)
         {
