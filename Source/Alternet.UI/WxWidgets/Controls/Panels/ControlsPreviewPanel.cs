@@ -44,7 +44,8 @@ namespace Alternet.UI
         }
 
         /// <summary>
-        /// Gets or sets a value indicating whether to show design corners for the selected control in the preview panel.
+        /// Gets or sets a value indicating whether to show design corners
+        /// for the selected control in the preview panel.
         /// </summary>
         public static bool DesignCorners { get; set; }
 
@@ -108,6 +109,11 @@ namespace Alternet.UI
         /// Gets the FillPanel control.
         /// </summary>
         public AbstractControl ControlParent => panel.FillPanel;
+
+        /// <summary>
+        /// Gets the main panel that contains the controls preview and PropertyGrid.
+        /// </summary>
+        public SplittedPropertyGridPanel MainPanel => panel;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="ControlsPreviewPanel"/> class.
@@ -246,15 +252,35 @@ namespace Alternet.UI
             };
         }
 
-
         private readonly SearchTextPicker toolBoxFilterEdit = new()
         {
         };
 
         /// <summary>
+        /// Gets the FilterEdit control used to filter the controls in the ToolBox.
+        /// </summary>
+        public SearchTextPicker FilterEdit => toolBoxFilterEdit;
+
+        /// <summary>
         /// Gets the ToolBox control.
         /// </summary>
         public XTreeView ToolBox => panel.LeftListBox;
+
+        /// <summary>
+        /// Initializes the look of the panel with borders.
+        /// </summary>
+        public virtual void InitLookWithBorders()
+        {
+            MainPanel.LeftTreeView.HasBorder = true;
+            MainPanel.LogControl.HasBorder = true;
+            FilterEdit.SquareCorners();
+            FilterEdit.MarginTop = 0;
+
+            foreach (var splitter in MainPanel.Splitters)
+            {
+                splitter.ParentBackColor = true;
+            }
+        }
 
         private void PropGrid_PropertyCustomCreate(object? sender, CreatePropertyEventArgs e)
         {
@@ -308,8 +334,6 @@ namespace Alternet.UI
         private static void Designer_MouseLeftButtonDown(object? sender, MouseEventArgs e)
         {
         }
-
-        internal bool LogSize { get; set; } = false;
 
         private void Designer_PropertyChanged(object? sender, ObjectPropertyChangedEventArgs e)
         {
@@ -430,7 +454,11 @@ namespace Alternet.UI
                             DesignCorners = !DesignCorners;
                             UpdatePropertyGrid();
                         });
-                        panel.SetMethodsAndActions(type, GetSelectedControl<Control>(), addMethods: true, clear: false);
+                        panel.SetMethodsAndActions(
+                            type,
+                            GetSelectedControl<Control>(),
+                            addMethods: true,
+                            clear: false);
                     }
                     finally
                     {
