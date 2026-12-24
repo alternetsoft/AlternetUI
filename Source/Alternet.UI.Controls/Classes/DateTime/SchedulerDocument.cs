@@ -106,6 +106,23 @@ namespace Alternet.UI
         }
 
         /// <summary>
+        /// Finds a <see cref="CalendarItem"/> in the source by its unique id.
+        /// </summary>
+        /// <param name="uniqueId">The unique identifier of the <see cref="CalendarItem"/> to find.</param>
+        /// <returns>The <see cref="CalendarItem"/> with the specified unique id,
+        /// or <c>null</c> if not found.</returns>
+        public virtual CalendarItem? FindItem(ObjectUniqueId uniqueId)
+        {
+            foreach (var item in Items)
+            {
+                if (item.UniqueId == uniqueId)
+                    return item;
+            }
+
+            return null;
+        }
+
+        /// <summary>
         /// Adds a <see cref="CalendarItem"/> to the source.
         /// </summary>
         /// <param name="item">The <see cref="CalendarItem"/> to add.</param>
