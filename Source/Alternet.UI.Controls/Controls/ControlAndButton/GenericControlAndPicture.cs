@@ -31,12 +31,8 @@ namespace Alternet.UI
     public abstract partial class GenericControlAndPicture : TransparentPanel
     {
         private PictureBox? pictureBox;
-        private int? innerPictureSvgSize;
-        private SvgImage? innerPictureSvg;
         private MessageBoxIcon? innerPictureToolTipMessageIcon = MessageBoxIcon.Error;
         private bool isToolTipShownOnInnerPictureClick = true;
-        private Color? innerPictureSvgColor;
-        private KnownSvgColor innerPictureKnownSvgColor = KnownSvgColor.Normal;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="GenericControlAndPicture"/> class.
@@ -63,39 +59,17 @@ namespace Alternet.UI
         }
 
         /// <summary>
-        /// Gets or sets the known SVG color used for the inner picture when svg image is used.
-        /// This property is used to determine the color scheme for the inner picture
-        /// based on predefined color categories.
-        /// In order to set custom color for the inner picture, use <see cref="InnerPictureSvgColor"/> property.
-        /// Setting this property will cause the inner picture to be reinitialized and its layout
-        /// to be updated to reflect the new color scheme.
-        /// </summary>
-        [Browsable(false)]
-        public virtual KnownSvgColor InnerPictureKnownSvgColor
-        {
-            get => innerPictureKnownSvgColor;
-            set
-            {
-                if (innerPictureKnownSvgColor == value)
-                    return;
-                innerPictureKnownSvgColor = value;
-                OnInnerPictureSvgChanged();
-            }
-        }
-
-        /// <summary>
         /// Gets or sets the color of the inner picture SVG.
         /// </summary>
         [Browsable(false)]
-        public virtual Color? InnerPictureSvgColor
+        public virtual ThemedColor? InnerPictureSvgColor
         {
-            get => innerPictureSvgColor;
+            get => InnerPicture.SvgColor;
             set
             {
-                if (innerPictureSvgColor == value)
+                if (InnerPicture.SvgColor == value)
                     return;
-                innerPictureSvgColor = value;
-                OnInnerPictureSvgChanged();
+                InnerPicture.SvgColor = value;
             }
         }
 
@@ -131,6 +105,7 @@ namespace Alternet.UI
                     pictureBox.MouseLeftButtonUp += OnInnerPictureMouseLeftButtonUp;
                     pictureBox.Visible = false;
                     pictureBox.Dock = DockStyle.RightAutoSize;
+                    pictureBox.SvgImage = GetDefaultInnerPictureSvg();
                     InitInnerPicture();
                     UpdateInnerPictureLayout();
                     pictureBox.Parent = this;
@@ -207,12 +182,12 @@ namespace Alternet.UI
         /// </summary>
         public virtual int? InnerPictureSvgSize
         {
-            get => innerPictureSvgSize;
+            get => InnerPicture.SvgSize;
             set
             {
-                if (innerPictureSvgSize == value)
+                if (InnerPicture.SvgSize == value)
                     return;
-                innerPictureSvgSize = value;
+                InnerPicture.SvgSize = value;
                 OnInnerPictureSvgChanged();
             }
         }
@@ -226,14 +201,12 @@ namespace Alternet.UI
         {
             get
             {
-                return innerPictureSvg ??= GetDefaultInnerPictureSvg();
+                return InnerPicture.SvgImage;
             }
 
             set
             {
-                if (innerPictureSvg == value)
-                    return;
-                innerPictureSvg = value;
+                InnerPicture.SvgImage = value;
                 OnInnerPictureSvgChanged();
             }
         }
@@ -242,7 +215,8 @@ namespace Alternet.UI
         /// Resets the inner picture to its initial state.
         /// </summary>
         /// <remarks>Call this method to reinitialize the inner picture, discarding any modifications or
-        /// changes made since initialization. This method is typically used to restore the default appearance or state
+        /// changes made since initialization. This method is typically
+        /// used to restore the default appearance or state
         /// of the inner picture.</remarks>
         public virtual void ResetInnerPicture()
         {
@@ -251,14 +225,14 @@ namespace Alternet.UI
         }
 
         /// <summary>
-        /// Initializes the inner picture for the current instance. Intended to be overridden in derived classes to
+        /// Initializes the inner picture for the current instance.
+        /// Intended to be overridden in derived classes to
         /// provide custom initialization logic.
         /// </summary>
         /// <remarks>The default implementation initializes the inner picture as an error state. Override
         /// this method in a subclass to customize how the inner picture is set up.</remarks>
         public virtual void InitInnerPicture()
         {
-            InnerPicture.Image = GetDefaultInnerPictureImage();
         }
 
         /// <summary>
@@ -297,11 +271,13 @@ namespace Alternet.UI
         }
 
         /// <summary>
-        /// Handles the MouseLeftButtonUp event for an inner picture control, displaying a tooltip for the associated
+        /// Handles the MouseLeftButtonUp event for an inner picture control,
+        /// displaying a tooltip for the associated
         /// PictureBox.
         /// </summary>
         /// <remarks>This method is intended to be overridden in derived classes to customize tooltip
-        /// behavior when the left mouse button is released over a PictureBox. If the sender is not a PictureBox, the
+        /// behavior when the left mouse button is released over a PictureBox.
+        /// If the sender is not a PictureBox, the
         /// method performs no action.</remarks>
         /// <param name="sender">The source of the event, expected to be a PictureBox control.</param>
         /// <param name="e">The MouseEventArgs instance containing the event data.</param>
@@ -320,26 +296,6 @@ namespace Alternet.UI
                 title: null,
                 message: pictureBox.ToolTip,
                 icon: InnerPictureToolTipMessageIcon);
-        }
-
-        /// <summary>
-        /// Retrieves the default image which is used when the inner picture is constructed.
-        /// </summary>
-        /// <remarks>Override this method to provide a custom default image for inner pictures in derived
-        /// classes.</remarks>
-        /// <returns>An <see cref="Image"/> instance representing the default image,
-        /// or <see langword="null"/> if default image
-        /// is not needed.</returns>
-        protected virtual Image? GetDefaultInnerPictureImage()
-        {
-            var svg = InnerPictureSvg ?? GetDefaultInnerPictureSvg();
-
-            if (InnerPictureSvgColor is null)
-            {
-                return svg?.ToImageWithDefaultSize(InnerPictureKnownSvgColor, IsDarkBackground, InnerPictureSvgSize, this);
-            }
-
-            return svg?.ToImageWithDefaultSize(InnerPictureSvgSize, this, InnerPictureSvgColor);
         }
 
         /// <summary>
