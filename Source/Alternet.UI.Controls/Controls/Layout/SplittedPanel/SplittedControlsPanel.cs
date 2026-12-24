@@ -1,12 +1,11 @@
-﻿using System;
+﻿using Alternet.UI.Localization;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-
-using Alternet.UI.Localization;
 
 namespace Alternet.UI
 {
@@ -35,6 +34,7 @@ namespace Alternet.UI
         public SplittedControlsPanel()
         {
             TopVisible = false;
+            BottomPanel.MinHeight = 100;
         }
 
         /// <summary>
@@ -119,6 +119,7 @@ namespace Alternet.UI
                     {
                         Parent = BottomPanel,
                         HasBorder = false,
+                        MinHeight = 0,
                     };
 
                     logControl.ContextMenu.Required();
