@@ -231,6 +231,28 @@ namespace Alternet.Drawing
         }
 
         /// <summary>
+        /// Sets the light and dark color values of this instance to the specified values.
+        /// </summary>
+        /// <param name="other">The ThemedColor instance from which to copy
+        /// the light and dark color values.</param>
+        public virtual void Assign(ThemedColor? other)
+        {
+            if (other is null)
+                return;
+            SetColors(other.Light, other.Dark);
+        }
+
+        /// <summary>
+        /// Creates a new LightDarkColor instance that is a copy of the current instance.
+        /// </summary>
+        /// <returns>A new LightDarkColor instance with the same light
+        /// and dark color values as the current instance.</returns>
+        public virtual ThemedColor Clone()
+        {
+            return new ThemedColor(Light, Dark);
+        }
+
+        /// <summary>
         /// Sets the light and dark color values of this instance
         /// to the specified value, making both colors the same.
         /// </summary>
