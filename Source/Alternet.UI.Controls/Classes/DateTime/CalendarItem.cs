@@ -394,7 +394,7 @@ namespace Alternet.UI
         /// <summary>
         /// Gets an array of <see cref="InstanceFieldDescriptor"/> objects that describe the fields of this object.
         /// </summary>
-        internal static InstanceFieldDescriptor[] Descriptors = new InstanceFieldDescriptor[]
+        public static InstanceFieldDescriptor[] Descriptors = new InstanceFieldDescriptor[]
         {
             InstanceFieldDescriptor.Create<CalendarItem, ObjectUniqueId>(
                 nameof(UniqueId),
@@ -454,7 +454,7 @@ namespace Alternet.UI
         /// <inheritdoc/>
         public override IEnumerable<InstanceFieldDescriptor>? GetFieldDescriptors(FieldDescriptorContext context)
         {
-            return base.GetFieldDescriptors(context);
+            return Descriptors;
         }
 
         /// <summary>
