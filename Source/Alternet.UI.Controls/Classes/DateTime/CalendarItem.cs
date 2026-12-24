@@ -391,6 +391,66 @@ namespace Alternet.UI
             });
         }
 
+        /// <summary>
+        /// Gets an array of <see cref="InstanceFieldDescriptor"/> objects that describe the fields of this object.
+        /// </summary>
+        internal static InstanceFieldDescriptor[] Descriptors = new InstanceFieldDescriptor[]
+        {
+            InstanceFieldDescriptor.Create<CalendarItem, ObjectUniqueId>(
+                nameof(UniqueId),
+                getValue: (s) => s.UniqueId
+            ),
+            InstanceFieldDescriptor.Create<CalendarItem, ObjectUniqueId>(
+                nameof(ChangeToken),
+                getValue: (s) => s.ChangeToken
+            ),
+            InstanceFieldDescriptor.Create<CalendarItem, string>(
+                nameof(Text),
+                getValue: (s) => s.Text ?? string.Empty,
+                setValue: (s, value) => s.Text = value
+            ),
+            InstanceFieldDescriptor.Create<CalendarItem, string>(
+                nameof(Description),
+                getValue: (s) => s.Description ?? string.Empty,
+                setValue: (s, value) => s.Description = value
+            ),
+            InstanceFieldDescriptor.Create<CalendarItem, string>(
+                nameof(Location),
+                getValue: (s) => s.Location?.ToString() ?? string.Empty,
+                setValue: (s, value) => s.Location = value
+            ),
+            InstanceFieldDescriptor.Create<CalendarItem, string>(
+                nameof(Status),
+                getValue: (s) => s.Status.Name ?? string.Empty,
+                setValue: (s, value) => s.Status = KnownCalendarItemMarkers.FindStatus(value)
+            ),
+            InstanceFieldDescriptor.Create<CalendarItem, string>(
+                nameof(Category),
+                getValue: (s) => s.Category.Name ?? string.Empty,
+                setValue: (s, value) => s.Category = KnownCalendarItemMarkers.FindCategory(value)
+            ),
+            InstanceFieldDescriptor.Create<CalendarItem, bool>(
+                nameof(Visible),
+                getValue: (s) => s.Visible,
+                setValue: (s, value) => s.Visible = value
+            ),
+            InstanceFieldDescriptor.Create<CalendarItem, string>(
+                nameof(UserName),
+                getValue: (s) => s.UserName ?? string.Empty,
+                setValue: (s, value) => s.UserName = value
+            ),
+            InstanceFieldDescriptor.Create<CalendarItem, RepeatPatternRule>(
+                nameof(Rule),
+                getValue: (s) => s.Rule,
+                setValue: (s, value) => s.Rule = value!
+            ),
+            InstanceFieldDescriptor.Create<CalendarItem, CalendarAlarmInfo>(
+                nameof(AlarmInfo),
+                getValue: (s) => s.AlarmInfo,
+                setValue: (s, value) => s.AlarmInfo = value!
+            ),
+         };
+
         /// <inheritdoc/>
         public override IEnumerable<InstanceFieldDescriptor>? GetFieldDescriptors(FieldDescriptorContext context)
         {

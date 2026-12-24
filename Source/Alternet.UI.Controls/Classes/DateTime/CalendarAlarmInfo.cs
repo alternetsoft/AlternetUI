@@ -188,35 +188,30 @@ namespace Alternet.UI
         /// </summary>
         public static InstanceFieldDescriptor[] Descriptors = new InstanceFieldDescriptor[]
         {
-            new (
+            InstanceFieldDescriptor.Create<CalendarAlarmInfo, bool>(
                 nameof(Enabled),
-                typeof(bool),
-                getValue: (s) => ((CalendarAlarmInfo)s).Enabled,
-                setValue: (s, value) => ((CalendarAlarmInfo)s).Enabled = (bool?)value ?? true
+                getValue: (s) => s.Enabled,
+                setValue: (s, value) => s.Enabled = value
             ),
-            new (
+            InstanceFieldDescriptor.Create<CalendarAlarmInfo, bool>(
                 nameof(PlaySound),
-                typeof(bool),
-                getValue: (s) => ((CalendarAlarmInfo)s).PlaySound,
-                setValue: (s, value) => ((CalendarAlarmInfo)s).PlaySound = (bool?)value ?? DefaultPlaySound
+                getValue: (s) => s.PlaySound,
+                setValue: (s, value) => s.PlaySound = value
             ),
-            new (
+            InstanceFieldDescriptor.Create<CalendarAlarmInfo, string>(
                 nameof(SoundPath),
-                typeof(string),
-                getValue: (s) => ((CalendarAlarmInfo)s).SoundPath,
-                setValue: (s, value) => ((CalendarAlarmInfo)s).SoundPath = (string?)value ?? DefaultSoundPath
+                getValue: (s) => s.SoundPath,
+                setValue: (s, value) => s.SoundPath = value
             ),
-            new (
+            InstanceFieldDescriptor.Create<CalendarAlarmInfo, DateTime>(
                 nameof(SnoozeTime),
-                typeof(DateTime),
-                getValue: (s) => ((CalendarAlarmInfo)s).SnoozeTime,
-                setValue: (s, value) => ((CalendarAlarmInfo)s).SnoozeTime = (DateTime?)value ?? DateTime.MinValue
+                getValue: (s) => s.SnoozeTime,
+                setValue: (s, value) => s.SnoozeTime = value
             ),
-            new (
+            InstanceFieldDescriptor.Create<CalendarAlarmInfo, TimeSpan>(
                 nameof(Advance),
-                typeof(TimeSpan),
-                getValue: (s) => ((CalendarAlarmInfo)s).Advance,
-                setValue: (s, value) => ((CalendarAlarmInfo)s).Advance = (TimeSpan?)value ?? DefaultAlarmAdvance
+                getValue: (s) => s.Advance,
+                setValue: (s, value) => s.Advance = value
             ),
         };
 
