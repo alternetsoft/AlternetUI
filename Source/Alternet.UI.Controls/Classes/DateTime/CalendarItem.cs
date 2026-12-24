@@ -391,6 +391,12 @@ namespace Alternet.UI
             });
         }
 
+        /// <inheritdoc/>
+        public override IEnumerable<InstanceFieldDescriptor>? GetFieldDescriptors(FieldDescriptorContext context)
+        {
+            return base.GetFieldDescriptors(context);
+        }
+
         /// <summary>
         /// Saves the current state of this instance
         /// to the specified <see cref="SerializableObjectContext"/>.
