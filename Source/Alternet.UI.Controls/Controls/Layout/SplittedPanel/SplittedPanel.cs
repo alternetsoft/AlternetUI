@@ -104,8 +104,7 @@ namespace Alternet.UI
         /// Gets <see cref="ControlSet"/> with all splitters.
         /// </summary>
         [Browsable(false)]
-        public ControlSet Splitters =>
-            ControlSet.New(leftSplitter, topSplitter, rightSplitter, bottomSplitter);
+        public ControlSet<Splitter> Splitters => new (leftSplitter, topSplitter, rightSplitter, bottomSplitter);
 
         /// <summary>
         /// Gets right sub-panel.
