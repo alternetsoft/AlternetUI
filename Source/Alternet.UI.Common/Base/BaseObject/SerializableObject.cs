@@ -14,11 +14,45 @@ namespace Alternet.UI
     public delegate object? InstanceFieldGetter(object instance);
 
     /// <summary>
+    /// Represents a delegate that retrieves the value of a field from an instance of an object,
+    /// with generic type parameters for the instance and field types.
+    /// </summary>
+    /// <typeparam name="TInstance">The type of the instance.</typeparam>
+    /// <typeparam name="TField">The type of the field.</typeparam>
+    /// <param name="instance">The instance of the object from which to retrieve the field value.</param>
+    /// <returns>The value of the field.</returns>
+    public delegate TField? InstanceFieldGetter<TInstance, TField>(TInstance instance);
+
+    /// <summary>
+    /// Represents a delegate that retrieves the value of a boolean field from an instance of an object.
+    /// </summary>
+    /// <param name="instance">The instance of the object from which to retrieve the boolean field value.</param>
+    /// <returns>The value of the boolean field.</returns>
+    public delegate bool? InstanceBoolFieldGetter(object instance);
+
+    /// <summary>
     /// Represents a delegate that sets the value of a field on an instance of an object.
     /// </summary>
     /// <param name="instance">The instance of the object on which to set the field value.</param>
     /// <param name="value">The value to set for the field.</param>
     public delegate void InstanceFieldSetter(object instance, object? value);
+
+    /// <summary>
+    /// Represents a delegate that sets the value of a field on an instance of an object,
+    /// with generic type parameters for the instance and field types.
+    /// </summary>
+    /// <typeparam name="TInstance">The type of the instance.</typeparam>
+    /// <typeparam name="TField">The type of the field.</typeparam>
+    /// <param name="instance">The instance of the object on which to set the field value.</param>
+    /// <param name="value">The value to set for the field.</param>
+    public delegate void InstanceFieldSetter<TInstance, TField>(TInstance instance, TField? value);
+
+    /// <summary>
+    /// Represents a delegate that sets the value of a boolean field on an instance of an object.
+    /// </summary>
+    /// <param name="instance">The instance of the object on which to set the boolean field value.</param>
+    /// <param name="value">The boolean value to set for the field.</param>
+    public delegate void InstanceBoolFieldSetter(object instance, bool? value);
 
     /// <summary>
     /// Represents the definition of an object field, including its name, type, and getter/setter delegates.
@@ -50,6 +84,49 @@ namespace Alternet.UI
             FieldType = type;
             GetValue = getValue;
             SetValue = setValue;
+        }
+
+        /// <summary>
+        /// Initializes a new instance of the <see cref="InstanceFieldDescriptor"/>
+        /// class with the specified field name, boolean getter delegate, and boolean setter delegate.
+        /// </summary>
+        /// <param name="name">The name of the field.</param>
+        /// <param name="getValue">The delegate that retrieves the boolean value of the
+        /// field from an instance of the object.</param>
+        /// <param name="setValue">The delegate that sets the boolean value of the field
+        /// on an instance of the object.</param>
+        [System.Diagnostics.CodeAnalysis.SetsRequiredMembers]
+        public InstanceFieldDescriptor(
+            string name,
+            InstanceBoolFieldGetter getValue,
+            InstanceBoolFieldSetter? setValue)
+        {
+            Name = name;
+            FieldType = typeof(bool);
+            GetValue = (instance) => getValue(instance);
+            SetValue = (instance, value) => setValue?.Invoke(instance, (bool?)value);
+        }
+
+        /// <summary>
+        /// Creates a new instance of the <see cref="InstanceFieldDescriptor"/> class
+        /// with the specified field name, getter delegate, and setter delegate.
+        /// </summary>
+        /// <typeparam name="TInstance">The type of the instance containing the field.</typeparam>
+        /// <typeparam name="TField">The type of the field.</typeparam>
+        /// <param name="name">The name of the field.</param>
+        /// <param name="getValue">The delegate that retrieves the value of the field from an instance of the object.</param>
+        /// <param name="setValue">The delegate that sets the value of the field on an instance of the object.</param>
+        /// <returns>A new instance of the <see cref="InstanceFieldDescriptor"/> class.</returns>
+        public static InstanceFieldDescriptor Create<TInstance, TField>(
+            string name, InstanceFieldGetter<TInstance, TField> getValue,
+            InstanceFieldSetter<TInstance, TField>? setValue = null)
+        {
+            return new InstanceFieldDescriptor(
+                name,
+                typeof(TField),
+                (instance) => getValue((TInstance)instance),
+                (instance, value) => setValue?.Invoke((TInstance)instance, (TField?)value)
+            );
         }
 
         /// <summary>
