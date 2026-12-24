@@ -34,7 +34,7 @@ namespace Alternet.UI
         /// Gets or sets the default background color of the status bar.
         /// </summary>
         public static ThemedColor DefaultBackgroundColor { get; set; }
-            = new ThemedColor(light: Color.FromArgb(218, 218, 218), dark: Color.FromArgb(41, 41, 41));
+            = new ThemedColor(light: Color.FromArgb(218, 218, 218), dark: Color.FromArgb(30, 30, 30));
 
         /// <summary>
         /// Gets or sets the default foreground color of the status bar.
@@ -485,7 +485,7 @@ namespace Alternet.UI
         {
             if (AutoUpdateColors)
             {
-                if (SystemSettings.AppearanceIsDark)
+                if (IsDarkBackground)
                     SetColorThemeToDark();
                 else
                     SetColorThemeToLight();
