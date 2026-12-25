@@ -4,6 +4,8 @@ using System.ComponentModel;
 using System.Linq;
 using System.Text;
 
+using Microsoft.Data.Sqlite;
+
 namespace Alternet.UI
 {
     /// <summary>
@@ -254,6 +256,30 @@ namespace Alternet.UI
 
                 return true;
             });
+        }
+
+        public virtual void Save(SqliteConnection connection)
+        {
+            connection.Tra
+        }
+
+        /// <summary>
+        /// Creates the "Events" table in the SQLite database if it does not already exist.
+        /// </summary>
+        /// <param name="connection">The SQLite connection.</param>
+        public virtual void CreateEventsTableIfNotExists(SqliteConnection connection)
+        {
+            var prm = CreateEventsTableParameters();
+            SqliteHelper.Instance.CreateTable(connection, prm);
+        }
+
+        /// <summary>
+        /// Creates the parameters for creating the "Events" table in SQLite based on the <see cref="CalendarItem"/> descriptors.
+        /// </summary>
+        /// <returns>The corresponding <see cref="SqliteCreateTableParameters" /> instance.</returns>
+        public virtual SqliteCreateTableParameters CreateEventsTableParameters()
+        {
+            return SqliteHelper.Instance.CreateTableParameters("Events", CalendarItem.Descriptors, "Id");
         }
 
         /// <inheritdoc/>

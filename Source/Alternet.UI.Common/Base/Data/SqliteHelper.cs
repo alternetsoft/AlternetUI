@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Data;
+using System.Data.Common;
 using System.Linq;
 using System.Text;
 
@@ -27,7 +28,7 @@ namespace Alternet.UI
         /// <summary>
         /// Gets or sets a value indicating whether the table should be created only if it does not already exist.
         /// </summary>
-        public bool IfNotExists { get; set; }
+        public bool IfNotExists { get; set; } = true;
 
         /// <summary>
         /// Gets or sets a value indicating whether the table should be created as a temporary table.
@@ -70,7 +71,7 @@ namespace Alternet.UI
         /// Gets or sets the .NET data type of the column.
         /// </summary>
         public required Type DataType { get; set; }
-        
+
         /// <summary>
         /// Gets or sets a value indicating whether the column is a primary key.
         /// </summary>
@@ -168,7 +169,7 @@ namespace Alternet.UI
         /// </summary>
         public int? Offset { get; set; }
     }
-        
+
     /// <summary>
     /// Represents the parameters for deleting a record from a SQLite table.
     /// </summary>
@@ -299,9 +300,8 @@ namespace Alternet.UI
         /// Gets the SQLite data type corresponding to the specified .NET type.
         /// </summary>
         /// <param name="type">The .NET type.</param>
-        /// <returns>The corresponding SQLite data type as a string.</returns>
-        /// <exception cref="NotSupportedException">Thrown if the .NET type is not supported by SQLite.</exception>
-        public virtual string GetSqliteType(Type type)
+        /// <returns>The corresponding SQLite data type as a string, or <c>null</c> if the type is not supported.</returns>
+        public virtual string? GetSqliteType(Type type)
         {
             ArgumentNullException.ThrowIfNull(type);
 
@@ -345,8 +345,7 @@ namespace Alternet.UI
                 return "TEXT";
             }
 
-            throw new NotSupportedException(
-                $"The .NET type '{type.FullName}' is not supported by SQLite.");
+            return null;
         }
 
         /// <summary>
@@ -425,7 +424,7 @@ namespace Alternet.UI
         /// <param name="includeInternalTables">Whether to include internal SQLite tables.</param>
         /// <returns>An enumerable of table names.</returns>
         public virtual IEnumerable<string> GetTableNames(
-            SqliteConnection connection,
+            DbConnection connection,
             bool includeInternalTables = false)
         {
             using var command = connection.CreateCommand();
@@ -475,7 +474,7 @@ ORDER BY name;
         /// <param name="connection">The SQLite connection to use.</param>
         /// <param name="tableName">The name of the table.</param>
         /// <returns>The row count of the table, or null if the count could not be determined.</returns>
-        public virtual long? GetRowCount(SqliteConnection connection, string tableName)
+        public virtual long? GetRowCount(DbConnection connection, string tableName)
         {
             using var command = connection.CreateCommand();
             command.CommandText = $"SELECT COUNT(*) FROM {EscapeTableName(tableName)}";
@@ -740,7 +739,7 @@ FROM {EscapeTableName(prm.TableName)}
         /// </summary>
         /// <param name="connection">The SQLite connection.</param>
         /// <param name="prm">The parameters for creating the table.</param>
-        public virtual void CreateTable(SqliteConnection connection, SqliteCreateTableParameters prm)
+        public virtual void CreateTable(DbConnection connection, SqliteCreateTableParameters prm)
         {
             ArgumentNullException.ThrowIfNull(connection);
             ArgumentNullException.ThrowIfNull(prm);
@@ -750,6 +749,71 @@ FROM {EscapeTableName(prm.TableName)}
             using var command = connection.CreateCommand();
             command.CommandText = sql;
             command.ExecuteNonQuery();
+        }
+
+        /// <summary>
+        /// Creates a new <see cref="SqliteColumnDefinition" /> based
+        /// on the provided <see cref="InstanceFieldDescriptor" />.
+        /// </summary>
+        /// <param name="descriptor">The instance field descriptor.</param>
+        /// <returns>The corresponding SQLite column definition.</returns>
+        public virtual SqliteColumnDefinition CreateColumnDefinition(InstanceFieldDescriptor descriptor)
+        {
+            var isNullable = AssemblyUtils.IsNullableType(descriptor.FieldType);
+
+            var columnDefinition = new SqliteColumnDefinition
+            {
+                Name = descriptor.Name,
+                DataType = descriptor.FieldType,
+                NotNull = !isNullable,
+            };
+
+            return columnDefinition;
+        }
+
+        /// <summary>
+        /// Creates a new <see cref="SqliteCreateTableParameters" /> instance based on the provided table name,
+        /// instance field descriptors, and optional ID field name.
+        /// </summary>
+        /// <param name="tableName">The name of the table.</param>
+        /// <param name="descriptors">The instance field descriptors.</param>
+        /// <param name="idFieldName">The optional ID field name.</param>
+        /// <returns>The corresponding <see cref="SqliteCreateTableParameters" /> instance.</returns>
+        public virtual SqliteCreateTableParameters CreateTableParameters(
+            string tableName,
+            IEnumerable<InstanceFieldDescriptor> descriptors,
+            string? idFieldName)
+        {
+            var prm = new SqliteCreateTableParameters
+            {
+                TableName = tableName,
+                IfNotExists = true,
+                Strict = false,
+            };
+
+            if (idFieldName is not null)
+            {
+                var idField = new SqliteColumnDefinition
+                {
+                    Name = idFieldName,
+                    DataType = typeof(int),
+                    PrimaryKey = true,
+                    AutoIncrement = true,
+                    NotNull = true,
+                };
+
+                prm.Columns.Add(idField);
+            }
+
+            foreach(var descriptor in descriptors)
+            {
+                if (descriptor.Name == idFieldName)
+                    continue;
+                var columnDefinition = CreateColumnDefinition(descriptor);
+                prm.Columns.Add(columnDefinition);
+            }
+
+            return prm;
         }
 
         /// <summary>
@@ -846,7 +910,7 @@ FROM {EscapeTableName(prm.TableName)}
 
             sql.Append(EscapeColumnName(column.Name));
             sql.Append(' ');
-            sql.Append(GetSqliteType(column.DataType));
+            sql.Append(GetSqliteType(column.DataType) ?? "TEXT");
 
             if (column.AutoIncrement &&
                 (!column.PrimaryKey ||
