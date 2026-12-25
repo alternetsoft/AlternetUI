@@ -114,24 +114,32 @@ namespace Alternet.UI
 
             set
             {
-                if (value == null || !value.Any())
+                try
                 {
-                    ClearExcludedDates();
-                    return;
-                }
+                    DoInsideTransaction(() =>
+                    {
+                        if (value == null || !value.Any())
+                        {
+                            ClearExcludedDates();
+                            return;
+                        }
 
-                if (excludedDates != null)
+                        if (excludedDates != null)
+                        {
+                            excludedDates.Clear();
+                        }
+                        else
+                        {
+                            excludedDates = new DateSelectionManager();
+                        }
+
+                        excludedDates.SelectRange(value);
+                    });
+                }
+                finally
                 {
-                    excludedDates.Clear();
+                    RaisePropertyChanged(nameof(ExcludedDates));
                 }
-                else
-                {
-                    excludedDates = new DateSelectionManager();
-                }
-
-                excludedDates.SelectRange(value);
-
-                RaisePropertyChanged(nameof(ExcludedDates));
             }
         }
 
@@ -467,8 +475,11 @@ namespace Alternet.UI
         {
             if (excludedDates != null)
             {
-                excludedDates.Clear();
-                RaisePropertyChanged(nameof(ExcludedDates));
+                DoInsideTransaction(() =>
+                {
+                    excludedDates.Clear();
+                    RaisePropertyChanged(nameof(ExcludedDates));
+                });
             }
         }
 
@@ -489,13 +500,18 @@ namespace Alternet.UI
         /// otherwise, <c>false</c>.</returns>
         public virtual bool AddExcludedDate(DateOnly date)
         {
-            excludedDates ??= new DateSelectionManager();
-            var result = excludedDates.Select(date);
+            bool result = false;
 
-            if (result)
+            DoInsideTransaction(() =>
             {
-                RaisePropertyChanged(nameof(ExcludedDates));
-            }
+                excludedDates ??= new DateSelectionManager();
+                result = excludedDates.Select(date);
+
+                if (result)
+                {
+                    RaisePropertyChanged(nameof(ExcludedDates));
+                }
+            });
 
             return result;
         }
@@ -510,12 +526,17 @@ namespace Alternet.UI
         {
             if (excludedDates != null)
             {
-                var result = excludedDates.Select(date, false);
+                bool result = false;
 
-                if (result)
+                DoInsideTransaction(() =>
                 {
-                    RaisePropertyChanged(nameof(ExcludedDates));
-                }
+                    result = excludedDates.Select(date, false);
+
+                    if (result)
+                    {
+                        RaisePropertyChanged(nameof(ExcludedDates));
+                    }
+                });
 
                 return result;
             }
