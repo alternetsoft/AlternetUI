@@ -626,10 +626,9 @@ namespace Alternet.UI
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">A <see cref="EventArgs"/> that contains the event data.</param>
-        protected virtual void OnRuleChanged(object? sender, EventArgs e)
+        protected virtual void OnRuleTransactionEnded(object? sender, EventArgs e)
         {
             RenewChangeToken();
-            StartTransaction();
             EndTransaction();
         }
 
@@ -638,10 +637,9 @@ namespace Alternet.UI
         /// </summary>
         /// <param name="sender">The source of the event.</param>
         /// <param name="e">A <see cref="EventArgs"/> that contains the event data.</param>
-        protected virtual void OnAlarmInfoChanged(object? sender, EventArgs e)
+        protected virtual void OnAlarmInfoTransactionEnded(object? sender, EventArgs e)
         {
             RenewChangeToken();
-            StartTransaction();
             EndTransaction();
         }
 
@@ -699,8 +697,32 @@ namespace Alternet.UI
             status = KnownCalendarItemMarkers.StatusUnknown;
             rule = CreateRule(ruleContainer);
             alarmInfo = CreateAlarmInfo();
-            rule.TransactionEnded += OnRuleChanged;
-            alarmInfo.TransactionEnded += OnAlarmInfoChanged;
+            rule.TransactionStarted += OnRuleTransactionStarted;
+            rule.TransactionEnded += OnRuleTransactionEnded;
+            alarmInfo.TransactionStarted += OnAlarmInfoTransactionStarted;
+            alarmInfo.TransactionEnded += OnAlarmInfoTransactionEnded;
+        }
+
+        /// <summary>
+        /// Called when a transaction is started on the <see cref="CalendarAlarmInfo"/>
+        /// associated with this calendar item.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The event data.</param>
+        protected virtual void OnAlarmInfoTransactionStarted(object? sender, EventArgs e)
+        {
+            StartTransaction();
+        }
+
+        /// <summary>
+        /// Called when a transaction is started on the <see cref="RepeatPatternRule"/>
+        /// associated with this calendar item.
+        /// </summary>
+        /// <param name="sender">The source of the event.</param>
+        /// <param name="e">The event data.</param>
+        protected virtual void OnRuleTransactionStarted(object? sender, EventArgs e)
+        {
+            StartTransaction();
         }
 
         /// <inheritdoc/>
