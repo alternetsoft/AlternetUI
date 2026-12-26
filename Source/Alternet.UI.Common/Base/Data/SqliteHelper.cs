@@ -607,6 +607,51 @@ WHERE {whereClause};
         }
 
         /// <summary>
+        /// Executes the specified function inside a SQLite transaction.
+        /// If the function completes successfully, the transaction is committed; otherwise, it is rolled back.
+        /// </summary>
+        /// <typeparam name="TResult">The type of the result returned by the function.</typeparam>
+        /// <param name="connection">The SQLite connection.</param>
+        /// <param name="func">The function to execute inside the transaction.</param>
+        /// <returns>The result returned by the function.</returns>
+        public virtual TResult DoInsideTransaction<TResult>(SqliteConnection connection, Func<TResult> func)
+        {
+            using var transaction = connection.BeginTransaction();
+            try
+            {
+                var result = func();
+                transaction.Commit();
+                return result;
+            }
+            catch
+            {
+                transaction.Rollback();
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Executes the specified action inside a SQLite transaction.
+        /// If the action completes successfully, the transaction is committed; otherwise, it is rolled back.
+        /// </summary>
+        /// <param name="connection">The SQLite connection.</param>
+        /// <param name="action">The action to execute inside the transaction.</param>
+        public virtual void DoInsideTransaction(SqliteConnection connection, Action action)
+        {
+            using var transaction = connection.BeginTransaction();
+            try
+            {
+                action();
+                transaction.Commit();
+            }
+            catch
+            {
+                transaction.Rollback();
+                throw;
+            }
+        }
+
+        /// <summary>
         /// Inserts a record into the specified SQLite table and returns the last inserted row ID.
         /// </summary>
         /// <param name="connection">The SQLite connection.</param>

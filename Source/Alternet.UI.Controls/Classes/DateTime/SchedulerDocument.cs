@@ -9,6 +9,17 @@ using Microsoft.Data.Sqlite;
 namespace Alternet.UI
 {
     /// <summary>
+    /// Represents the kinds of table names used in the database for the scheduler document.
+    /// </summary>
+    public enum SchedulerTableKind
+    {
+        /// <summary>
+        /// Represents the "Events" table in the database.
+        /// </summary>
+        Events,
+    }
+
+    /// <summary>
     /// Represents a document that contains a collection of <see cref="CalendarItem"/> and other
     /// objects for scheduling purposes.
     /// </summary>
@@ -258,9 +269,38 @@ namespace Alternet.UI
             });
         }
 
-        public virtual void Save(SqliteConnection connection)
+        /// <summary>
+        /// Saves the current <see cref="SchedulerDocument"/> to the specified SQLite database.
+        /// </summary>
+        /// <param name="connection">The SQLite connection.</param>
+        public virtual void SaveToDatabase(SqliteConnection connection)
         {
-            connection.Tra
+            SqliteHelper.Instance.DoInsideTransaction(connection, () =>
+            {
+                CreateEventsTableIfNotExists(connection);
+
+                var tableName = GetTableName(SchedulerTableKind.Events);
+
+                foreach (var item in Items)
+                {
+                    item.SaveToDatabase(connection, tableName);
+                }
+            });
+        }
+
+        /// <summary>
+        /// Gets the table name for the specified <see cref="SchedulerTableKind"/>.
+        /// </summary>
+        /// <param name="kind">The kind of the scheduler table.</param>
+        /// <returns>The name of the table.</returns>
+        /// <exception cref="ArgumentOutOfRangeException">Thrown when the specified <paramref name="kind"/> is not recognized.</exception>
+        public virtual string GetTableName(SchedulerTableKind kind)
+        {
+            return kind switch
+            {
+                SchedulerTableKind.Events => "Events",
+                _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, null)
+            };
         }
 
         /// <summary>
@@ -279,7 +319,7 @@ namespace Alternet.UI
         /// <returns>The corresponding <see cref="SqliteCreateTableParameters" /> instance.</returns>
         public virtual SqliteCreateTableParameters CreateEventsTableParameters()
         {
-            return SqliteHelper.Instance.CreateTableParameters("Events", CalendarItem.Descriptors, "Id");
+            return SqliteHelper.Instance.CreateTableParameters(GetTableName(SchedulerTableKind.Events), CalendarItem.Descriptors, "Id");
         }
 
         /// <inheritdoc/>
