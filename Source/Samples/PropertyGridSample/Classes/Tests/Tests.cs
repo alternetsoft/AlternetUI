@@ -370,6 +370,13 @@ namespace PropertyGridSample
         {
             ObjectUniqueId? overlayId = null;
 
+            AddControlAction<VirtualListBox>("Hide ScrollBars", (c) =>
+            {
+                c.Interior.VertScrollBar?.Visible = false;
+                c.Interior.HorzScrollBar?.Visible = false;
+            });
+
+
             AddControlAction<VirtualListBox>("Set empty text", (c) =>
             {
                 c.EmptyText = "No items in the list";
