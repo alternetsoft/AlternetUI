@@ -158,6 +158,11 @@ namespace Alternet.UI
         }
 
         /// <summary>
+        /// Gets a value indicating whether the field's data type is <see cref="SerializableObject"/>.
+        /// </summary>
+        public virtual bool IsSerializableObject => typeof(SerializableObject).IsAssignableFrom(FieldType);
+
+        /// <summary>
         /// Gets the name of the field with an optional prefix.
         /// </summary>
         /// <param name="prefix">The optional prefix to prepend to the field name.</param>
@@ -424,6 +429,75 @@ namespace Alternet.UI
         /// </summary>
         /// <returns></returns>
         public virtual IEnumerable<InstanceFieldDescriptor>? GetFieldDescriptors(FieldDescriptorContext context) => null;
+
+        /// <summary>
+        /// Gets a read-only list of <see cref="InstanceFieldDescriptor"/> instances
+        /// that describe the fields of this object and its nested <see cref="SerializableObject"/> instances.
+        /// </summary>
+        /// <param name="context"> The context for field descriptor retrieval. </param>
+        /// <returns>A read-only list of flattened field descriptors.</returns>
+        public virtual IEnumerable<InstanceFieldDescriptor>? GetFlattenedFieldDescriptors(FieldDescriptorContext context)
+        {
+            var descriptors = GetFieldDescriptors(context);
+
+            if (descriptors is null)
+                yield break;
+
+            foreach (var descriptor in descriptors)
+            {
+                if (descriptor.IsSerializableObject)
+                {
+                    var value = descriptor.GetValueOrNull(this);
+                    if (value is SerializableObject serializableObject)
+                    {
+                        var nestedDescriptors = serializableObject.GetFlattenedFieldDescriptors(context);
+                        if (nestedDescriptors is not null)
+                        {
+                            foreach (var nestedDescriptor in nestedDescriptors)
+                            {
+                                yield return new InstanceFieldDescriptor(
+                                    descriptor.Name + "." + nestedDescriptor.Name,
+                                    nestedDescriptor.FieldType,
+                                    (instance) => nestedDescriptor.GetValue(serializableObject),
+                                    (instance, value) => nestedDescriptor.SetValue?.Invoke(serializableObject, value));
+                            }
+                        }
+                    }
+                }
+
+                yield return descriptor;
+            }
+        }
+
+        /// <summary>
+        /// Gets a read-only list of field descriptor names for this object.
+        /// </summary>
+        /// <param name="descriptors">The field descriptors.</param>
+        /// <returns>A read-only list of field descriptor names.</returns>
+        public virtual IEnumerable<(string Name, object? Value)> GetFieldNamesAndValues(IEnumerable<InstanceFieldDescriptor>? descriptors)
+        {
+            if (descriptors is null)
+                yield break;
+            foreach (var descriptor in descriptors)
+            {
+                yield return (descriptor.Name, descriptor.GetValue(this));
+            }
+        }
+
+        /// <summary>
+        /// Gets a read-only list of field descriptor names for this object.
+        /// </summary>
+        /// <param name="descriptors">The field descriptors.</param>
+        /// <returns>A read-only list of field descriptor names.</returns>
+        public virtual IEnumerable<string> GetFieldNames(IEnumerable<InstanceFieldDescriptor>? descriptors)
+        {
+            if (descriptors is null)
+                yield break;
+            foreach (var descriptor in descriptors)
+            {
+                yield return descriptor.Name;
+            }
+        }
 
         /// <summary>
         /// Creates a new instance of <see cref="IPropertyBag"/> for serialization and deserialization.
