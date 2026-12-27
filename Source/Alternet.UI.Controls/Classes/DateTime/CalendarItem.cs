@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
+using System.Linq;
 using System.Text;
 
 using Alternet.UI.Localization;
@@ -457,16 +458,6 @@ namespace Alternet.UI
         public override IEnumerable<InstanceFieldDescriptor>? GetFieldDescriptors(FieldDescriptorContext context)
         {
             return Descriptors;
-        }
-
-        /// <summary>
-        /// Saves the current state of this instance to the specified SQLite database and table name.
-        /// </summary>
-        /// <param name="connection">The SQLite connection.</param>
-        /// <param name="tableName">The name of the table.</param>
-        public virtual void SaveToDatabase(SqliteConnection connection, string tableName)
-        {
-            throw new NotImplementedException("SaveToDatabase method is not implemented.");
         }
 
         /// <summary>

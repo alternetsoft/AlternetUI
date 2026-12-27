@@ -32,7 +32,7 @@ namespace Alternet.UI
 
         private static SchedulerDocument? instance;
         private bool? clearSeconds;
-        private readonly ListSource<CalendarItem> items = new ();
+        private readonly ListSource<CalendarItem> items = new();
 
         /// <summary>
         /// Initializes a new instance of the <see cref="SchedulerDocument"/> class.
@@ -280,10 +280,51 @@ namespace Alternet.UI
                 CreateEventsTableIfNotExists(connection);
 
                 var tableName = GetTableName(SchedulerTableKind.Events);
+                var rowCount = SqliteHelper.Instance.GetRowCount(connection, tableName);
+
+                if (Items.Count == 0)
+                {
+                    if (rowCount == 0)
+                        return;
+                    SqliteHelper.Instance.DeleteAllRecords(connection, tableName);
+                    return;
+                }
+
+                DatabaseRecordSaveMode saveMode = rowCount == 0 ? DatabaseRecordSaveMode.Insert : DatabaseRecordSaveMode.Upsert;
+
+                var firstItem = Items[0];
+
+                var descriptors = firstItem.GetFlattenedFieldDescriptors(new FieldDescriptorContext(FieldDescriptorPurpose.Serialization));
 
                 foreach (var item in Items)
                 {
-                    item.SaveToDatabase(connection, tableName);
+                    var insertNamesAndValues = GetFieldNamesAndValues(descriptors);
+                    var updateNamesAndValues = insertNamesAndValues.Where(x => x.Name != nameof(UniqueId));
+
+                    var insertColumns = insertNamesAndValues.Select(x => x.Name).ToArray();
+                    var insertValues = insertNamesAndValues.Select(x => x.Value).ToArray();
+
+                    var updateColumns = updateNamesAndValues.Select(x => x.Name).ToArray();
+                    var updateValues = updateNamesAndValues.Select(x => x.Value).ToArray();
+
+                    SqliteUpdateRecordParameters prmUpdate = new
+                    (
+                        tableName,
+                        updateColumns,
+                        updateValues,
+                        WhereColumns: [nameof(UniqueId)],
+                        WhereValues: [UniqueId]
+                    );
+
+                    SqliteInsertRecordParameters prmInsert = new(tableName, insertColumns, insertValues);
+
+                    SqliteUpsertRecordParameters prmUpsert = new()
+                    { 
+                        UpdateParameters = prmUpdate,
+                        InsertParameters = prmInsert,
+                    };
+
+                    SqliteHelper.Instance.UpsertRecord(connection, saveMode, prmUpsert);
                 }
             });
         }
@@ -327,7 +368,7 @@ namespace Alternet.UI
         {
             if (context == null)
                 return false;
-    
+
             var propertyBag = context.PropertyBag;
             var prefix = context.Prefix;
 
