@@ -10,6 +10,30 @@ using Microsoft.Data.Sqlite;
 namespace Alternet.UI
 {
     /// <summary>
+    /// Specifies the mode for saving a database record, indicating whether to insert a new record,
+    /// update an existing record, or perform an upsert operation (insert or update).
+    /// </summary>
+    public enum DatabaseRecordSaveMode
+    {
+        /// <summary>
+        /// Specifies that a new record should be inserted into the database.
+        /// </summary>
+        Insert,
+
+        /// <summary>
+        /// Specifies that an existing record should be updated in the database.
+        /// </summary>
+        Update,
+
+        /// <summary>
+        /// Specifies that the operation should perform an upsert,
+        /// which means it will insert a new record if it does not exist,
+        /// or update the existing record if it does.
+        /// </summary>
+        Upsert,
+    }
+
+    /// <summary>
     /// Represents the parameters for creating a SQLite table, including the table name, schema name,
     /// and various options such as whether the table is temporary, without row ID, or strict.
     /// </summary>
@@ -206,6 +230,22 @@ namespace Alternet.UI
         string TableName,
         string[] Columns,
         object?[] Values);
+
+    /// <summary>
+    /// Represents the parameters for performing an upsert operation (insert or update) on a SQLite table.
+    /// </summary>
+    public record SqliteUpsertRecordParameters()
+    {
+        /// <summary>
+        /// Gets or sets the parameters for the update operation, which will be used if the record already exists.
+        /// </summary>
+        public required SqliteUpdateRecordParameters UpdateParameters;
+
+        /// <summary>
+        /// Gets or sets the parameters for the insert operation, which will be used if the record does not already exist.
+        /// </summary>
+        public required SqliteInsertRecordParameters InsertParameters;
+    };
 
     /// <summary>
     /// Represents a column to order by in a SQLite query, along with
@@ -540,6 +580,38 @@ ORDER BY name;
         }
 
         /// <summary>
+        /// Inserts or updates a record in the specified SQLite table based on the provided save mode.
+        /// </summary>
+        /// <param name="connection">The SQLite connection.</param>
+        /// <param name="saveMode">The save mode indicating whether to insert, update, or upsert the record.</param>
+        /// <param name="prm">The parameters for the upsert operation.</param>
+        /// <exception cref="ArgumentOutOfRangeException"></exception>
+        public virtual void UpsertRecord(
+            SqliteConnection connection,
+            DatabaseRecordSaveMode saveMode,
+            SqliteUpsertRecordParameters prm)
+        {
+            switch(saveMode)
+            {
+                case DatabaseRecordSaveMode.Insert:
+                    InsertRecord(connection, prm.InsertParameters);
+                    break;
+                case DatabaseRecordSaveMode.Update:
+                    UpdateRecord(connection, prm.UpdateParameters);
+                    break;
+                case DatabaseRecordSaveMode.Upsert:
+                    var rowsAffected = UpdateRecord(connection, prm.UpdateParameters);
+                    if (rowsAffected == 0)
+                    {
+                        InsertRecord(connection, prm.InsertParameters);
+                    }
+                    break;
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(saveMode), saveMode, null);
+            }
+        }
+
+        /// <summary>
         /// Updates a record in the specified SQLite table.
         /// </summary>
         /// <param name="connection">The SQLite connection.</param>
@@ -569,6 +641,21 @@ WHERE
 
             var rowsAffected = command.ExecuteNonQuery();
             return rowsAffected;
+        }
+
+        /// <summary>
+        /// Deletes all records from the specified SQLite table.
+        /// </summary>
+        /// <param name="connection">The SQLite connection.</param>
+        /// <param name="tableName">The name of the table.</param>
+        public virtual void DeleteAllRecords(SqliteConnection connection, string tableName)
+        {
+            using var command = connection.CreateCommand();
+            command.CommandText =
+$"""
+DELETE FROM {EscapeTableName(tableName)};
+""";
+            command.ExecuteNonQuery();
         }
 
         /// <summary>
