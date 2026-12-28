@@ -18,5 +18,10 @@ namespace Alternet.UI
         /// Specifies that the object should be serialized to an XML format.
         /// </summary>
         Xml,
+
+        /// <summary>
+        /// Specifies that the object should be serialized to a SQLite database.
+        /// </summary>
+        Sqlite,
     }
 }

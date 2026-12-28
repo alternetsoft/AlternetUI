@@ -1,5 +1,6 @@
 using System;
 using System.ComponentModel;
+using System.IO;
 using System.Linq;
 
 namespace Alternet.UI
@@ -233,6 +234,18 @@ namespace Alternet.UI
                 if (DisposingOrDisposed)
                     return;
                 Handler.SelectedFilterIndex = value;
+            }
+        }
+
+        /// <summary>
+        /// Gets a value indicating whether the <see cref="FileName"/> property has an extension.
+        /// </summary>
+        [Browsable(false)]
+        public bool FileNameHasExtension
+        {
+            get
+            {
+                return FileName is not null && Path.HasExtension(FileName);
             }
         }
 

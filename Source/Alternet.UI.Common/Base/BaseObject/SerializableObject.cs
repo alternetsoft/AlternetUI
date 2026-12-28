@@ -657,6 +657,62 @@ namespace Alternet.UI
 
         /// <summary>
         /// Saves the current state of this instance to a file in the specified format.
+        /// This method attempts to determine the format based on the file extension if the format is not specified.
+        /// If file extension is missing, it appends the appropriate extension based on the specified format.
+        /// </summary>
+        /// <param name="fileName">The name of the file to which the state will be saved.</param>
+        /// <param name="format">The format in which to save the current state.</param>
+        /// <returns>True if the operation was successful; otherwise, false.</returns>
+        public virtual bool SaveToFileSmart(string? fileName, SerializableSaveFormat? format = SerializableSaveFormat.Json)
+        {
+            if (fileName is null || fileName.Length == 0)
+                return false;
+
+            if (format is null)
+            {
+                var ext = PathUtils.GetExtensionLower(fileName);
+
+                switch (ext)
+                {
+                    case "json":
+                        format = SerializableSaveFormat.Json;
+                        break;
+                    case "xml":
+                        format = SerializableSaveFormat.Xml;
+                        break;
+                    case "sqlite":
+                        format = SerializableSaveFormat.Sqlite;
+                        break;
+                    default:
+                        return false;
+                }
+            }
+            else
+            {
+                if (string.IsNullOrEmpty(Path.GetExtension(fileName)))
+                {
+                    switch (format)
+                    {
+                        case SerializableSaveFormat.Xml:
+                            fileName += ".xml";
+                            break;
+                        case SerializableSaveFormat.Json:
+                            fileName += ".json";
+                            break;
+                        case SerializableSaveFormat.Sqlite:
+                            fileName += ".sqlite";
+                            break;
+                        default:
+                            return false;
+                    }
+                }
+            }
+
+            return SaveToFile(fileName, format.Value);
+        }
+
+        /// <summary>
+        /// Saves the current state of this instance to a file in the specified format.
         /// <see cref="FileSystem.Create(string)"/> is used to create the file.
         /// </summary>
         /// <param name="fileName">The name of the file to which the state will be saved.</param>
