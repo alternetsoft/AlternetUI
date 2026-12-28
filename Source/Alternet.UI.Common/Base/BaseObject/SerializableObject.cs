@@ -116,19 +116,28 @@ namespace Alternet.UI
         /// <typeparam name="TInstance">The type of the instance containing the field.</typeparam>
         /// <typeparam name="TField">The type of the field.</typeparam>
         /// <param name="name">The name of the field.</param>
-        /// <param name="getValue">The delegate that retrieves the value of the field from an instance of the object.</param>
-        /// <param name="setValue">The delegate that sets the value of the field on an instance of the object.</param>
+        /// <param name="getValue">The delegate that retrieves the value
+        /// of the field from an instance of the object.</param>
+        /// <param name="setValue">The delegate that sets the value
+        /// of the field on an instance of the object.</param>
+        /// <param name="isSerialized">The delegate that determines whether
+        /// the field should be included in serialization.</param>
         /// <returns>A new instance of the <see cref="InstanceFieldDescriptor"/> class.</returns>
         public static InstanceFieldDescriptor Create<TInstance, TField>(
-            string name, InstanceFieldGetter<TInstance, TField> getValue,
-            InstanceFieldSetter<TInstance, TField>? setValue = null)
+            string name,
+            InstanceFieldGetter<TInstance, TField> getValue,
+            InstanceFieldSetter<TInstance, TField>? setValue = null,
+            Func<TInstance, bool>? isSerialized = null)
         {
-            return new InstanceFieldDescriptor(
+            var result = new InstanceFieldDescriptor(
                 name,
                 typeof(TField),
                 (instance) => getValue((TInstance)instance),
                 (instance, value) => setValue?.Invoke((TInstance)instance, (TField?)value)
             );
+
+            result.IsSerialized = isSerialized != null ? (instance) => isSerialized((TInstance)instance) : null;
+            return result;
         }
 
         /// <summary>
@@ -255,6 +264,11 @@ namespace Alternet.UI
         /// Gets or sets the delegate that retrieves the default value of the field.
         /// </summary>
         public InstanceFieldGetter? GetDefaultValue { get; set; }
+
+        /// <summary>
+        /// Gets or sets the delegate that determines whether the field should be included in serialization.
+        /// </summary>
+        public Func<object, bool>? IsSerialized { get; set; }
 
         /// <summary>
         /// Gets or sets the delegate that sets the value of the field on an instance of the object.
@@ -593,6 +607,8 @@ namespace Alternet.UI
 
             foreach (var descriptor in descriptors)
             {
+                if (descriptor.IsSerialized is not null && !descriptor.IsSerialized(this))
+                    continue;
                 result |= propertyBag.FromInstance(this, descriptor, prefix);
             }
 

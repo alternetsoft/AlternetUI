@@ -296,8 +296,12 @@ namespace Alternet.UI
 
                 var descriptors = firstItem.GetFlattenedFieldDescriptors(new FieldDescriptorContext(FieldDescriptorPurpose.Serialization));
 
+                if (descriptors is null)
+                    return;
+
                 foreach (var item in Items)
                 {
+                    var serializedDescriptors = descriptors.Where(d => d.IsSerialized is null || d.IsSerialized(item)).ToList();
                     var insertNamesAndValues = item.GetFieldNamesAndValues(descriptors);
                     var updateNamesAndValues = insertNamesAndValues.Where(x => x.Name != nameof(UniqueId));
 
@@ -319,7 +323,7 @@ namespace Alternet.UI
                     SqliteInsertRecordParameters prmInsert = new(tableName, insertColumns, insertValues);
 
                     SqliteUpsertRecordParameters prmUpsert = new()
-                    { 
+                    {
                         UpdateParameters = prmUpdate,
                         InsertParameters = prmInsert,
                     };

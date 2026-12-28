@@ -154,6 +154,19 @@ namespace Alternet.UI
         }
 
         /// <summary>
+        /// Gets an array of <see cref="InstanceFieldDescriptor"/> objects that describe the fields of this object.
+        /// </summary>
+        public static InstanceFieldDescriptor[] Descriptors = new InstanceFieldDescriptor[]
+        {
+        };
+
+        /// <inheritdoc/>
+        public override IEnumerable<InstanceFieldDescriptor>? GetFieldDescriptors(FieldDescriptorContext context)
+        {
+            return Descriptors;
+        }
+
+        /// <summary>
         /// Loads the state of this instance from the specified <see cref="ISerializableObjectContext"/>.
         /// </summary>
         /// <param name="context">The context from which to load the state.</param>

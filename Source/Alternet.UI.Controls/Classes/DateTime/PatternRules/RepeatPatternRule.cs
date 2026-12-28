@@ -255,6 +255,84 @@ namespace Alternet.UI
         }
 
         /// <summary>
+        /// Gets an array of <see cref="InstanceFieldDescriptor"/> objects that describe the fields of this object.
+        /// </summary>
+        public static InstanceFieldDescriptor[] Descriptors = new InstanceFieldDescriptor[]
+        {
+            InstanceFieldDescriptor.Create<RepeatPatternRule, string>(
+                nameof(TimeZone),
+                getValue: (s) => DateUtils.GetIanaTimeZoneId(s.TimeZone) ?? string.Empty,
+                setValue: (s, value) => s.TimeZone = DateUtils.FromIanaTimeZoneId(value)
+            ),
+            InstanceFieldDescriptor.Create<RepeatPatternRule, string>(
+                nameof(Kind),
+                getValue: (s) => s.Kind.ToString(),
+                setValue: (s, value) => s.Kind = value is null ? ScheduleRepeatPattern.Once : Enum.Parse<ScheduleRepeatPattern>(value)
+            ),
+            InstanceFieldDescriptor.Create<RepeatPatternRule, string>(
+                nameof(EndCondition),
+                getValue: (s) => s.EndCondition.ToString(),
+                setValue: (s, value) => s.EndCondition = value is null ? RepeatPatternEndCondition.OnDate : Enum.Parse<RepeatPatternEndCondition>(value)
+            ),
+            InstanceFieldDescriptor.Create<RepeatPatternRule, TimeOnly>(
+                nameof(StartTime),
+                getValue: (s) => s.StartTime,
+                setValue: (s, value) => s.StartTime = value
+            ),
+            InstanceFieldDescriptor.Create<RepeatPatternRule, TimeSpan>(
+                nameof(Duration),
+                getValue: (s) => s.Duration,
+                setValue: (s, value) => s.Duration = value
+            ),
+            InstanceFieldDescriptor.Create<RepeatPatternRule, DateOnly>(
+                nameof(ValidFromDate),
+                getValue: (s) => s.ValidFromDate,
+                setValue: (s, value) => s.ValidFromDate = value
+            ),
+            InstanceFieldDescriptor.Create<RepeatPatternRule, DateOnly>(
+                nameof(ValidToDate),
+                getValue: (s) => s.ValidToDate,
+                setValue: (s, value) => s.ValidToDate = value
+            ),
+            InstanceFieldDescriptor.Create<RepeatPatternRule, int>(
+                nameof(OccurrenceCount),
+                getValue: (s) => s.OccurrenceCount,
+                setValue: (s, value) => s.OccurrenceCount = value
+            ),
+            InstanceFieldDescriptor.Create<RepeatPatternRule, OnceRepeatPatternRule>(
+                nameof(Once),
+                getValue: (s) => s.Once,
+                isSerialized: (s) => s.Kind == ScheduleRepeatPattern.Once
+            ),
+            InstanceFieldDescriptor.Create<RepeatPatternRule, DailyRepeatPatternRule>(
+                nameof(Daily),
+                getValue: (s) => s.Daily,
+                isSerialized: (s) => s.Kind == ScheduleRepeatPattern.Daily
+            ),
+            InstanceFieldDescriptor.Create<RepeatPatternRule, WeeklyRepeatPatternRule>(
+                nameof(Weekly),
+                getValue: (s) => s.Weekly,
+                isSerialized: (s) => s.Kind == ScheduleRepeatPattern.Weekly
+            ),
+            InstanceFieldDescriptor.Create<RepeatPatternRule, MonthlyRepeatPatternRule>(
+                nameof(Monthly),
+                getValue: (s) => s.Monthly,
+                isSerialized: (s) => s.Kind == ScheduleRepeatPattern.Monthly
+            ),
+            InstanceFieldDescriptor.Create<RepeatPatternRule, YearlyRepeatPatternRule>(
+                nameof(Yearly),
+                getValue: (s) => s.Yearly,
+                isSerialized: (s) => s.Kind == ScheduleRepeatPattern.Yearly
+            ),
+         };
+
+        /// <inheritdoc/>
+        public override IEnumerable<InstanceFieldDescriptor>? GetFieldDescriptors(FieldDescriptorContext context)
+        {
+            return Descriptors;
+        }
+
+        /// <summary>
         /// Saves the current state of this instance
         /// to the specified <see cref="IPropertyBag"/>.
         /// </summary>
@@ -292,7 +370,7 @@ namespace Alternet.UI
             switch (Kind)
             {
                 case ScheduleRepeatPattern.Once:
-                    onceRule.SaveTo(new SerializableObjectContext(propertyBag, prefix + nameof(onceRule)));
+                    Once.SaveTo(new SerializableObjectContext(propertyBag, prefix + nameof(Once)));
                     break;
                 case ScheduleRepeatPattern.Daily:
                     Daily.SaveTo(new SerializableObjectContext(propertyBag, prefix + nameof(Daily)));
