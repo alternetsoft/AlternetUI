@@ -93,6 +93,11 @@ namespace Alternet.UI
         {
         };
 
+        /*
+                    propertyBag.SetIntProperty(prefix + nameof(IntervalWeeks), IntervalWeeks);
+                    propertyBag.SetStringProperty(prefix + nameof(WeekDays), WeekDays.ToString());
+        */
+
         /// <inheritdoc/>
         public override IEnumerable<InstanceFieldDescriptor>? GetFieldDescriptors(FieldDescriptorContext context)
         {

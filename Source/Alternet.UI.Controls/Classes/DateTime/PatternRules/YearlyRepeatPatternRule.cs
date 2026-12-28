@@ -158,6 +158,36 @@ namespace Alternet.UI
         /// </summary>
         public static InstanceFieldDescriptor[] Descriptors = new InstanceFieldDescriptor[]
         {
+            InstanceFieldDescriptor.Create<YearlyRepeatPatternRule, string>(
+                nameof(Kind),
+                getValue: (s) => s.Kind.ToString(),
+                setValue: (s, value) => s.Kind = value is null ? RepeatKind.DayOfMonth : Enum.Parse<RepeatKind>(value)
+            ),
+            InstanceFieldDescriptor.Create<YearlyRepeatPatternRule, string>(
+                nameof(Month),
+                getValue: (s) => s.Month.ToString(),
+                setValue: (s, value) => s.Month = value is null ? CalendarMonth.January : Enum.Parse<CalendarMonth>(value)
+            ),
+            InstanceFieldDescriptor.Create<YearlyRepeatPatternRule, int>(
+                nameof(IntervalYears),
+                getValue: (s) => s.IntervalYears,
+                setValue: (s, value) => s.IntervalYears = value
+            ),
+            InstanceFieldDescriptor.Create<YearlyRepeatPatternRule, int>(
+                nameof(DayOfMonth),
+                getValue: (s) => s.DayOfMonth,
+                setValue: (s, value) => s.DayOfMonth = value
+            ),
+            InstanceFieldDescriptor.Create<YearlyRepeatPatternRule, string>(
+                nameof(DayOfWeekIndex),
+                getValue: (s) => s.DayOfWeekIndex.ToString(),
+                setValue: (s, value) => s.DayOfWeekIndex = value is null ? RelativeWeekday.First : Enum.Parse<RelativeWeekday>(value)
+            ),
+            InstanceFieldDescriptor.Create<YearlyRepeatPatternRule, string>(
+                nameof(DayOfWeek),
+                getValue: (s) => s.DayOfWeek.ToString(),
+                setValue: (s, value) => s.DayOfWeek = value is null ? ExtendedDayOfWeek.Day : Enum.Parse<ExtendedDayOfWeek>(value)
+            ),
         };
 
         /// <inheritdoc/>

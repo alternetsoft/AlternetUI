@@ -261,6 +261,11 @@ namespace Alternet.UI
             return Descriptors;
         }
 
+        /*
+                     propertyBag.SetDateProperty(prefix + nameof(StartDate), StartDate);
+
+         */
+
         /// <inheritdoc/>
         public override bool SaveTo(ISerializableObjectContext? context)
         {
