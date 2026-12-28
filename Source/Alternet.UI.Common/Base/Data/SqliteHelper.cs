@@ -522,6 +522,20 @@ ORDER BY name;
         }
 
         /// <summary>
+        /// Converts a .NET object value to a database-compatible value for SQLite.
+        /// </summary>
+        /// <param name="value">The .NET object value to convert.</param>
+        /// <returns>The database-compatible value.</returns>
+        public virtual object? ValueToDbValue(object? value)
+        {
+            if (value is null)
+                return DBNull.Value;
+            if (value is ObjectUniqueId id)
+                return id.ToString();
+            return value;
+        }
+
+        /// <summary>
         /// Adds parameters with values to the specified <see cref="SqliteParameterCollection" />.
         /// </summary>
         /// <param name="parameters">The parameter collection to add the parameters to.</param>
@@ -535,7 +549,7 @@ ORDER BY name;
             for (int i = 0; i < columns.Length; i++)
             {
                 parameters.AddWithValue(
-                    ColumnNameToParameterName(columns[i]), values[i] ?? DBNull.Value);
+                    ColumnNameToParameterName(columns[i]), ValueToDbValue(values[i]));
             }
         }
 
@@ -911,11 +925,14 @@ FROM {EscapeTableName(prm.TableName)}
         /// <param name="descriptors">The instance field descriptors.</param>
         /// <param name="idFieldName">The optional ID field name.</param>
         /// <returns>The corresponding <see cref="SqliteCreateTableParameters" /> instance.</returns>
-        public virtual SqliteCreateTableParameters CreateTableParameters(
+        public virtual SqliteCreateTableParameters? CreateTableParameters(
             string tableName,
-            IEnumerable<InstanceFieldDescriptor> descriptors,
+            IEnumerable<InstanceFieldDescriptor>? descriptors,
             string? idFieldName)
         {
+            if (descriptors is null || !descriptors.Any())
+                return null;
+
             var prm = new SqliteCreateTableParameters
             {
                 TableName = tableName,

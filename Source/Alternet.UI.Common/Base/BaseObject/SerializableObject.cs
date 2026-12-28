@@ -4,6 +4,8 @@ using System.ComponentModel;
 using System.IO;
 using System.Text;
 
+using Microsoft.Data.Sqlite;
+
 namespace Alternet.UI
 {
     /// <summary>
@@ -464,8 +466,10 @@ namespace Alternet.UI
                         }
                     }
                 }
-
-                yield return descriptor;
+                else
+                {
+                    yield return descriptor;
+                }
             }
         }
 
@@ -713,7 +717,6 @@ namespace Alternet.UI
 
         /// <summary>
         /// Saves the current state of this instance to a file in the specified format.
-        /// <see cref="FileSystem.Create(string)"/> is used to create the file.
         /// </summary>
         /// <param name="fileName">The name of the file to which the state will be saved.</param>
         /// <param name="format">The format in which to save the current state.</param>
@@ -723,13 +726,37 @@ namespace Alternet.UI
             if (fileName is null || fileName.Length == 0)
                 return false;
 
+            if (format == SerializableSaveFormat.Sqlite)
+            {
+                if (File.Exists(fileName))
+                {
+                    File.Delete(fileName);
+                }
+
+                var connection = SqliteHelper.Instance.CreateConnection(fileName);
+                connection.Open();
+                var result = SaveToDatabase(connection);
+                connection.Close();
+                connection.Dispose();
+                return result;
+            }
+
             using var fileStream = FileSystem.Create(fileName);
             return SaveToStream(fileStream, format);
         }
 
         /// <summary>
+        /// Saves the current state of this instance to a SQLite database using the provided connection.
+        /// </summary>
+        /// <param name="connection">The SQLite connection.</param>
+        /// <returns>True if the operation was successful; otherwise, false.</returns>
+        public virtual bool SaveToDatabase(SqliteConnection connection)
+        {
+            return false;
+        }
+
+        /// <summary>
         /// Loads the state of this instance from a file in the specified format.
-        /// <see cref="FileSystem.OpenRead(string)"/> is used to open the file.
         /// </summary>
         /// <param name="fileName">The name of the file from which the state will be loaded.</param>
         /// <param name="format">The format in which the state is represented.</param>
@@ -753,6 +780,25 @@ namespace Alternet.UI
         {
             if (stream is null)
                 return false;
+
+            if (format == SerializableSaveFormat.Sqlite)
+            {
+                var tempDatabasePath = PathUtils.GenTempFileName(".sqlite");
+                var connection = SqliteHelper.Instance.CreateConnection(tempDatabasePath);
+                connection.Open();
+                var result = SaveToDatabase(connection);
+                connection.Close();
+                connection.Dispose();
+
+                if (!result)
+                {
+                    return false;
+                }
+
+                using var tempFileStream = FileSystem.OpenRead(tempDatabasePath);
+                tempFileStream.CopyTo(stream);
+                return true;
+            }
 
             SaveToString(out var s, format);
             return StreamUtils.StringToStreamSafe(stream, s, Encoding.UTF8);

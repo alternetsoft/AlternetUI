@@ -273,7 +273,7 @@ namespace Alternet.UI
         /// Saves the current <see cref="SchedulerDocument"/> to the specified SQLite database.
         /// </summary>
         /// <param name="connection">The SQLite connection.</param>
-        public virtual void SaveToDatabase(SqliteConnection connection)
+        public override bool SaveToDatabase(SqliteConnection connection)
         {
             SqliteHelper.Instance.DoInsideTransaction(connection, () =>
             {
@@ -298,7 +298,7 @@ namespace Alternet.UI
 
                 foreach (var item in Items)
                 {
-                    var insertNamesAndValues = GetFieldNamesAndValues(descriptors);
+                    var insertNamesAndValues = item.GetFieldNamesAndValues(descriptors);
                     var updateNamesAndValues = insertNamesAndValues.Where(x => x.Name != nameof(UniqueId));
 
                     var insertColumns = insertNamesAndValues.Select(x => x.Name).ToArray();
@@ -313,7 +313,7 @@ namespace Alternet.UI
                         updateColumns,
                         updateValues,
                         WhereColumns: [nameof(UniqueId)],
-                        WhereValues: [UniqueId]
+                        WhereValues: [UniqueId.ToString()]
                     );
 
                     SqliteInsertRecordParameters prmInsert = new(tableName, insertColumns, insertValues);
@@ -327,6 +327,8 @@ namespace Alternet.UI
                     SqliteHelper.Instance.UpsertRecord(connection, saveMode, prmUpsert);
                 }
             });
+
+            return true;
         }
 
         /// <summary>
@@ -348,19 +350,25 @@ namespace Alternet.UI
         /// Creates the "Events" table in the SQLite database if it does not already exist.
         /// </summary>
         /// <param name="connection">The SQLite connection.</param>
-        public virtual void CreateEventsTableIfNotExists(SqliteConnection connection)
+        public virtual bool CreateEventsTableIfNotExists(SqliteConnection connection)
         {
             var prm = CreateEventsTableParameters();
+            if (prm is null)
+                return false;
             SqliteHelper.Instance.CreateTable(connection, prm);
+            return true;
         }
 
         /// <summary>
         /// Creates the parameters for creating the "Events" table in SQLite based on the <see cref="CalendarItem"/> descriptors.
         /// </summary>
         /// <returns>The corresponding <see cref="SqliteCreateTableParameters" /> instance.</returns>
-        public virtual SqliteCreateTableParameters CreateEventsTableParameters()
+        public virtual SqliteCreateTableParameters? CreateEventsTableParameters()
         {
-            return SqliteHelper.Instance.CreateTableParameters(GetTableName(SchedulerTableKind.Events), CalendarItem.Descriptors, "Id");
+            return SqliteHelper.Instance.CreateTableParameters(
+                GetTableName(SchedulerTableKind.Events),
+                CalendarItem.SampleImmutableItem.Value.GetFlattenedFieldDescriptors(new(FieldDescriptorPurpose.Serialization)),
+                "Id");
         }
 
         /// <inheritdoc/>

@@ -5,6 +5,7 @@ using Alternet.UI;
 using Alternet.Drawing;
 using System.Collections.Generic;
 using Alternet.UI.Extensions;
+using System.IO;
 
 namespace ControlsSample
 {
@@ -165,6 +166,16 @@ namespace ControlsSample
                 calendarItemsXml = s;
                 loadCalendarItemsMenuItemXml.Enabled = true;
                 WindowWithMessageAndButton.ShowDialog("Scheduler Document XML", s);
+            });
+
+            calendar.ContextMenu.Add("Save scheduler document to sqlite", () =>
+            {
+                var source = new SchedulerDocument();
+                SampleCalendarItems.LoadSampleData(source);
+                var pt = Path.Combine(PathUtils.GetDocumentsPath(), "SchedulerDocument.sqlite");
+                App.Log("Saving scheduler document to SQLite database: " + pt);
+                var result = source.SaveToFile(pt, SerializableSaveFormat.Sqlite);
+                App.Log("Scheduler document saved to SQLite database: " + result);
             });
 
             calendar.ContextMenu.Add("Save scheduler document as json", () =>

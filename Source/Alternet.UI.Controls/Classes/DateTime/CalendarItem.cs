@@ -16,6 +16,13 @@ namespace Alternet.UI
     /// </summary>
     public partial class CalendarItem : SchedulerDocumentItem, IEquatable<CalendarItem>
     {
+        internal static Lazy<CalendarItem> SampleImmutableItem = new(() =>
+        {
+            var item = new CalendarItem();
+            item.SetImmutable();
+            return item;
+        });
+
         private RepeatPatternRuleOwnerStruct ruleContainer = new();
         private RepeatPatternRule rule;
         private CalendarAlarmInfo alarmInfo;
