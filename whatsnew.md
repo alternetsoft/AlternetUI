@@ -1,3 +1,14 @@
+# 1.2.9 (2026 December 28)
+
+- Add ReusableList, DateInfoManager, ControlsPreviewPanel.
+- Add SQLite saving for scheduler documents.
+- Different improvements in SqliteHelper.
+- GenericControlAndPicture: Use PictureBox SVG properties directly, support themed colors, and remove the known SVG color property and manual image conversion.
+- Fix StatusBar theme selection.
+- Different SerializableObject and PropertyBag improvements.
+
+---
+
 # 1.2.8 (2026 December 20)
 
 - MAUI: Multiline popup entry is integrated.
