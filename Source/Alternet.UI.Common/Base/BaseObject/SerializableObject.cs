@@ -460,8 +460,20 @@ namespace Alternet.UI
                                 yield return new InstanceFieldDescriptor(
                                     descriptor.Name + "." + nestedDescriptor.Name,
                                     nestedDescriptor.FieldType,
-                                    (instance) => nestedDescriptor.GetValue(serializableObject),
-                                    (instance, value) => nestedDescriptor.SetValue?.Invoke(serializableObject, value));
+                                    (instance) =>
+                                    {
+                                        var nestedObject = descriptor.GetValueOrNull(instance);
+                                        if (nestedObject is null)
+                                            return null;
+                                        return nestedDescriptor.GetValue(nestedObject);
+                                    },
+                                    (instance, value) =>
+                                    {
+                                        var nestedObject = descriptor.GetValueOrNull(instance);
+                                        if (nestedObject is null)
+                                            return;
+                                        nestedDescriptor.SetValue?.Invoke(nestedObject, value);
+                                    });
                             }
                         }
                     }
