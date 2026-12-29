@@ -766,6 +766,7 @@ namespace Alternet.UI
                 var result = SaveToDatabase(connection);
                 connection.Close();
                 connection.Dispose();
+                SqliteConnection.ClearAllPools();
                 return result;
             }
 
@@ -817,6 +818,7 @@ namespace Alternet.UI
                 var result = SaveToDatabase(connection);
                 connection.Close();
                 connection.Dispose();
+                SqliteConnection.ClearAllPools();
 
                 if (!result)
                 {
