@@ -129,13 +129,17 @@ namespace Alternet.UI
         /// </summary>
         public static InstanceFieldDescriptor[] Descriptors = new InstanceFieldDescriptor[]
         {
+            InstanceFieldDescriptor.Create<DailyRepeatPatternRule, string>(
+                nameof(Kind),
+                getValue: (s) => s.Kind.ToString(),
+                setValue: (s, value) => s.Kind = EnumUtils.ParseOrDefault(value, RepeatKind.EveryDay)
+            ),
+            InstanceFieldDescriptor.Create<DailyRepeatPatternRule, int>(
+                nameof(IntervalDays),
+                getValue: (s) => s.IntervalDays,
+                setValue: (s, value) => s.IntervalDays = value
+            ),
         };
-
-        /*
-                   propertyBag.SetIntProperty(prefix + nameof(IntervalDays), IntervalDays);
-                    propertyBag.SetStringProperty(prefix + nameof(Kind), Kind.ToString());
-
-         */
 
         /// <inheritdoc/>
         public override IEnumerable<InstanceFieldDescriptor>? GetFieldDescriptors(FieldDescriptorContext context)

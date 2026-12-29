@@ -253,6 +253,11 @@ namespace Alternet.UI
         /// </summary>
         public static InstanceFieldDescriptor[] Descriptors = new InstanceFieldDescriptor[]
         {
+            InstanceFieldDescriptor.Create<OnceRepeatPatternRule, DateOnly>(
+                nameof(StartDate),
+                getValue: (s) => s.StartDate,
+                setValue: (s, value) => s.StartDate = value
+            )
         };
 
         /// <inheritdoc/>
@@ -260,11 +265,6 @@ namespace Alternet.UI
         {
             return Descriptors;
         }
-
-        /*
-                     propertyBag.SetDateProperty(prefix + nameof(StartDate), StartDate);
-
-         */
 
         /// <inheritdoc/>
         public override bool SaveTo(ISerializableObjectContext? context)

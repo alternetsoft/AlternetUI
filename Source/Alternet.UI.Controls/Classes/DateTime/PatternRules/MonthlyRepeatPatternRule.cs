@@ -174,15 +174,32 @@ namespace Alternet.UI
         /// </summary>
         public static InstanceFieldDescriptor[] Descriptors = new InstanceFieldDescriptor[]
         {
+            InstanceFieldDescriptor.Create<MonthlyRepeatPatternRule, string>(
+                nameof(Kind),
+                getValue: (s) => s.Kind.ToString(),
+                setValue: (s, value) => s.Kind = EnumUtils.ParseOrDefault(value, RepeatKind.DayOfMonth)
+            ),
+            InstanceFieldDescriptor.Create<MonthlyRepeatPatternRule, int>(
+                nameof(DayOfMonth),
+                getValue: (s) => s.DayOfMonth,
+                setValue: (s, value) => s.DayOfMonth = value
+            ),
+            InstanceFieldDescriptor.Create<MonthlyRepeatPatternRule, int>(
+                nameof(IntervalMonths),
+                getValue: (s) => s.IntervalMonths,
+                setValue: (s, value) => s.IntervalMonths = value
+            ),
+            InstanceFieldDescriptor.Create<MonthlyRepeatPatternRule, string>(
+                nameof(DayOfWeek),
+                getValue: (s) => s.DayOfWeek.ToString(),
+                setValue: (s, value) => s.DayOfWeek = EnumUtils.ParseOrDefault(value, ExtendedDayOfWeek.Day)
+            ),
+            InstanceFieldDescriptor.Create<MonthlyRepeatPatternRule, string>(
+                nameof(DayOfWeekIndex),
+                getValue: (s) => s.DayOfWeekIndex.ToString(),
+                setValue: (s, value) => s.DayOfWeekIndex = EnumUtils.ParseOrDefault(value, RelativeWeekday.First)
+            )
         };
-
-        /*
-                    propertyBag.SetIntProperty(prefix + nameof(DayOfMonth), DayOfMonth);
-                    propertyBag.SetIntProperty(prefix + nameof(IntervalMonths), IntervalMonths);
-                    propertyBag.SetStringProperty(prefix + nameof(Kind), Kind.ToString());
-                    propertyBag.SetStringProperty(prefix + nameof(DayOfWeek), DayOfWeek.ToString());
-                    propertyBag.SetStringProperty(prefix + nameof(DayOfWeekIndex), DayOfWeekIndex.ToString());
-         */
 
         /// <inheritdoc/>
         public override IEnumerable<InstanceFieldDescriptor>? GetFieldDescriptors(FieldDescriptorContext context)
