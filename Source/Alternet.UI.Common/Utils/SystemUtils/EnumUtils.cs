@@ -13,6 +13,23 @@ namespace Alternet.UI
     public static class EnumUtils
     {
         /// <summary>
+        /// Parses the specified string representation of an enumeration value to its corresponding enum value.
+        /// </summary>
+        /// <typeparam name="TEnum">The type of the enumeration.</typeparam>
+        /// <param name="value">The string representation of the enumeration value.</param>
+        /// <param name="defaultValue">The default value to return if parsing fails.</param>
+        /// <returns>The parsed enumeration value, or the default value if parsing fails.</returns>
+        public static TEnum ParseOrDefault<TEnum>(string? value, TEnum defaultValue)
+            where TEnum : struct, Enum
+        {
+            if (value is null)
+                return defaultValue;
+            if (Enum.TryParse<TEnum>(value, out var result))
+                return result;
+            return defaultValue;
+        }
+
+        /// <summary>
         /// Gets an array of values of the specified enumeration type, optionally removing the zero value.
         /// </summary>
         /// <typeparam name="TEnum">The type of the enumeration.</typeparam>
