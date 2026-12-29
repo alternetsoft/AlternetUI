@@ -54,6 +54,14 @@ namespace Alternet.UI.Localization
 
         public string DefaultMonoFontDisplayName { get; set; } = "Default Monospace";
 
+        public string ButtonFirst { get; set; } = "First";
+
+        public string ButtonPrevious { get; set; } = "Previous";
+
+        public string ButtonNext { get; set; } = "Next";
+
+        public string ButtonLast { get; set; } = "Last";
+
         public string ButtonFilter { get; set; } = "Filter";
 
         public string ButtonQuit { get; set; } = "Quit";
