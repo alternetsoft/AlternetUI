@@ -16,7 +16,7 @@
       <Deploy Solution="Debug|Any CPU" />
     </Project>
     <Project Path="../../../../AlterNET-UI-Pro/Scheduler/Scheduler.MAUI/Alternet.Scheduler.MAUI.csproj" />
-    <Project Path="../../../../AlterNET-UI-Pro/Scheduler/Scheduler/Alternet.Scheduler.AlternetUI.csproj" />
+    <Project Path="../../../../AlterNET-UI-Pro/Scheduler/Scheduler/Alternet.Scheduler.UI.csproj" />
   </Folder>
   <Folder Name="/Studio/">
     <Project Path="../../../../AlternetStudio/Source/Common.AlternetUI/Alternet.Common.AlternetUI.csproj" />
