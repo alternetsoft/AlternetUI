@@ -11,6 +11,7 @@ namespace Alternet.UI
     /// <summary>
     /// Contains URLs for svg images that are included in the library resources.
     /// </summary>
+    [Obsolete("This class is no longer used by KnownSvgImages.")]
     public static class KnownSvgUrls
     {
         /// <summary>
