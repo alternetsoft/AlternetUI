@@ -1722,34 +1722,6 @@ namespace Alternet.UI
         }
 
         /// <summary>
-        /// Loads normal and disabled image from the specified file or resource url.
-        /// Loaded images assigned to <see cref="ImageSet"/> and
-        /// <see cref="DisabledImageSet"/> properties.
-        /// </summary>
-        /// <param name="url">The file or embedded resource url with Svg data used
-        /// to load the image.
-        /// </param>
-        /// <param name="imageSize">Image size in pixels.</param>
-        /// <remarks>
-        /// <paramref name="url"/> can include assembly name. Example:
-        /// "embres:Alternet.UI.Resources.Svg.ImageName.svg?assembly=Alternet.UI"
-        /// </remarks>
-        /// <remarks>
-        /// This method updates Svg default fill colors using
-        /// <see cref="AbstractControl.GetSvgColor"/>.
-        /// If you need to load Svg without updating its colors, use
-        /// <see cref="ImageSet.FromSvgUrl(string, int, int, Color?)"/> without
-        /// defining the last parameter.
-        /// </remarks>
-        public virtual void LoadSvg(string url, SizeI imageSize)
-        {
-            var (normalImage, disabledImage) =
-                ToolBarUtils.GetNormalAndDisabledSvg(url, this, imageSize);
-            ImageSet = normalImage;
-            DisabledImageSet = disabledImage;
-        }
-
-        /// <summary>
         /// Sets the label's image using the specified SVG image, button type, alignment, and size.
         /// </summary>
         /// <remarks>This method updates the label's image and alignment properties.

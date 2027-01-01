@@ -102,7 +102,7 @@ namespace PropertyGridSample
             button.ContextMenuStrip.Add("Menu Item 1", () => App.Log("Menu Item 1 Click"));
             button.ContextMenuStrip.Add("Menu Item 2", () => App.Log("Menu Item 2 Click"));
 
-            button.LoadSvg(KnownSvgUrls.UrlImageOk, 32);
+            button.SetSvgImage(KnownSvgImages.ImgOk, null, 32);
 
             button.StickyChanged += (s, e) =>
             {

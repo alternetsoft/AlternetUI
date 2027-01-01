@@ -11,7 +11,7 @@ namespace Alternet.UI
 {
     /// <summary>
     /// Allows to get known svg images as <see cref="ImageSet"/> instances.
-    /// Images are loaded from the URLs defined in <see cref="KnownSvgUrls"/>.
+    /// Images are loaded from the svg defined in <see cref="KnownSvgContent"/>.
     /// All images are cached and reused, so the same instance is returned for the same image.
     /// Images are loaded only on demand, when they are requested for the first time.
     /// They use so called lazy loading, so the image is not loaded until it is actually used.
