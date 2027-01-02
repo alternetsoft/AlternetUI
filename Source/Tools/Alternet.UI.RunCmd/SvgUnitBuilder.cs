@@ -18,8 +18,8 @@ namespace Alternet.UI
         /// namespace name, and class name.</param>
         public static void CmdGenSvgUnit(CommandLineArgs args)
         {
-            string svgPath = args.AsString("svgPath");
-            string unitPath = args.AsString("unitPath");
+            string svgPath = args.AsString("SvgPath");
+            string unitPath = args.AsString("UnitPath");
             GenUnitParams prm = new ();
             prm.NamespaceName = args.AsString("NamespaceName", prm.NamespaceName);
             prm.ClassName = args.AsString("ClassName", prm.ClassName);
