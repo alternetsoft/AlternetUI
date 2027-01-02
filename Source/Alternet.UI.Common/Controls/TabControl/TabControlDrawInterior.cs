@@ -48,7 +48,7 @@ namespace Alternet.UI
         /// <param name="bounds">The bounds of the tab control.</param>
         /// <param name="headerBounds">The bounds of the tab control header.</param>
         /// <param name="tabAlignment">The alignment of the tab control header.</param>
-        public virtual void GetTabControlBorderRect(
+        protected virtual void GetTabControlBorderRect(
             RectD bounds,
             RectD headerBounds,
             TabAlignment tabAlignment,
@@ -121,7 +121,7 @@ namespace Alternet.UI
         /// </summary>
         /// <param name="prm">The parameters for drawing tab header interior.</param>
         /// <returns>A new instance of <see cref="TabHeaderItemsInteriorDrawParams"/>.</returns>
-        public virtual TabHeaderItemsInteriorDrawParams CreateTabHeaderItemsInteriorDrawParams(
+        protected virtual TabHeaderItemsInteriorDrawParams CreateTabHeaderItemsInteriorDrawParams(
             ref TabHeaderInteriorDrawParams prm)
         {
             var tabCount = prm.Control.Tabs.Count;
@@ -217,7 +217,7 @@ namespace Alternet.UI
         /// </summary>
         /// <param name="prm">The parameters for drawing tab header items interior.</param>
         /// <returns>An array of rectangles for the tab control interior drawing.</returns>
-        public virtual RectD[] GetRects(ref TabHeaderItemsInteriorDrawParams prm)
+        protected virtual RectD[] GetRects(ref TabHeaderItemsInteriorDrawParams prm)
         {
             RectD rectStart;
             RectD rectEnd;
@@ -258,7 +258,7 @@ namespace Alternet.UI
         /// <summary>
         /// Draws tab header items interior.
         /// </summary>
-        public virtual void DrawTabHeaderItemsInterior(ref TabHeaderItemsInteriorDrawParams prm)
+        protected virtual void DrawTabHeaderItemsInterior(ref TabHeaderItemsInteriorDrawParams prm)
         {
             var dc = prm.Graphics;
             var brush = prm.Brush;
@@ -470,163 +470,6 @@ namespace Alternet.UI
                         break;
                 }
             }
-        }
-
-        internal static void TestNewPainting(TabControl tc, PaintEventArgs e)
-        {
-            var tabCount = tc.Header.Tabs.Count;
-
-            if (tabCount > 0)
-            {
-                var tabIndex = tc.Header.SelectedTabIndex ?? 0;
-                var tab = tc.Header.Tabs[tabIndex];
-
-                var r1 = tc.Contents.Bounds;
-                r1.Inflate(2, 2);
-
-                var r2 = tab.HeaderButton.Bounds;
-                r2.Offset(tc.Header.Location);
-
-                e.Graphics.FillRectangle(ThemedColors.Green.GetColor(tc).WithAlpha(50).AsBrush, r1);
-                e.Graphics.FillRectangle(ThemedColors.Red.GetColor(tc).WithAlpha(50).AsBrush, r2);
-
-                var scaleFactor = tc.ScaleFactor;
-
-                var canvas = SkiaUtils.CreateBitmapCanvas(
-                    tc.ClientRectangle.Size,
-                    scaleFactor,
-                    isTransparent: true);
-                canvas.UseUnscaledDrawImage = true;
-
-                var panelLeft = r1.Left;
-                var panelRight = r1.Right;
-                var panelTop = r1.Top;
-                var panelBottom = r1.Bottom;
-
-                var tabLeft = r2.Left;
-                var tabRight = r2.Right;
-                var tabHeight = r2.Height;
-
-                var path = CreateFullyRoundedTabPath(
-                panelLeft, panelRight, panelBottom, panelTop,
-                tabLeft, tabRight, tabHeight,
-                5);
-
-                canvas.Canvas.DrawPath(path, ThemedColors.Red.GetColor(tc).AsPen);
-
-                var skBitmap = canvas.Bitmap;
-
-                if (skBitmap is null || skBitmap.Width == 0 || skBitmap.Height == 0)
-                    return;
-
-                var bitmap = (Image)skBitmap;
-                e.Graphics.DrawImage(bitmap, tc.ClientRectangle.Location);
-            }
-        }
-
-        private static SKPath CreateFullyRoundedTabPath(
-                float panelLeft, float panelRight, float panelBottom, float panelTop,
-                float tabLeft, float tabRight, float tabHeight,
-                float radius)
-        {
-            float tabTopY = panelTop - tabHeight;
-
-            // --- 1. START: Midpoint of the left wall going UP ---
-            using var builder = new SKPathBuilder();
-            builder.MoveTo(panelLeft, (panelTop + panelBottom) / 2f);
-
-            // --- 2. TOP-LEFT CONTAINER CORNER ---
-            // Tangent 1 is top-left corner; Tangent 2 is the tab's left flare entry
-            builder.ArcTo(new SKPoint(panelLeft, panelTop), new SKPoint(tabLeft - radius, panelTop), radius);
-
-            // --- 3. BOTTOM-LEFT TAB FLARE ---
-            // Turns upward into the vertical tab wall
-            builder.ArcTo(new SKPoint(tabLeft, panelTop), new SKPoint(tabLeft, tabTopY), radius);
-
-            // --- 4. TOP-LEFT TAB CORNER ---
-            // Turns right across the top edge of the tab
-            builder.ArcTo(new SKPoint(tabLeft, tabTopY), new SKPoint(tabRight, tabTopY), radius);
-
-            // --- 5. TOP-RIGHT TAB CORNER ---
-            // Turns downward toward the main panel baseline
-            builder.ArcTo(new SKPoint(tabRight, tabTopY), new SKPoint(tabRight, panelTop), radius);
-
-            // --- 6. BOTTOM-RIGHT TAB FLARE ---
-            // Turns right onto the remaining top baseline of the container
-            builder.ArcTo(new SKPoint(tabRight, panelTop), new SKPoint(panelRight, panelTop), radius);
-
-            // --- 7. TOP-RIGHT CONTAINER CORNER ---
-            // Turns down the right wall of the container
-            builder.ArcTo(new SKPoint(panelRight, panelTop), new SKPoint(panelRight, panelBottom), radius);
-
-            // --- 8. BOTTOM-RIGHT CONTAINER CORNER ---
-            // Turns left across the bottom floor of the container
-            builder.ArcTo(new SKPoint(panelRight, panelBottom), new SKPoint(panelLeft, panelBottom), radius);
-
-            // --- 9. BOTTOM-LEFT CONTAINER CORNER ---
-            // Turns back up the left wall to meet our starting point
-            builder.ArcTo(new SKPoint(panelLeft, panelBottom), new SKPoint(panelLeft, panelTop), radius);
-
-            // Close the loop cleanly
-            builder.Close();
-
-            var path = builder.Detach();
-            return path;
-        }
-
-        /*
-        panelLeft: The absolute horizontal coordinate X for the left edge of the main content window.
-        panelRight: The absolute horizontal coordinate X for the right edge of the main content window.
-        panelTop: The vertical coordinate Y for the top horizontal baseline of the main panel
-        (the line that the tab sits on top of).
-        panelBottom: The vertical coordinate Y for the very bottom edge of the main content container.
-        
-        tabLeft: The absolute horizontal coordinate X where the vertical left wall of the tab begins.
-        tabRight: The absolute horizontal coordinate X where the vertical right wall of the tab ends.
-        tabHeight: The structural height of the tab itself, measured upward from the panelTop line.        
-        */
-        private static SKPath CreateTabWithPanelPath(
-                float panelLeft, float panelRight, float panelBottom, float panelTop,
-                float tabLeft, float tabRight, float tabHeight,
-                float cornerRadius)
-        {
-            using var pathBuilder = new SKPathBuilder();
-
-            float tabTopY = panelTop - tabHeight;
-
-            // 1. Start from the bottom-left of the main content panel
-            pathBuilder.MoveTo(panelLeft, panelBottom);
-
-            // 2. Up to the top-left corner of the main panel
-            pathBuilder.LineTo(panelLeft, panelTop);
-
-            // 3. Move along the top panel line until we hit the tab's left flare entry point
-            // We stop short by the radius size to give room for the reverse flare curve
-            pathBuilder.LineTo(tabLeft - cornerRadius, panelTop);
-
-            // 4. BOTTOM-LEFT TAB FLARE (Concave curve turning UP into the tab)
-            // Tangent 1: (tabLeft, panelTop), Tangent 2: (tabLeft, tabTopY)
-            pathBuilder.ArcTo(new SKPoint(tabLeft, panelTop), new SKPoint(tabLeft, tabTopY), cornerRadius);
-
-            // 5. TOP-LEFT TAB CORNER (Convex curve turning RIGHT across the tab top)
-            pathBuilder.ArcTo(new SKPoint(tabLeft, tabTopY), new SKPoint(tabRight, tabTopY), cornerRadius);
-
-            // 6. TOP-RIGHT TAB CORNER (Convex curve turning DOWN towards the panel)
-            pathBuilder.ArcTo(new SKPoint(tabRight, tabTopY), new SKPoint(tabRight, panelTop), cornerRadius);
-
-            // 7. BOTTOM-RIGHT TAB FLARE (Concave curve turning RIGHT onto the panel top)
-            pathBuilder.ArcTo(new SKPoint(tabRight, panelTop), new SKPoint(panelRight, panelTop), cornerRadius);
-
-            // 8. Continue along the rest of the top panel line to the right edge
-            pathBuilder.LineTo(panelRight, panelTop);
-
-            // 9. Down the right side and across the bottom to close the panel shape
-            pathBuilder.LineTo(panelRight, panelBottom);
-            pathBuilder.LineTo(panelLeft, panelBottom);
-
-            pathBuilder.Close();
-
-            return pathBuilder.Detach();
         }
 
         /// <summary>
