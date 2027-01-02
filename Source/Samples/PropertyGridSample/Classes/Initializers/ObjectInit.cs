@@ -160,6 +160,12 @@ namespace PropertyGridSample
                 ToolBoxAdd<XTreeView>(ObjectInit.InitXTreeView);
                 ToolBoxAdd<YearPicker>();
 
+                ToolBoxAdd<SvgPreviewListBox>((control) =>
+                {
+                    control.AddKnownSvg();
+                    control.Dock = DockStyle.Fill;
+                });
+
                 if (DebugUtils.IsDebugDefined)
                 {
                 }

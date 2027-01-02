@@ -194,7 +194,7 @@ namespace Alternet.UI
         {
             get
             {
-                return imgDebugOutput ??= CreateMonoSvgImageFromStr(KnownSvgContent.DebugOutput);
+                return imgDebugOutput ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgDebugOutput);
             }
             set
             {
@@ -209,7 +209,7 @@ namespace Alternet.UI
         {
             get
             {
-                return imgToggleOn ??= CreateMonoSvgImageFromStr(KnownSvgContent.ToggleOn);
+                return imgToggleOn ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgToggleOn);
             }
             set
             {
@@ -224,7 +224,7 @@ namespace Alternet.UI
         {
             get
             {
-                return imgFirstPage ??= CreateMonoSvgImageFromStr(KnownSvgContent.FirstPage);
+                return imgFirstPage ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgFirstPage);
             }
 
             set
@@ -240,7 +240,7 @@ namespace Alternet.UI
         {
             get
             {
-                return imgKeyboardArrowLeft ??= CreateMonoSvgImageFromStr(KnownSvgContent.KeyboardArrowLeft);
+                return imgKeyboardArrowLeft ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgKeyboardArrowLeft);
             }
             set
             {
@@ -255,7 +255,7 @@ namespace Alternet.UI
         {
             get
             {
-                return imgKeyboardArrowRight ??= CreateMonoSvgImageFromStr(KnownSvgContent.KeyboardArrowRight);
+                return imgKeyboardArrowRight ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgKeyboardArrowRight);
             }
             set
             {
@@ -270,7 +270,7 @@ namespace Alternet.UI
         {
             get
             {
-                return imgLastPage ??= CreateMonoSvgImageFromStr(KnownSvgContent.LastPage);
+                return imgLastPage ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgLastPage);
             }
             set
             {
@@ -286,7 +286,7 @@ namespace Alternet.UI
         {
             get
             {
-                return imgToggleIntermediate ??= CreateMonoSvgImageFromStr(KnownSvgContent.ToggleNull);
+                return imgToggleIntermediate ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgToggleNull);
             }
             set
             {
@@ -301,7 +301,7 @@ namespace Alternet.UI
         {
             get
             {
-                return imgApps ??= CreateMonoSvgImageFromStr(KnownSvgContent.Apps);
+                return imgApps ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgApps);
             }
 
             set
@@ -317,7 +317,7 @@ namespace Alternet.UI
         {
             get
             {
-                return imgGridDots ??= CreateMonoSvgImageFromStr(KnownSvgContent.GridDots);
+                return imgGridDots ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgGridDots);
             }
 
             set
@@ -333,7 +333,7 @@ namespace Alternet.UI
         {
             get
             {
-                return imgToggleOff ??= CreateMonoSvgImageFromStr(KnownSvgContent.ToggleOff);
+                return imgToggleOff ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgToggleOff);
             }
             set
             {
@@ -348,7 +348,7 @@ namespace Alternet.UI
         {
             get
             {
-                return imgHeadphones ??= CreateMonoSvgImageFromStr(KnownSvgContent.Headphones);
+                return imgHeadphones ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgHeadphones);
             }
 
             set
@@ -364,7 +364,7 @@ namespace Alternet.UI
         {
             get
             {
-                return imgCalendarPlus ??= CreateMonoSvgImageFromStr(KnownSvgContent.CalendarPlus);
+                return imgCalendarPlus ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgCalendarPlus);
             }
             set
             {
@@ -379,7 +379,7 @@ namespace Alternet.UI
         {
             get
             {
-                return imgBolt ??= CreateMonoSvgImageFromStr(KnownSvgContent.Bolt);
+                return imgBolt ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgBolt);
             }
             set
             {
@@ -394,7 +394,7 @@ namespace Alternet.UI
         {
             get
             {
-                return imgExit ??= CreateMonoSvgImageFromStr(KnownSvgContent.Exit);
+                return imgExit ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgExit);
             }
             set
             {
@@ -409,7 +409,7 @@ namespace Alternet.UI
         {
             get
             {
-                return imgPaperclip ??= CreateMonoSvgImageFromStr(KnownSvgContent.Paperclip);
+                return imgPaperclip ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgPaperclip);
             }
 
             set
@@ -425,7 +425,7 @@ namespace Alternet.UI
         {
             get
             {
-                return imgRepeat ??= CreateMonoSvgImageFromStr(KnownSvgContent.Repeat);
+                return imgRepeat ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgRepeat);
             }
 
             set
@@ -442,7 +442,7 @@ namespace Alternet.UI
         {
             get
             {
-                return imgArrowsSpinPencil ??= CreateMonoSvgImageFromStr(KnownSvgContent.ArrowsSpinPencil);
+                return imgArrowsSpinPencil ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgArrowsSpinPencil);
             }
 
             set
@@ -458,7 +458,7 @@ namespace Alternet.UI
         {
             get
             {
-                return imgFormatAlignLeft ??= CreateMonoSvgImageFromStr(KnownSvgContent.FormatAlignLeft);
+                return imgFormatAlignLeft ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgFormatAlignLeft);
             }
 
             set
@@ -474,7 +474,7 @@ namespace Alternet.UI
         {
             get
             {
-                return imgPenToSquare ??= CreateMonoSvgImageFromStr(KnownSvgContent.PenToSquare);
+                return imgPenToSquare ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgPenToSquare);
             }
 
             set
@@ -490,7 +490,7 @@ namespace Alternet.UI
         {
             get
             {
-                return imgRangeDistance ??= CreateMonoSvgImageFromStr(KnownSvgContent.RangeDist);
+                return imgRangeDistance ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgRangeDist);
             }
 
             set
@@ -506,7 +506,7 @@ namespace Alternet.UI
         {
             get
             {
-                return imgRangeEnd ??= CreateMonoSvgImageFromStr(KnownSvgContent.RangeEnd);
+                return imgRangeEnd ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgRangeEnd);
             }
 
             set
@@ -522,7 +522,7 @@ namespace Alternet.UI
         {
             get
             {
-                return imgDismissCircleFilled ??= CreateMonoSvgImageFromStr(KnownSvgContent.DismissCircleFilled);
+                return imgDismissCircleFilled ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgDismissCircleFilled);
             }
 
             set
@@ -538,7 +538,7 @@ namespace Alternet.UI
         {
             get
             {
-                return imgDismiss ??= CreateMonoSvgImageFromStr(KnownSvgContent.Dismiss);
+                return imgDismiss ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgDismiss);
             }
 
             set
@@ -554,7 +554,7 @@ namespace Alternet.UI
         {
             get
             {
-                return imgPanelBottomFilled ??= CreateMonoSvgImageFromStr(KnownSvgContent.PanelBottomFilled);
+                return imgPanelBottomFilled ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgPanelBottomFilled);
             }
 
             set
@@ -570,7 +570,7 @@ namespace Alternet.UI
         {
             get
             {
-                return imgPanelLeftFilled ??= CreateMonoSvgImageFromStr(KnownSvgContent.PanelLeftFilled);
+                return imgPanelLeftFilled ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgPanelLeftFilled);
             }
 
             set
@@ -586,7 +586,7 @@ namespace Alternet.UI
         {
             get
             {
-                return imgOutput ??= CreateMonoSvgImageFromStr(KnownSvgContent.Output);
+                return imgOutput ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgOutput);
             }
 
             set
@@ -602,7 +602,7 @@ namespace Alternet.UI
         {
             get
             {
-                return imgRangeStart ??= CreateMonoSvgImageFromStr(KnownSvgContent.RangeStart);
+                return imgRangeStart ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgRangeStart);
             }
 
             set
@@ -618,7 +618,7 @@ namespace Alternet.UI
         {
             get
             {
-                return imgTag ??= CreateMonoSvgImageFromStr(KnownSvgContent.Tag);
+                return imgTag ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgTag);
             }
 
             set
@@ -634,7 +634,7 @@ namespace Alternet.UI
         {
             get
             {
-                return imgLocation ??= CreateMonoSvgImageFromStr(KnownSvgContent.Location);
+                return imgLocation ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgLocation);
             }
 
             set
@@ -650,7 +650,7 @@ namespace Alternet.UI
         {
             get
             {
-                return imgUser ??= CreateMonoSvgImageFromStr(KnownSvgContent.User);
+                return imgUser ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgUser);
             }
 
             set
@@ -666,7 +666,7 @@ namespace Alternet.UI
         {
             get
             {
-                return imgWorkOutline ??= CreateMonoSvgImageFromStr(KnownSvgContent.WorkOutline);
+                return imgWorkOutline ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgWorkOutline);
             }
 
             set
@@ -682,7 +682,7 @@ namespace Alternet.UI
         {
             get
             {
-                return imgSlash ??= CreateMonoSvgImageFromStr(KnownSvgContent.Slash);
+                return imgSlash ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgSlash);
             }
 
             set
@@ -698,7 +698,7 @@ namespace Alternet.UI
         {
             get
             {
-                return imgSmallPen ??= CreateMonoSvgImageFromStr(KnownSvgContent.SmallPen);
+                return imgSmallPen ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgSmallPen);
             }
 
             set
@@ -713,7 +713,7 @@ namespace Alternet.UI
         /// </summary>
         public static SvgImage ImgCircleCheckmark
         {
-            get => imgCircleCheckmark ??= CreateMonoSvgImageFromStr(KnownSvgContent.CircleCheckmark);
+            get => imgCircleCheckmark ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgCircleCheckmark);
             set => imgCircleCheckmark = value;
         }
 
@@ -722,7 +722,7 @@ namespace Alternet.UI
         /// </summary>
         public static SvgImage ImgFolderEllipsis
         {
-            get => imgFolderEllipsis ??= CreateMonoSvgImageFromStr(KnownSvgContent.FolderEllipsis);
+            get => imgFolderEllipsis ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgFolderEllipsis);
             set => imgFolderEllipsis = value;
         }
 
@@ -731,7 +731,7 @@ namespace Alternet.UI
         /// </summary>
         public static SvgImage ImgHourglassHalf
         {
-            get => imgHourglassHalf ??= CreateMonoSvgImageFromStr(KnownSvgContent.HourglassHalf);
+            get => imgHourglassHalf ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgHourglassHalf);
             set => imgHourglassHalf = value;
         }
 
@@ -740,7 +740,7 @@ namespace Alternet.UI
         /// </summary>
         public static SvgImage ImgHourglassStart
         {
-            get => imgHourglassStart ??= CreateMonoSvgImageFromStr(KnownSvgContent.HourglassStart);
+            get => imgHourglassStart ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgHourglassStart);
             set => imgHourglassStart = value;
         }
 
@@ -750,7 +750,7 @@ namespace Alternet.UI
         /// </summary>
         public static SvgImage ImgHourglassEnd
         {
-            get => imgHourglassEnd ??= CreateMonoSvgImageFromStr(KnownSvgContent.HourglassEnd);
+            get => imgHourglassEnd ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgHourglassEnd);
             set => imgHourglassEnd = value;
         }
 
@@ -759,7 +759,7 @@ namespace Alternet.UI
         /// </summary>
         public static SvgImage ImgHourglass
         {
-            get => imgHourglass ??= CreateMonoSvgImageFromStr(KnownSvgContent.Hourglass);
+            get => imgHourglass ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgHourglass);
             set => imgHourglass = value;
         }
 
@@ -768,7 +768,7 @@ namespace Alternet.UI
         /// </summary>
         public static SvgImage ImgBackspace
         {
-            get => imgBackspace ??= CreateMonoSvgImageFromStr(KnownSvgContent.Backspace);
+            get => imgBackspace ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgBackspace);
             set => imgBackspace = value;
         }
 
@@ -777,7 +777,7 @@ namespace Alternet.UI
         /// </summary>
         public static SvgImage ImgBell
         {
-            get => imgBell ??= CreateMonoSvgImageFromStr(KnownSvgContent.Bell);
+            get => imgBell ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgBell);
             set => imgBell = value;
         }
 
@@ -835,7 +835,7 @@ namespace Alternet.UI
         /// to override the default icon.</remarks>
         public static SvgImage ImgRotate
         {
-            get => imgRotate ??= CreateMonoSvgImageFromStr(KnownSvgContent.Rotate);
+            get => imgRotate ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgRotate);
             set => imgRotate = value;
         }
 
@@ -846,7 +846,7 @@ namespace Alternet.UI
         /// to override the default icon.</remarks>
         public static SvgImage ImgClock
         {
-            get => imgClock ??= CreateMonoSvgImageFromStr(KnownSvgContent.Clock);
+            get => imgClock ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgClock);
             set => imgClock = value;
         }
 
@@ -855,7 +855,7 @@ namespace Alternet.UI
         /// </summary>
         public static SvgImage ImgAddressCard
         {
-            get => imgAddressCard ??= CreateMonoSvgImageFromStr(KnownSvgContent.AddressCard);
+            get => imgAddressCard ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgAddressCard);
             set => imgAddressCard = value;
         }
 
@@ -866,7 +866,7 @@ namespace Alternet.UI
         /// to override the default icon.</remarks>
         public static SvgImage ImgCalendar
         {
-            get => imgCalendar ??= CreateMonoSvgImageFromStr(KnownSvgContent.Calendar);
+            get => imgCalendar ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgCalendar);
             set => imgCalendar = value;
         }
 
@@ -877,7 +877,7 @@ namespace Alternet.UI
         /// to override the default icon.</remarks>
         public static SvgImage ImgCalendarCheck
         {
-            get => imgCalendarCheck ??= CreateMonoSvgImageFromStr(KnownSvgContent.CalendarCheck);
+            get => imgCalendarCheck ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgCalendarCheck);
             set => imgCalendarCheck = value;
         }
 
@@ -888,7 +888,7 @@ namespace Alternet.UI
         /// to override the default icon.</remarks>
         public static SvgImage ImgRightFromBracket
         {
-            get => imgRightFromBracket ??= CreateMonoSvgImageFromStr(KnownSvgContent.RightFromBracket);
+            get => imgRightFromBracket ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgRightFromBracket);
             set => imgRightFromBracket = value;
         }
 
@@ -899,7 +899,7 @@ namespace Alternet.UI
         /// to override the default icon.</remarks>
         public static SvgImage ImgRightToBracket
         {
-            get => imgRightToBracket ??= CreateMonoSvgImageFromStr(KnownSvgContent.RightToBracket);
+            get => imgRightToBracket ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgRightToBracket);
             set => imgRightToBracket = value;
         }
 
@@ -910,7 +910,7 @@ namespace Alternet.UI
         /// to override the default icon.</remarks>
         public static SvgImage ImgBars
         {
-            get => imgBars ??= CreateMonoSvgImageFromStr(KnownSvgContent.Bars);
+            get => imgBars ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgBars);
             set => imgBars = value;
         }
 
@@ -921,7 +921,7 @@ namespace Alternet.UI
         /// to override the default icon.</remarks>
         public static SvgImage ImgFilter
         {
-            get => imgFilter ??= CreateMonoSvgImageFromStr(KnownSvgContent.Filter);
+            get => imgFilter ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgFilter);
             set => imgFilter = value;
         }
 
@@ -930,7 +930,7 @@ namespace Alternet.UI
         /// </summary>
         public static SvgImage ImgCheck
         {
-            get => imgCheck ??= CreateMonoSvgImageFromStr(KnownSvgContent.Check);
+            get => imgCheck ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgCheck);
             set => imgCheck = value;
         }
 
@@ -941,7 +941,7 @@ namespace Alternet.UI
         /// to override the default icon.</remarks>
         public static SvgImage ImgSizingGripLeft
         {
-            get => imgSizingGripLeft ??= CreateMonoSvgImageFromStr(KnownSvgContent.SizinggripLeft);
+            get => imgSizingGripLeft ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgSizinggripLeft);
             set => imgSizingGripLeft = value;
         }
 
@@ -952,7 +952,7 @@ namespace Alternet.UI
         /// to override the default icon.</remarks>
         public static SvgImage ImgSizingGripRight
         {
-            get => imgSizingGripRight ??= CreateMonoSvgImageFromStr(KnownSvgContent.SizinggripRight);
+            get => imgSizingGripRight ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgSizinggripRight);
             set => imgSizingGripRight = value;
         }
 
@@ -963,7 +963,7 @@ namespace Alternet.UI
         /// to override the default icon.</remarks>
         public static SvgImage ImgIconFile
         {
-            get => imgIconFile ??= CreateMonoSvgImageFromStr(KnownSvgContent.File);
+            get => imgIconFile ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgFile);
             set => imgIconFile = value;
         }
 
@@ -974,7 +974,7 @@ namespace Alternet.UI
         /// to override the default icon.</remarks>
         public static SvgImage ImgIconFileSolid
         {
-            get => imgIconFileSolid ??= CreateMonoSvgImageFromStr(KnownSvgContent.FileSolid);
+            get => imgIconFileSolid ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgFileSolid);
             set => imgIconFileSolid = value;
         }
 
@@ -985,7 +985,7 @@ namespace Alternet.UI
         /// to override the default icon.</remarks>
         public static SvgImage ImgIconFolderSolid
         {
-            get => imgIconFolderSolid ??= CreateMonoSvgImageFromStr(KnownSvgContent.FolderSolid);
+            get => imgIconFolderSolid ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgFolderSolid);
             set => imgIconFolderSolid = value;
         }
 
@@ -996,7 +996,7 @@ namespace Alternet.UI
         /// to override the default icon.</remarks>
         public static SvgImage ImgIconFolder
         {
-            get => imgIconFolder ??= CreateMonoSvgImageFromStr(KnownSvgContent.Folder);
+            get => imgIconFolder ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgFolder);
             set => imgIconFolder = value;
         }
 
@@ -1005,7 +1005,7 @@ namespace Alternet.UI
         /// </summary>
         public static SvgImage ImgEyeOn
         {
-            get => imgEyeOn ??= CreateMonoSvgImageFromStr(KnownSvgContent.EyeOn);
+            get => imgEyeOn ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgEyeOn);
             set => imgEyeOn = value;
         }
 
@@ -1014,7 +1014,7 @@ namespace Alternet.UI
         /// </summary>
         public static SvgImage ImgSearch
         {
-            get => imgSearch ??= CreateMonoSvgImageFromStr(KnownSvgContent.Search);
+            get => imgSearch ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgSearch);
             set => imgSearch = value;
         }
 
@@ -1023,7 +1023,7 @@ namespace Alternet.UI
         /// </summary>
         public static SvgImage ImgEyeOff
         {
-            get => imgEyeOff ??= CreateMonoSvgImageFromStr(KnownSvgContent.EyeOff);
+            get => imgEyeOff ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgEyeOff);
             set => imgEyeOff = value;
         }
 
@@ -1032,7 +1032,7 @@ namespace Alternet.UI
         /// </summary>
         public static SvgImage ImgCircleFilled
         {
-            get => imgCircleFilled ??= CreateMonoSvgImageFromStr(KnownSvgContent.CircleFilled);
+            get => imgCircleFilled ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgCircleFilled);
             set => imgCircleFilled = value;
         }
 
@@ -1041,7 +1041,7 @@ namespace Alternet.UI
         /// </summary>
         public static SvgImage ImgDebugRun
         {
-            get => imgDebugRun ??= CreateMonoSvgImageFromStr(KnownSvgContent.DebugRun);
+            get => imgDebugRun ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgDebugRun);
             set => imgDebugRun = value;
         }
 
@@ -1050,7 +1050,7 @@ namespace Alternet.UI
         /// </summary>
         public static SvgImage ImgCopy
         {
-            get => imgCopy ??= CreateMonoSvgImageFromStr(KnownSvgContent.Copy);
+            get => imgCopy ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgCopy);
             set => imgCopy = value;
         }
 
@@ -1059,7 +1059,7 @@ namespace Alternet.UI
         /// </summary>
         public static SvgImage ImgCut
         {
-            get => imgCut ??= CreateMonoSvgImageFromStr(KnownSvgContent.Scissors);
+            get => imgCut ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgScissors);
             set => imgCut = value;
         }
 
@@ -1068,7 +1068,7 @@ namespace Alternet.UI
         /// </summary>
         public static SvgImage ImgTrashCan
         {
-            get => imgTrashCan ??= CreateMonoSvgImageFromStr(KnownSvgContent.TrashCan);
+            get => imgTrashCan ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgTrashCan);
             set => imgTrashCan = value;
         }
 
@@ -1077,7 +1077,7 @@ namespace Alternet.UI
         /// </summary>
         public static SvgImage ImgPaste
         {
-            get => imgPaste ??= CreateMonoSvgImageFromStr(KnownSvgContent.Paste);
+            get => imgPaste ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgPaste);
             set => imgPaste = value;
         }
 
@@ -1086,7 +1086,7 @@ namespace Alternet.UI
         /// </summary>
         public static SvgImage ImgDiamondFilled
         {
-            get => imgDiamondFilled ??= CreateMonoSvgImageFromStr(KnownSvgContent.DiamondFilled);
+            get => imgDiamondFilled ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgDiamondFilled);
             set => imgDiamondFilled = value;
         }
 
@@ -1095,7 +1095,7 @@ namespace Alternet.UI
         /// </summary>
         public static SvgImage ImgKeyboard
         {
-            get => imgKeyboard ??= CreateMonoSvgImageFromStr(KnownSvgContent.Keyboard);
+            get => imgKeyboard ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgKeyboard);
             set => imgKeyboard = value;
         }
 
@@ -1104,7 +1104,7 @@ namespace Alternet.UI
         /// </summary>
         public static SvgImage ImgTriangleArrowDown
         {
-            get => imgTriangleArrowDown ??= CreateMonoSvgImageFromStr(KnownSvgContent.TriangleArrowDown);
+            get => imgTriangleArrowDown ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgTriangleArrowDown);
             set => imgTriangleArrowDown = value;
         }
 
@@ -1113,7 +1113,7 @@ namespace Alternet.UI
         /// </summary>
         public static SvgImage ImgTriangleArrowUp
         {
-            get => imgTriangleArrowUp ??= CreateMonoSvgImageFromStr(KnownSvgContent.TriangleArrowUp);
+            get => imgTriangleArrowUp ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgTriangleArrowUp);
             set => imgTriangleArrowUp = value;
         }
 
@@ -1122,7 +1122,7 @@ namespace Alternet.UI
         /// </summary>
         public static SvgImage ImgTriangleArrowLeft
         {
-            get => imgTriangleArrowLeft ??= CreateMonoSvgImageFromStr(KnownSvgContent.TriangleArrowLeft);
+            get => imgTriangleArrowLeft ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgTriangleArrowLeft);
             set => imgTriangleArrowLeft = value;
         }
 
@@ -1131,7 +1131,7 @@ namespace Alternet.UI
         /// </summary>
         public static SvgImage ImgTriangleArrowRight
         {
-            get => imgTriangleArrowRight ??= CreateMonoSvgImageFromStr(KnownSvgContent.TriangleArrowRight);
+            get => imgTriangleArrowRight ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgTriangleArrowRight);
             set => imgTriangleArrowRight = value;
         }
 
@@ -1140,7 +1140,7 @@ namespace Alternet.UI
         /// </summary>
         public static SvgImage ImgOk
         {
-            get => imgOk ??= CreateMonoSvgImageFromStr(KnownSvgContent.Check);
+            get => imgOk ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgCheck);
             set => imgOk = value;
         }
 
@@ -1149,7 +1149,7 @@ namespace Alternet.UI
         /// </summary>
         public static SvgImage ImgArrowDown
         {
-            get => imgArrowDown ??= CreateMonoSvgImageFromStr(KnownSvgContent.ArrowDown);
+            get => imgArrowDown ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgArrowDown);
             set => imgArrowDown = value;
         }
 
@@ -1158,7 +1158,7 @@ namespace Alternet.UI
         /// </summary>
         public static SvgImage ImgArrowRight
         {
-            get => imgArrowRight ??= CreateMonoSvgImageFromStr(KnownSvgContent.ArrowRight);
+            get => imgArrowRight ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgArrowRight);
             set => imgArrowRight = value;
         }
 
@@ -1167,7 +1167,7 @@ namespace Alternet.UI
         /// </summary>
         public static SvgImage ImgArrowLeft
         {
-            get => imgArrowLeft ??= CreateMonoSvgImageFromStr(KnownSvgContent.ArrowLeft);
+            get => imgArrowLeft ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgArrowLeft);
             set => imgArrowLeft = value;
         }
 
@@ -1176,7 +1176,7 @@ namespace Alternet.UI
         /// </summary>
         public static SvgImage ImgArrowUp
         {
-            get => imgArrowUp ??= CreateMonoSvgImageFromStr(KnownSvgContent.ArrowUp);
+            get => imgArrowUp ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgArrowUp);
             set => imgArrowUp = value;
         }
 
@@ -1185,7 +1185,7 @@ namespace Alternet.UI
         /// </summary>
         public static SvgImage ImgReplace
         {
-            get => imgReplace ??= CreateMonoSvgImageFromStr(KnownSvgContent.Replace);
+            get => imgReplace ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgReplace);
             set => imgReplace = value;
         }
 
@@ -1194,7 +1194,7 @@ namespace Alternet.UI
         /// </summary>
         public static SvgImage ImgReplaceAll
         {
-            get => imgReplaceAll ??= CreateMonoSvgImageFromStr(KnownSvgContent.ReplaceAll);
+            get => imgReplaceAll ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgReplaceAll);
             set => imgReplaceAll = value;
         }
 
@@ -1203,7 +1203,7 @@ namespace Alternet.UI
         /// </summary>
         public static SvgImage ImgRegularExpr
         {
-            get => imgRegularExpr ??= CreateMonoSvgImageFromStr(KnownSvgContent.RegularExpr);
+            get => imgRegularExpr ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgRegularExpr);
             set => imgRegularExpr = value;
         }
 
@@ -1212,7 +1212,7 @@ namespace Alternet.UI
         /// </summary>
         public static SvgImage ImgFindMatchCase
         {
-            get => imgFindMatchCase ??= CreateMonoSvgImageFromStr(KnownSvgContent.MatchCase);
+            get => imgFindMatchCase ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgMatchCase);
             set => imgFindMatchCase = value;
         }
 
@@ -1221,7 +1221,7 @@ namespace Alternet.UI
         /// </summary>
         public static SvgImage ImgFindMatchFullWord
         {
-            get => imgFindMatchFullWord ??= CreateMonoSvgImageFromStr(KnownSvgContent.MatchFullWord);
+            get => imgFindMatchFullWord ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgMatchFullWord);
             set => imgFindMatchFullWord = value;
         }
 
@@ -1230,7 +1230,7 @@ namespace Alternet.UI
         /// </summary>
         public static SvgImage ImgEmpty
         {
-            get => imgEmpty ??= CreateMonoSvgImageFromStr(KnownSvgContent.Empty);
+            get => imgEmpty ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgEmpty);
             set => imgEmpty = value;
         }
 
@@ -1239,7 +1239,7 @@ namespace Alternet.UI
         /// </summary>
         public static SvgImage ImgAngleDown
         {
-            get => imgAngleDown ??= CreateMonoSvgImageFromStr(KnownSvgContent.AngleDown);
+            get => imgAngleDown ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgAngleDown);
             set => imgAngleDown = value;
         }
 
@@ -1248,7 +1248,7 @@ namespace Alternet.UI
         /// </summary>
         public static SvgImage ImgAngleUp
         {
-            get => imgAngleUp ??= CreateMonoSvgImageFromStr(KnownSvgContent.AngleUp);
+            get => imgAngleUp ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgAngleUp);
             set => imgAngleUp = value;
         }
 
@@ -1257,7 +1257,7 @@ namespace Alternet.UI
         /// </summary>
         public static SvgImage ImgAngleRight
         {
-            get => imgAngleRight ??= CreateMonoSvgImageFromStr(KnownSvgContent.AngleRight);
+            get => imgAngleRight ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgAngleRight);
             set => imgAngleRight = value;
         }
 
@@ -1266,7 +1266,7 @@ namespace Alternet.UI
         /// </summary>
         public static SvgImage ImgAngleLeft
         {
-            get => imgAngleLeft ??= CreateMonoSvgImageFromStr(KnownSvgContent.AngleLeft);
+            get => imgAngleLeft ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgAngleLeft);
             set => imgAngleLeft = value;
         }
 
@@ -1275,7 +1275,7 @@ namespace Alternet.UI
         /// </summary>
         public static SvgImage ImgGear
         {
-            get => imgGear ??= CreateMonoSvgImageFromStr(KnownSvgContent.Gear);
+            get => imgGear ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgGear);
             set => imgGear = value;
         }
 
@@ -1284,7 +1284,7 @@ namespace Alternet.UI
         /// </summary>
         public static SvgImage ImgCircle
         {
-            get => imgCircle ??= CreateMonoSvgImageFromStr(KnownSvgContent.Circle);
+            get => imgCircle ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgCircle);
             set => imgCircle = value;
         }
 
@@ -1294,7 +1294,7 @@ namespace Alternet.UI
         /// </summary>
         public static SvgImage ImgBrowserBack
         {
-            get => imgBrowserBack ??= CreateMonoSvgImageFromStr(KnownSvgContent.ArrowLeft);
+            get => imgBrowserBack ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgArrowLeft);
             set => imgBrowserBack = value;
         }
 
@@ -1304,7 +1304,7 @@ namespace Alternet.UI
         /// </summary>
         public static SvgImage ImgBrowserForward
         {
-            get => imgBrowserForward ??= CreateMonoSvgImageFromStr(KnownSvgContent.ArrowRight);
+            get => imgBrowserForward ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgArrowRight);
             set => imgBrowserForward = value;
         }
 
@@ -1313,7 +1313,7 @@ namespace Alternet.UI
         /// </summary>
         public static SvgImage ImgMessageBoxError
         {
-            get => imgMessageBoxError ??= CreateMonoSvgImageFromStr(KnownSvgContent.CircleXmark);
+            get => imgMessageBoxError ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgCircleXmark);
             set => imgMessageBoxError = value;
         }
 
@@ -1322,7 +1322,7 @@ namespace Alternet.UI
         /// </summary>
         public static SvgImage ImgMessageBoxInformation
         {
-            get => imgMessageBoxInformation ??= CreateMonoSvgImageFromStr(KnownSvgContent.CircleInfo);
+            get => imgMessageBoxInformation ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgCircleInfo);
             set => imgMessageBoxInformation = value;
         }
 
@@ -1331,7 +1331,7 @@ namespace Alternet.UI
         /// </summary>
         public static SvgImage ImgFileNew
         {
-            get => imgFileNew ??= CreateMonoSvgImageFromStr(KnownSvgContent.File);
+            get => imgFileNew ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgFile);
             set => imgFileNew = value;
         }
 
@@ -1340,7 +1340,7 @@ namespace Alternet.UI
         /// </summary>
         public static SvgImage ImgFileSave
         {
-            get => imgFileSave ??= CreateMonoSvgImageFromStr(KnownSvgContent.FloppyDisk);
+            get => imgFileSave ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgFloppyDisk);
             set => imgFileSave = value;
         }
 
@@ -1349,7 +1349,7 @@ namespace Alternet.UI
         /// </summary>
         public static SvgImage ImgPlus
         {
-            get => imgPlus ??= CreateMonoSvgImageFromStr(KnownSvgContent.Plus);
+            get => imgPlus ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgPlus);
             set => imgPlus = value;
         }
 
@@ -1358,7 +1358,7 @@ namespace Alternet.UI
         /// </summary>
         public static SvgImage ImgMinus
         {
-            get => imgMinus ??= CreateMonoSvgImageFromStr(KnownSvgContent.Minus);
+            get => imgMinus ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgMinus);
             set => imgMinus = value;
         }
 
@@ -1367,7 +1367,7 @@ namespace Alternet.UI
         /// </summary>
         public static SvgImage ImgSquarePlus
         {
-            get => imgSquarePlus ??= CreateMonoSvgImageFromStr(KnownSvgContent.SquarePlus);
+            get => imgSquarePlus ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgSquarePlus);
             set => imgSquarePlus = value;
         }
 
@@ -1376,7 +1376,7 @@ namespace Alternet.UI
         /// </summary>
         public static SvgImage ImgSquareMinus
         {
-            get => imgSquareMinus ??= CreateMonoSvgImageFromStr(KnownSvgContent.SquareMinus);
+            get => imgSquareMinus ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgSquareMinus);
             set => imgSquareMinus = value;
         }
 
@@ -1385,7 +1385,7 @@ namespace Alternet.UI
         /// </summary>
         public static SvgImage ImgFileOpen
         {
-            get => imgFileOpen ??= CreateMonoSvgImageFromStr(KnownSvgContent.FileOpen);
+            get => imgFileOpen ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgFileOpen);
             set => imgFileOpen = value;
         }
 
@@ -1394,7 +1394,7 @@ namespace Alternet.UI
         /// </summary>
         public static SvgImage ImgMessageBoxWarning
         {
-            get => imgMessageBoxWarning ??= CreateMonoSvgImageFromStr(KnownSvgContent.CircleExclamation);
+            get => imgMessageBoxWarning ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgCircleExclamation);
             set => imgMessageBoxWarning = value;
         }
 
@@ -1403,7 +1403,7 @@ namespace Alternet.UI
         /// </summary>
         public static SvgImage ImgZoomIn
         {
-            get => imgZoomIn ??= CreateMonoSvgImageFromStr(KnownSvgContent.Zoomin);
+            get => imgZoomIn ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgZoomin);
             set => imgZoomIn = value;
         }
 
@@ -1412,7 +1412,7 @@ namespace Alternet.UI
         /// </summary>
         public static SvgImage ImgZoomOut
         {
-            get => imgZoomOut ??= CreateMonoSvgImageFromStr(KnownSvgContent.Zoomout);
+            get => imgZoomOut ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgZoomout);
             set => imgZoomOut = value;
         }
 
@@ -1422,7 +1422,7 @@ namespace Alternet.UI
         /// </summary>
         public static SvgImage ImgBrowserGo
         {
-            get => imgBrowserGo ??= CreateMonoSvgImageFromStr(KnownSvgContent.CaretRight);
+            get => imgBrowserGo ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgCaretRight);
             set => imgBrowserGo = value;
         }
 
@@ -1431,7 +1431,7 @@ namespace Alternet.UI
         /// </summary>
         public static SvgImage ImgAdd
         {
-            get => imgAdd ??= CreateMonoSvgImageFromStr(KnownSvgContent.Plus);
+            get => imgAdd ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgPlus);
             set => imgAdd = value;
         }
 
@@ -1440,7 +1440,7 @@ namespace Alternet.UI
         /// </summary>
         public static SvgImage ImgYes
         {
-            get => imgYes ??= CreateMonoSvgImageFromStr(KnownSvgContent.Check);
+            get => imgYes ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgCheck);
             set => imgYes = value;
         }
 
@@ -1449,7 +1449,7 @@ namespace Alternet.UI
         /// </summary>
         public static SvgImage ImgNo
         {
-            get => imgNo ??= CreateMonoSvgImageFromStr(KnownSvgContent.Xmark);
+            get => imgNo ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgXmark);
             set => imgNo = value;
         }
 
@@ -1458,7 +1458,7 @@ namespace Alternet.UI
         /// </summary>
         public static SvgImage ImgAbort
         {
-            get => imgAbort ??= CreateMonoSvgImageFromStr(KnownSvgContent.Ban);
+            get => imgAbort ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgBan);
             set => imgAbort = value;
         }
 
@@ -1467,7 +1467,7 @@ namespace Alternet.UI
         /// </summary>
         public static SvgImage ImgRetry
         {
-            get => imgRetry ??= CreateMonoSvgImageFromStr(KnownSvgContent.ArrowsRotate);
+            get => imgRetry ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgArrowsRotate);
             set => imgRetry = value;
         }
 
@@ -1476,7 +1476,7 @@ namespace Alternet.UI
         /// </summary>
         public static SvgImage ImgArrowsSpin
         {
-            get => imgArrowsSpin ??= CreateMonoSvgImageFromStr(KnownSvgContent.ArrowsSpin);
+            get => imgArrowsSpin ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgArrowsSpin);
             set => imgArrowsSpin = value;
         }
 
@@ -1485,7 +1485,7 @@ namespace Alternet.UI
         /// </summary>
         public static SvgImage ImgIgnore
         {
-            get => imgIgnore ??= CreateMonoSvgImageFromStr(KnownSvgContent.Empty);
+            get => imgIgnore ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgEmpty);
             set => imgIgnore = value;
         }
 
@@ -1494,7 +1494,7 @@ namespace Alternet.UI
         /// </summary>
         public static SvgImage ImgHelp
         {
-            get => imgHelp ??= CreateMonoSvgImageFromStr(KnownSvgContent.Question);
+            get => imgHelp ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgQuestion);
             set => imgHelp = value;
         }
 
@@ -1503,7 +1503,7 @@ namespace Alternet.UI
         /// </summary>
         public static SvgImage ImgMoreActions
         {
-            get => imgMoreActions ??= CreateMonoSvgImageFromStr(KnownSvgContent.EllipsisVertical);
+            get => imgMoreActions ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgEllipsisVertical);
             set => imgMoreActions = value;
         }
 
@@ -1512,7 +1512,7 @@ namespace Alternet.UI
         /// </summary>
         public static SvgImage ImgMoreActionsHorz
         {
-            get => imgMoreActionsHorz ??= CreateMonoSvgImageFromStr(KnownSvgContent.Ellipsis);
+            get => imgMoreActionsHorz ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgEllipsis);
             set => imgMoreActionsHorz = value;
         }
 
@@ -1521,7 +1521,7 @@ namespace Alternet.UI
         /// </summary>
         public static SvgImage ImgPaintBrush
         {
-            get => imgPaintBrush ??= CreateMonoSvgImageFromStr(KnownSvgContent.Paintbrush);
+            get => imgPaintBrush ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgPaintbrush);
             set => imgPaintBrush = value;
         }
 
@@ -1530,7 +1530,7 @@ namespace Alternet.UI
         /// </summary>
         public static SvgImage ImgRemove
         {
-            get => imgRemove ??= CreateMonoSvgImageFromStr(KnownSvgContent.Minus);
+            get => imgRemove ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgMinus);
             set => imgRemove = value;
         }
 
@@ -1539,7 +1539,7 @@ namespace Alternet.UI
         /// </summary>
         public static SvgImage ImgCancel
         {
-            get => imgCancel ??= CreateMonoSvgImageFromStr(KnownSvgContent.Xmark);
+            get => imgCancel ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgXmark);
             set => imgCancel = value;
         }
 
@@ -1548,7 +1548,7 @@ namespace Alternet.UI
         /// </summary>
         public static SvgImage ImgClose
         {
-            get => imgClose ??= CreateMonoSvgImageFromStr(KnownSvgContent.Xmark);
+            get => imgClose ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgXmark);
             set => imgClose = value;
         }
 
@@ -1557,7 +1557,7 @@ namespace Alternet.UI
         /// </summary>
         public static SvgImage ImgAddChild
         {
-            get => imgAddChild ??= CreateMonoSvgImageFromStr(KnownSvgContent.AddChild);
+            get => imgAddChild ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgAddChild);
             set => imgAddChild = value;
         }
 
@@ -1566,7 +1566,7 @@ namespace Alternet.UI
         /// </summary>
         public static SvgImage ImgGlobeLocation
         {
-            get => imgGlobeLocation ??= CreateMonoSvgImageFromStr(KnownSvgContent.GlobeLocation);
+            get => imgGlobeLocation ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgGlobeLocation);
             set => imgGlobeLocation = value;
         }
 
@@ -1575,7 +1575,7 @@ namespace Alternet.UI
         /// </summary>
         public static SvgImage ImgGlobe
         {
-            get => imgGlobe ??= CreateMonoSvgImageFromStr(KnownSvgContent.Globe);
+            get => imgGlobe ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgGlobe);
             set => imgGlobe = value;
         }
 
@@ -1584,7 +1584,7 @@ namespace Alternet.UI
         /// </summary>
         public static SvgImage ImgEraser
         {
-            get => imgEraser ??= CreateMonoSvgImageFromStr(KnownSvgContent.Eraser);
+            get => imgEraser ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgEraser);
             set => imgEraser = value;
         }
 
@@ -1593,7 +1593,7 @@ namespace Alternet.UI
         /// </summary>
         public static SvgImage ImgUndo
         {
-            get => imgUndo ??= CreateMonoSvgImageFromStr(KnownSvgContent.Undo);
+            get => imgUndo ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgUndo);
             set => imgUndo = value;
         }
 
@@ -1602,7 +1602,7 @@ namespace Alternet.UI
         /// </summary>
         public static SvgImage ImgRedo
         {
-            get => imgRedo ??= CreateMonoSvgImageFromStr(KnownSvgContent.Redo);
+            get => imgRedo ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgRedo);
             set => imgRedo = value;
         }
 
@@ -1611,7 +1611,7 @@ namespace Alternet.UI
         /// </summary>
         public static SvgImage ImgBold
         {
-            get => imgBold ??= CreateMonoSvgImageFromStr(KnownSvgContent.Bold);
+            get => imgBold ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgBold);
             set => imgBold = value;
         }
 
@@ -1620,7 +1620,7 @@ namespace Alternet.UI
         /// </summary>
         public static SvgImage ImgItalic
         {
-            get => imgItalic ??= CreateMonoSvgImageFromStr(KnownSvgContent.Italic);
+            get => imgItalic ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgItalic);
             set => imgItalic = value;
         }
 
@@ -1629,7 +1629,7 @@ namespace Alternet.UI
         /// </summary>
         public static SvgImage ImgUnderline
         {
-            get => imgUnderline ??= CreateMonoSvgImageFromStr(KnownSvgContent.Underline);
+            get => imgUnderline ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgUnderline);
             set => imgUnderline = value;
         }
 
@@ -1638,7 +1638,7 @@ namespace Alternet.UI
         /// </summary>
         public static SvgImage ImgSquareCheckFilled
         {
-            get => imgSquareCheckFilled ??= CreateMonoSvgImageFromStr(KnownSvgContent.SquareCheckFilled);
+            get => imgSquareCheckFilled ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgSquareCheckFilled);
             set => imgSquareCheckFilled = value;
         }
 
@@ -1647,7 +1647,7 @@ namespace Alternet.UI
         /// </summary>
         public static SvgImage ImgSquareMinusFilled
         {
-            get => imgSquareMinusFilled ??= CreateMonoSvgImageFromStr(KnownSvgContent.SquareMinusFilled);
+            get => imgSquareMinusFilled ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgSquareMinusFilled);
             set => imgSquareMinusFilled = value;
         }
 
@@ -1656,7 +1656,7 @@ namespace Alternet.UI
         /// </summary>
         public static SvgImage ImgSquarePlusFilled
         {
-            get => imgSquarePlusFilled ??= CreateMonoSvgImageFromStr(KnownSvgContent.SquarePlusFilled);
+            get => imgSquarePlusFilled ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgSquarePlusFilled);
             set => imgSquarePlusFilled = value;
         }
 
@@ -1665,7 +1665,7 @@ namespace Alternet.UI
         /// </summary>
         public static SvgImage ImgSquare
         {
-            get => imgSquare ??= CreateMonoSvgImageFromStr(KnownSvgContent.Square);
+            get => imgSquare ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgSquare);
             set => imgSquare = value;
         }
 
@@ -1674,7 +1674,7 @@ namespace Alternet.UI
         /// </summary>
         public static SvgImage ImgCircleDotFilled
         {
-            get => imgCircleDotFilled ??= CreateMonoSvgImageFromStr(KnownSvgContent.CircleDotFilled);
+            get => imgCircleDotFilled ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgCircleDotFilled);
             set => imgCircleDotFilled = value;
         }
 
@@ -1683,7 +1683,7 @@ namespace Alternet.UI
         /// </summary>
         public static SvgImage ImgCircleDot
         {
-            get => imgCircleDot ??= CreateMonoSvgImageFromStr(KnownSvgContent.CircleDot);
+            get => imgCircleDot ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgCircleDot);
             set => imgCircleDot = value;
         }
 
@@ -1692,7 +1692,7 @@ namespace Alternet.UI
         /// </summary>
         public static SvgImage ImgAnglesDown
         {
-            get => imgAnglesDown ??= CreateMonoSvgImageFromStr(KnownSvgContent.AnglesDown);
+            get => imgAnglesDown ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgAnglesDown);
             set => imgAnglesDown = value;
         }
 
@@ -1701,7 +1701,7 @@ namespace Alternet.UI
         /// </summary>
         public static SvgImage ImgAnglesUp
         {
-            get => imgAnglesUp ??= CreateMonoSvgImageFromStr(KnownSvgContent.AnglesUp);
+            get => imgAnglesUp ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgAnglesUp);
             set => imgAnglesUp = value;
         }
 
@@ -1710,7 +1710,7 @@ namespace Alternet.UI
         /// </summary>
         public static SvgImage ImgAnglesRight
         {
-            get => imgAnglesRight ??= CreateMonoSvgImageFromStr(KnownSvgContent.AnglesRight);
+            get => imgAnglesRight ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgAnglesRight);
             set => imgAnglesRight = value;
         }
 
@@ -1719,7 +1719,7 @@ namespace Alternet.UI
         /// </summary>
         public static SvgImage ImgAnglesLeft
         {
-            get => imgAnglesLeft ??= CreateMonoSvgImageFromStr(KnownSvgContent.AnglesLeft);
+            get => imgAnglesLeft ??= CreateMonoSvgImageFromStr(KnownSvgContent.SvgAnglesLeft);
             set => imgAnglesLeft = value;
         }
 
