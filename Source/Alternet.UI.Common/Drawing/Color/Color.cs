@@ -96,9 +96,10 @@ namespace Alternet.Drawing
         /// than this value will not be cached by <see cref="GetPen"/> method.</remarks>
         public static readonly int MaxCachedPenWidth = 10;
 
-        // User supplied name of color. Will not be filled in if
-        // we map to a known color.
+        // User supplied name of color. Will not be filled in if we map to a known color.
         private string? name;
+
+        private string? title;
 
         // Ignored, unless "state" says it is valid
         private KnownColor knownColor;
@@ -117,7 +118,8 @@ namespace Alternet.Drawing
 
         /// <summary>
         /// Initializes a new instance of the <see cref="Color"/> class with the specified value. 
-        /// Alpha is set to 255 (fully opaque), and the red, green, and blue components are set to the specified value.
+        /// Alpha is set to 255 (fully opaque), and the red, green,
+        /// and blue components are set to the specified value.
         /// </summary>
         /// <param name="value">The value to set for the red, green, and blue components of the color.</param>
         public Color(byte value)
@@ -717,6 +719,9 @@ namespace Alternet.Drawing
         {
             get
             {
+                if (title is not null)
+                    return title;
+
                 if (IsKnownColor)
                 {
                     var info = ColorUtils.GetColorInfo(knownColor);
@@ -726,6 +731,11 @@ namespace Alternet.Drawing
                 }
 
                 return Name;
+            }
+
+            set
+            {
+                title = value;
             }
         }
 
@@ -1078,6 +1088,22 @@ namespace Alternet.Drawing
         public static Color FromArgb(int red, int green, int blue)
         {
             return FromArgb(255, red, green, blue);
+        }
+
+        /// <summary>
+        /// Creates a <see cref="Color"/> structure from the three RGB
+        /// component (red, green, and blue) values and a title.
+        /// </summary>
+        /// <param name="red">The red component. Valid values are 0 through 255.</param>
+        /// <param name="green">The green component. Valid values are 0 through 255.</param>
+        /// <param name="blue">The blue component. Valid values are 0 through 255.</param>
+        /// <param name="title">The title of the color.</param>
+        /// <returns>The <see cref="Color"/> that this method creates.</returns>
+        public static Color FromRgb(byte red, byte green, byte blue, string title)
+        {
+            var result = FromRgb(red, green, blue);
+            result.NameLocalized = title;
+            return result;
         }
 
         /// <summary>
