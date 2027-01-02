@@ -15,7 +15,7 @@ namespace Alternet.UI
     /// It is used to group multiple toolbars together.
     /// </summary>
     [ControlCategory(KnownControlCategory.MenusAndToolbars)]
-    public partial class ToolBarSet : HiddenGenericBorder
+    public partial class ToolBarSet : TransparentPanel
     {
         /// <summary>
         /// Gets or sets default distance (in dips) between toolbars.
@@ -73,14 +73,7 @@ namespace Alternet.UI
                 ToolBar CreateToolBarInternal()
                 {
                     var result = CreateToolBar();
-
-            result.ParentBackColor = true;
-            result.ParentFont = true;
-            result.ParentForeColor = true;
-
-            var distance = ToolBarDistance ?? DefaultToolBarDistance;
-            result.Margin = distance;
-
+                    InitializeToolBar(result);
                     return result;
                 }
             }
@@ -89,11 +82,13 @@ namespace Alternet.UI
         /// <summary>
         /// Gets the last toolbar.
         /// </summary>
+        [Browsable(false)]
         public ToolBar? LastToolBar => ToolBarCount > 0 ? this[ToolBarCount - 1] : null;
 
         /// <summary>
         /// Gets the first toolbar.
         /// </summary>
+        [Browsable(false)]
         public ToolBar? FirstToolBar => ToolBarCount > 0 ? this[0] : null;
 
         /// <summary>
@@ -178,6 +173,20 @@ namespace Alternet.UI
         {
             ToolBar result = new();
             return result;
+        }
+
+        /// <summary>
+        /// Initializes toolbar.
+        /// </summary>
+        /// <param name="toolBar">The toolbar to initialize.</param>
+        protected virtual void InitializeToolBar(ToolBar toolBar)
+        {
+            toolBar.ParentBackColor = true;
+            toolBar.ParentFont = true;
+            toolBar.ParentForeColor = true;
+
+            var distance = ToolBarDistance ?? DefaultToolBarDistance;
+            toolBar.Margin = distance;
         }
     }
 }
