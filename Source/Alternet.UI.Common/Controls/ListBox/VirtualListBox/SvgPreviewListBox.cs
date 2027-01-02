@@ -18,7 +18,7 @@ namespace Alternet.UI
         /// <returns>The index of the added item.</returns>
         public virtual int AddSvg(string title, SvgImage? svg)
         {
-            ListControlItem item = new ListControlItem(title);
+            ListControlItem item = new (title);
             item.SetSvgImage(svg);
             return Add(item);
         }
