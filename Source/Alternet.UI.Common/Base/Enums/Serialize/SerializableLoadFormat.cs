@@ -18,5 +18,10 @@ namespace Alternet.UI
         /// Specifies that the object should be deserialized from an XML format.
         /// </summary>
         Xml,
+
+        /// <summary>
+        /// Specifies that the object should be deserialized from a SQLite format.
+        /// </summary>
+        Sqlite,
     }
 }

@@ -504,7 +504,8 @@ namespace Alternet.UI
         /// </summary>
         /// <param name="descriptors">The field descriptors.</param>
         /// <returns>A read-only list of field descriptor names.</returns>
-        public virtual IEnumerable<(string Name, object? Value)> GetFieldNamesAndValues(IEnumerable<InstanceFieldDescriptor>? descriptors)
+        public virtual IEnumerable<(string Name, object? Value)> GetFieldNamesAndValues(
+            IEnumerable<InstanceFieldDescriptor>? descriptors)
         {
             if (descriptors is null)
                 yield break;
@@ -765,8 +766,8 @@ namespace Alternet.UI
                 connection.Open();
                 var result = SaveToDatabase(connection);
                 connection.Close();
+                SqliteConnection.ClearPool(connection);
                 connection.Dispose();
-                SqliteConnection.ClearAllPools();
                 return result;
             }
 
@@ -785,6 +786,16 @@ namespace Alternet.UI
         }
 
         /// <summary>
+        /// Loads the state of this instance from a SQLite database using the provided connection.
+        /// </summary>
+        /// <param name="connection">The SQLite connection.</param>
+        /// <returns>True if the operation was successful; otherwise, false.</returns>
+        public virtual bool LoadFromDatabase(SqliteConnection connection)
+        {
+            return false;
+        }
+
+        /// <summary>
         /// Loads the state of this instance from a file in the specified format.
         /// </summary>
         /// <param name="fileName">The name of the file from which the state will be loaded.</param>
@@ -792,11 +803,76 @@ namespace Alternet.UI
         /// <returns>True if the operation was successful; otherwise, false.</returns>
         public virtual bool LoadFromFile(string? fileName, SerializableLoadFormat format = SerializableLoadFormat.Json)
         {
-            if (fileName is null || fileName.Length == 0)
+            if (format == SerializableLoadFormat.Sqlite)
+            {
+                return LoadFromSqliteFile(fileName);
+            }
+
+            if (fileName is null || fileName.Length == 0 || !File.Exists(fileName))
                 return false;
 
             using var fileStream = FileSystem.OpenRead(fileName);
             return LoadFromStream(fileStream, format);
+        }
+
+        /// <summary>
+        /// Loads the state of this instance from a SQLite database file.
+        /// </summary>
+        /// <param name="fileName">The name of the SQLite database file from which the state will be loaded.</param>
+        /// <returns>True if the operation was successful; otherwise, false.</returns>
+        public virtual bool LoadFromSqliteFile(string? fileName)
+        {
+            if (fileName is null || fileName.Length == 0 || !File.Exists(fileName))
+                return false;
+
+            var connection = SqliteHelper.Instance.CreateConnection(fileName, SqliteOpenMode.ReadOnly);
+
+            try
+            {
+                connection.Open();
+                var result = LoadFromDatabase(connection);
+                return result;
+            }
+            finally
+            {
+                connection.Close();
+                SqliteConnection.ClearPool(connection);
+                connection.Dispose();
+            }
+        }
+
+        /// <summary>
+        /// Saves the current state of this instance to a stream in SQLite format.
+        /// This method uses a temporary SQLite database file to store the data and then copies it to the provided stream.
+        /// </summary>
+        /// <param name="stream">The output stream to which the SQLite data will be written.</param>
+        /// <returns>True if the operation was successful; otherwise, false.</returns>
+        public virtual bool SaveToSqliteStream(Stream? stream)
+        {
+            if (stream is null)
+                return false;
+
+            var tempDatabasePath = PathUtils.GenTempFileName(".sqlite");
+            var connection = SqliteHelper.Instance.CreateConnection(tempDatabasePath);
+            connection.Open();
+            var result = SaveToDatabase(connection);
+            connection.Close();
+            SqliteConnection.ClearPool(connection);
+            connection.Dispose();
+
+            if (!result)
+            {
+                if (File.Exists(tempDatabasePath))
+                    File.Delete(tempDatabasePath);
+                return false;
+            }
+
+            var tempFileStream = FileSystem.OpenRead(tempDatabasePath);
+            tempFileStream.CopyTo(stream);
+            tempFileStream.Close();
+            tempFileStream.Dispose();
+            File.Delete(tempDatabasePath);
+            return true;
         }
 
         /// <summary>
@@ -812,22 +888,7 @@ namespace Alternet.UI
 
             if (format == SerializableSaveFormat.Sqlite)
             {
-                var tempDatabasePath = PathUtils.GenTempFileName(".sqlite");
-                var connection = SqliteHelper.Instance.CreateConnection(tempDatabasePath);
-                connection.Open();
-                var result = SaveToDatabase(connection);
-                connection.Close();
-                connection.Dispose();
-                SqliteConnection.ClearAllPools();
-
-                if (!result)
-                {
-                    return false;
-                }
-
-                using var tempFileStream = FileSystem.OpenRead(tempDatabasePath);
-                tempFileStream.CopyTo(stream);
-                return true;
+                return SaveToSqliteStream(stream);
             }
 
             SaveToString(out var s, format);
