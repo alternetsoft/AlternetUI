@@ -960,7 +960,12 @@ namespace Alternet.UI
                     "");
             }
 
-            RegisterCommand(
+           RegisterCommand(
+                    "genSvgUnit",
+                    SvgUnitBuilder.CmdGenSvgUnit,
+                    "-r=genSvgUnit SvgPath=\"\\Resources\\Svg\\\" UnitPath=\"\\Sources\\KnownSvgContent.cs\\\" [NamespaceName=Alternet.UI] [ClassName=KnownSvgContent]");
+
+           RegisterCommand(
                 "renameLegacyPal",
                 CmdRenameLegacyPal,
                 "-r=renameLegacyPal Path=\"d:\\SomeFolder\"");
