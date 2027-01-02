@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Reflection;
 
+using Alternet.UI;
+
 namespace Alternet.Drawing
 {
     /// <summary>
@@ -123,7 +125,7 @@ namespace Alternet.Drawing
             }
         }
 
-        internal class ColorDictionary : Dictionary<string, Func<Color>>
+        internal class ColorDictionary : BaseDictionary<string, Func<Color>>
         {
             public ColorDictionary()
                 : base(StringComparer.OrdinalIgnoreCase)
