@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using Alternet.Drawing;
 
@@ -27,7 +28,9 @@ namespace Alternet.UI
         /// </summary>
         public virtual void AddKnownSvg()
         {
-            foreach (var (name, svg) in GetKnownImages())
+            var images = GetKnownImages().OrderBy(x => x.name);
+
+            foreach (var (name, svg) in images)
             {
                 AddSvg(name, svg);
             }
